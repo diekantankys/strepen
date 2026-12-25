@@ -2,8 +2,7 @@
 set -e
 
 clean() {
-    (cd apps/flutter; flutter clean)
-    rm -rf server/vendor
+    rm -rf server/vendor android/target desktop/target
 }
 
 check_server() {
@@ -20,21 +19,8 @@ check_server() {
     php artisan test
 }
 
-check_client() {
-    echo "Checking client formatting..."
-    if [ ! -d .dart_tool ]; then
-        flutter pub get
-    fi
-    dart format . --set-exit-if-changed -o none
-    if [ ! -f lib/config.dart ]; then
-        cp lib/config.dart.example lib/config.dart
-    fi
-    flutter analyze
-}
-
 check() {
     (cd server; check_server)
-    (cd apps/flutter; check_client)
 }
 
 case "${1:-check}" in
