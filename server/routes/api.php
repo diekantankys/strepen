@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\ApiAuthController;
 use App\Http\Controllers\Api\ApiInventoriesController;
+use App\Http\Controllers\Api\ApiLeaderboardsController;
 use App\Http\Controllers\Api\ApiNotificationsController;
 use App\Http\Controllers\Api\ApiPostCommentsController;
 use App\Http\Controllers\Api\ApiPostsController;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('', function () {
     return [
-        'message' => 'Strepen REST API documentation: https://github.com/diekantankys/strepen/blob/master/docs/api.md',
+        'message' => 'Strepen REST API documentation: https://github.com/diekantankys/strepen/blob/master/docs/openapi.yml',
     ];
 })->name('api.home');
 
@@ -34,6 +35,7 @@ Route::middleware('api_key:manager')->group(function () {
 Route::middleware('api_key:self')->group(function () {
     Route::get('users/{user}/transactions', [ApiUsersController::class, 'showTransactions'])->name('api.users.show_transactions');
     Route::get('users/{user}/notifications', [ApiUsersController::class, 'showNotifications'])->name('api.users.show_notifications');
+    Route::get('users/{user}/balance_chart', [ApiUsersController::class, 'showBalanceChart'])->name('api.users.show_balance_chart');
     Route::get('users/{user}/notifications/unread', [ApiUsersController::class, 'showUnreadNotifications'])->name('api.users.show_unread_notifications');
     Route::post('users/{user}/edit', [ApiUsersController::class, 'edit'])->name('api.users.edit');
 
@@ -72,6 +74,8 @@ Route::middleware('api_key:auth')->group(function () {
     Route::post('transactions', [ApiTransactionsController::class, 'store'])->name('api.transactions.store');
 
     Route::get('settings', [ApiSettingsController::class, 'index'])->name('api.settings.index');
+
+    Route::get('leaderboards', [ApiLeaderboardsController::class, 'index'])->name('api.leaderboards.index');
 
     Route::get('auth/logout', [ApiAuthController::class, 'logout'])->name('api.auth.logout');
 });

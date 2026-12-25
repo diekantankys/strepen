@@ -89,6 +89,25 @@ class ApiUsersController extends ApiController
         return TransactionResource::collection($transactions);
     }
 
+    // Api users show balance chart route
+    public function showBalanceChart(Request $request, User $user)
+    {
+        $validation = Validator::make($request->all(), [
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date',
+        ]);
+        if ($validation->fails()) {
+            return response(['errors' => $validation->errors()], 400);
+        }
+
+        // Defaults to the last year like the balance page, the start is clamped to the first transaction
+        $startDate = $request->input('start_date') ?? date('Y-m-d', time() - 365 * 24 * 60 * 60);
+        $endDate = $request->input('end_date') ?? date('Y-m-d');
+
+        return array_map(fn ($item) => ['date' => $item[0], 'balance' => round($item[1], 2)],
+            $user->getBalanceChart($startDate, $endDate));
+    }
+
     // Api users check balances route
     public function checkBalances()
     {

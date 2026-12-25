@@ -15,7 +15,7 @@ abstract class ApiController extends Controller
         return $query;
     }
 
-    public function getLimit($request)
+    public function getLimit($request, $default = 20)
     {
         if ($request->has('limit')) {
             $limit = (int) $request->input('limit');
@@ -28,7 +28,7 @@ abstract class ApiController extends Controller
 
             return $limit;
         } else {
-            return 20;
+            return $default;
         }
     }
 }

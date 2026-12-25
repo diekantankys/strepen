@@ -11,7 +11,7 @@ class ApiAuthAndMiddlewareTest extends TestCase
     public function test_api_home()
     {
         $this->getJson('/api')->assertOk()
-            ->assertJsonPath('message', 'Strepen REST API documentation: https://github.com/diekantankys/strepen/blob/master/docs/api.md');
+            ->assertJsonPath('message', 'Strepen REST API documentation: https://github.com/diekantankys/strepen/blob/master/docs/openapi.yml');
     }
 
     public function test_api_key_is_required()
