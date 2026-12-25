@@ -68,7 +68,6 @@
     <string name="profile_balance_button">Balance history</string>
     <string name="profile_leaderboards_button">Leaderboards</string>
     <string name="profile_settings_button">Settings</string>
-    <string name="profile_website_button">Open website</string>
     <string name="profile_logout_button">Logout</string>
     <string name="profile_logout_message">Are you sure you want to logout?</string>
     <string name="post_comments_label">Comments</string>

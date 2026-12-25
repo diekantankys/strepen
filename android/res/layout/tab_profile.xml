@@ -6,7 +6,7 @@
         <ScrollView android:id="@+id/profile_scroll"
             style="@style/Fill">
             <nl.plaatsoft.android.material.MaxWidthLinearLayout
-                style="@style/Widget.Material3.List">
+                style="@style/Page">
                 <ImageView android:id="@+id/profile_avatar_image"
                     style="@style/ProfileAvatar" />
 
@@ -57,14 +57,6 @@
                             style="@style/Widget.Material3.ListItem.Label" />
                     </LinearLayout>
 
-                    <LinearLayout android:id="@+id/profile_website_button"
-                        style="@style/Widget.Material3.ListItem.Button">
-                        <ImageView android:src="@drawable/ic_web"
-                            style="@style/Widget.Material3.ListItem.Icon" />
-
-                        <TextView android:text="@string/profile_website_button"
-                            style="@style/Widget.Material3.ListItem.Label" />
-                    </LinearLayout>
 
                     <LinearLayout android:id="@+id/profile_logout_button"
                         style="@style/Widget.Material3.ListItem.Button">

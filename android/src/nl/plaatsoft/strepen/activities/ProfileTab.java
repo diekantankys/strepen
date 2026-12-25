@@ -9,7 +9,6 @@ package nl.plaatsoft.strepen.activities;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
-import android.net.Uri;
 import android.view.View;
 import android.widget.TextView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
@@ -41,8 +40,6 @@ public class ProfileTab {
         openOnClick(R.id.profile_balance_button, BalanceActivity.class);
         openOnClick(R.id.profile_leaderboards_button, LeaderboardsActivity.class);
         openOnClick(R.id.profile_settings_button, SettingsActivity.class);
-        root.findViewById(R.id.profile_website_button).setOnClickListener(
-            view -> context.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(api.getWebsiteUrl()))));
         root.findViewById(R.id.profile_logout_button).setOnClickListener(view -> {
             new AlertDialog.Builder(context)
                 .setTitle(R.string.profile_logout_button)

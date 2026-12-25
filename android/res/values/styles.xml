@@ -24,11 +24,12 @@
         <item name="android:clipToPadding">false</item>
     </style>
 
-    <style name="Form" parent="Widget.Material3.List">
-        <item name="android:paddingLeft">16dp</item>
-        <item name="android:paddingRight">16dp</item>
+    <!-- A page of list groups, with space below the last group -->
+    <style name="Page" parent="Widget.Material3.List">
         <item name="android:paddingBottom">24dp</item>
     </style>
+
+    <style name="Form" parent="Page" />
 
     <style name="FormHeader">
         <item name="android:layout_width">match_parent</item>

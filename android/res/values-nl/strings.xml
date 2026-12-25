@@ -67,7 +67,6 @@
     <string name="profile_balance_button">Saldoverloop</string>
     <string name="profile_leaderboards_button">Ranglijsten</string>
     <string name="profile_settings_button">Instellingen</string>
-    <string name="profile_website_button">Website openen</string>
     <string name="profile_logout_button">Uitloggen</string>
     <string name="profile_logout_message">Weet je zeker dat je wilt uitloggen?</string>
     <string name="post_comments_label">Reacties</string>

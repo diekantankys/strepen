@@ -15,7 +15,7 @@
     <ScrollView android:id="@+id/settings_scroll"
         style="@style/Flex">
         <nl.plaatsoft.android.material.MaxWidthLinearLayout
-            style="@style/Widget.Material3.List">
+            style="@style/Page">
             <TextView android:text="@string/settings_account_label"
                 style="@style/Widget.Material3.ListSubheader" />
 
@@ -131,7 +131,7 @@
             <LinearLayout style="@style/Widget.Material3.ListGroup">
                 <LinearLayout android:id="@+id/settings_language_button"
                     style="@style/Widget.Material3.ListItem.Button">
-                    <ImageView android:src="@drawable/ic_translate"
+                    <ImageView android:src="@drawable/ic_web"
                         style="@style/Widget.Material3.ListItem.Icon" />
 
                     <TextView android:text="@string/settings_language_button"
@@ -142,7 +142,7 @@
                 </LinearLayout>
                 <LinearLayout android:id="@+id/settings_theme_button"
                     style="@style/Widget.Material3.ListItem.Button">
-                    <ImageView android:src="@drawable/ic_theme_light_dark"
+                    <ImageView android:src="@drawable/ic_invert_colors"
                         style="@style/Widget.Material3.ListItem.Icon" />
 
                     <TextView android:text="@string/settings_theme_button"
@@ -186,7 +186,7 @@
                 </LinearLayout>
                 <LinearLayout android:id="@+id/settings_about_button"
                     style="@style/Widget.Material3.ListItem.Button">
-                    <ImageView android:src="@drawable/ic_account_group"
+                    <ImageView android:src="@drawable/ic_account_supervisor"
                         style="@style/Widget.Material3.ListItem.Icon" />
 
                     <TextView android:text="@string/settings_about_button"

@@ -18,7 +18,7 @@
             <ScrollView android:id="@+id/leaderboards_scroll"
                 style="@style/Fill">
                 <nl.plaatsoft.android.material.MaxWidthLinearLayout
-                    style="@style/Widget.Material3.List">
+                    style="@style/Page">
                     <LinearLayout style="@style/Widget.Material3.ListGroup">
                         <LinearLayout android:id="@+id/leaderboards_range_button"
                             style="@style/Widget.Material3.ListItem.Button">
