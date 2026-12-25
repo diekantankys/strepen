@@ -11,4 +11,9 @@ public class Config {
     // The servers to choose from, like: Name|https://example.com|apikey;Other|https://other.com|apikey
     public static final String STREPEN_SERVERS = "@STREPEN_SERVERS@";
     public static final String GIPHY_API_KEY = "@GIPHY_API_KEY@";
+    // The Firebase project for push notifications, from its Android app settings in the Firebase console
+    public static final String FIREBASE_APP_ID = "@FIREBASE_APP_ID@";
+    public static final String FIREBASE_API_KEY = "@FIREBASE_API_KEY@";
+    public static final String FIREBASE_PROJECT_ID = "@FIREBASE_PROJECT_ID@";
+    public static final String FIREBASE_SENDER_ID = "@FIREBASE_SENDER_ID@";
 }

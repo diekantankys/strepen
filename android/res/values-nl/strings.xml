@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="push_channel_name">Meldingen</string>
     <string name="app_bar_back_button">Terug</string>
     <string name="error_message">Er is iets misgegaan, controleer je verbinding</string>
     <string name="retry_button">Opnieuw</string>
@@ -35,9 +36,6 @@
     <string name="main_profile_button">Profiel</string>
     <string name="main_search_button">Zoeken</string>
     <string name="main_search_input">Berichten zoeken…</string>
-    <string name="main_notifications_button">Meldingen</string>
-    <string name="main_notifications_empty">Geen ongelezen meldingen</string>
-    <string name="main_notifications_all">Alle meldingen</string>
     <string name="notification_new_deposit">Nieuwe storting van %s</string>
     <string name="notification_new_post">Nieuw nieuwsbericht geplaatst</string>
     <string name="notification_low_balance">Laag saldo van %s</string>

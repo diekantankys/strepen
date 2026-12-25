@@ -19,11 +19,6 @@
             android:src="@drawable/ic_magnify"
             android:contentDescription="@string/main_search_button"
             style="@style/Widget.Material3.Button.IconButton" />
-
-        <ImageButton android:id="@+id/main_notifications_button"
-            android:src="@drawable/ic_bell"
-            android:contentDescription="@string/main_notifications_button"
-            style="@style/Widget.Material3.Button.IconButton" />
     </nl.plaatsoft.android.material.AppBarLayout>
 
     <ViewFlipper android:id="@+id/main_view_flipper"

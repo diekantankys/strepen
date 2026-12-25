@@ -191,6 +191,7 @@ public class Api {
     }
 
     private void clearAuth() {
+        Push.unregister();
         settings.setAuth(null, 0);
         user = null;
         serverSettings = null;

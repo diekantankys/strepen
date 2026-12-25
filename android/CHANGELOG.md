@@ -11,7 +11,8 @@ _Placeholder_
 ### Changed
 
 - Rewritten from Flutter to a native Java app with Material 3 design
-- Push notifications via Firebase Cloud Messaging are removed, notifications are loaded from the server
+- Push notifications via Firebase Cloud Messaging use only the minimal Firebase Messaging library, they are optional
+  and configured in the `.env` file
 
 ### Added
 

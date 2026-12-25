@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import nl.plaatsoft.android.material.EdgeToEdgeUtils;
+import nl.plaatsoft.strepen.Push;
 import nl.plaatsoft.strepen.R;
 import nl.plaatsoft.strepen.components.NotificationsAdapter;
 import nl.plaatsoft.strepen.components.PagedAdapter;
@@ -33,7 +34,7 @@ public class NotificationsActivity extends BaseActivity {
             findViewById(R.id.notifications_empty_page), findViewById(R.id.notifications_error_page));
         api.loadServerSettings(serverSettings -> {
             var adapter = new NotificationsAdapter(this, api.getUserId(), serverSettings.currencySymbol, notification -> {
-                api.request("notifications/" + notification.id + "/read").then(data -> {}, exception -> {}).fetch();
+                Push.read(this, notification.id);
                 var post = notification.post;
                 if (post != null)
                     PostActivity.start(this, post);

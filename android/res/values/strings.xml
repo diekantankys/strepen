@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="push_channel_name">Notifications</string>
     <string name="app_name">Strepen</string>
     <string name="app_bar_back_button">Back</string>
     <string name="error_message">Something went wrong, check your connection</string>
@@ -36,9 +37,6 @@
     <string name="main_profile_button">Profile</string>
     <string name="main_search_button">Search</string>
     <string name="main_search_input">Search posts…</string>
-    <string name="main_notifications_button">Notifications</string>
-    <string name="main_notifications_empty">No unread notifications</string>
-    <string name="main_notifications_all">All notifications</string>
     <string name="notification_new_deposit">New deposit of %s</string>
     <string name="notification_new_post">New news post posted</string>
     <string name="notification_low_balance">Low balance of %s</string>

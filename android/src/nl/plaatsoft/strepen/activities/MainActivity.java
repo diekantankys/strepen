@@ -6,18 +6,18 @@
 
 package nl.plaatsoft.strepen.activities;
 
-import java.util.List;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.ViewFlipper;
 import androidx.activity.OnBackPressedCallback;
@@ -25,9 +25,9 @@ import androidx.activity.OnBackPressedCallback;
 import nl.plaatsoft.android.material.BottomNavigationView;
 import nl.plaatsoft.android.material.EdgeToEdgeUtils;
 import nl.plaatsoft.strepen.util.Json;
+import nl.plaatsoft.strepen.Push;
 import nl.plaatsoft.strepen.R;
-import nl.plaatsoft.strepen.components.NotificationsAdapter;
-import nl.plaatsoft.strepen.models.Notification;
+import nl.plaatsoft.strepen.models.Post;
 
 import org.jspecify.annotations.Nullable;
 
@@ -40,8 +40,6 @@ public class MainActivity extends BaseActivity {
         R.string.main_posts_title, R.string.main_stripe_title, R.string.main_history_title, R.string.main_profile_title};
     private static final int[] TAB_BUTTONS = {
         R.id.main_posts_button, R.id.main_stripe_button, R.id.main_history_button, R.id.main_profile_button};
-    private static final int UNREAD_NOTIFICATIONS_LIMIT = 5;
-    private static final int ALL_NOTIFICATIONS_ITEM = -1;
 
     private final OnBackPressedCallback backCallback = new OnBackPressedCallback(true) {
         @Override
@@ -57,11 +55,9 @@ public class MainActivity extends BaseActivity {
     private @SuppressWarnings({"null", "NullAway.Init"}) TextView titleLabel;
     private @SuppressWarnings({"null", "NullAway.Init"}) EditText searchInput;
     private @SuppressWarnings({"null", "NullAway.Init"}) ImageButton searchButton;
-    private @SuppressWarnings({"null", "NullAway.Init"}) ImageButton notificationsButton;
     private @SuppressWarnings({"null", "NullAway.Init"}) PostsTab postsTab;
     private @SuppressWarnings({"null", "NullAway.Init"}) HistoryTab historyTab;
     private @SuppressWarnings({"null", "NullAway.Init"}) ProfileTab profileTab;
-    private List<Notification> unreadNotifications = List.of();
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -76,7 +72,6 @@ public class MainActivity extends BaseActivity {
         titleLabel = findViewById(R.id.main_title_label);
         searchInput = findViewById(R.id.main_search_input);
         searchButton = findViewById(R.id.main_search_button);
-        notificationsButton = findViewById(R.id.main_notifications_button);
         viewFlipper = findViewById(R.id.main_view_flipper);
         bottomNavigation = findViewById(R.id.main_bottom_navigation);
         EdgeToEdgeUtils.applyWindowInsets(getWindow(), bottomNavigation);
@@ -111,8 +106,21 @@ public class MainActivity extends BaseActivity {
         getOnBackPressedDispatcher().addCallback(this, backCallback);
         updateBackCallback();
 
-        // Notifications
-        notificationsButton.setOnClickListener(view -> showNotificationsMenu());
+        // Push notifications
+        Push.register(this);
+        if (savedInstanceState == null) {
+            if (Push.isEnabled() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 0);
+            openPushNotification(getIntent());
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (api.isLoggedIn())
+            openPushNotification(intent);
     }
 
     @Override
@@ -120,7 +128,6 @@ public class MainActivity extends BaseActivity {
         super.onResume();
         if (!api.isLoggedIn())
             return;
-        loadUnreadNotifications();
         // The settings page can change the user, like the avatar or name
         profileTab.refresh(false);
     }
@@ -166,42 +173,16 @@ public class MainActivity extends BaseActivity {
         updateBackCallback();
     }
 
-    private void loadUnreadNotifications() {
-        api.fetch(api.request("users/" + api.getUserId() + "/notifications/unread?limit=" + UNREAD_NOTIFICATIONS_LIMIT),
-            data -> Json.list(Json.object(data), Notification::new), notifications -> {
-                unreadNotifications = notifications;
-                notificationsButton.setImageResource(notifications.isEmpty() ? R.drawable.ic_bell : R.drawable.ic_bell_ring);
-            }, exception -> {});
-    }
-
-    private void showNotificationsMenu() {
-        api.loadServerSettings(serverSettings -> {
-            if (isFinishing())
-                return;
-            var popupMenu = new PopupMenu(this, notificationsButton, Gravity.TOP | Gravity.RIGHT);
-            var menu = popupMenu.getMenu();
-            if (unreadNotifications.isEmpty())
-                menu.add(R.string.main_notifications_empty).setEnabled(false);
-            for (var i = 0; i < unreadNotifications.size(); i++)
-                menu.add(0, i, 0, NotificationsAdapter.textOf(this, unreadNotifications.get(i), serverSettings.currencySymbol));
-            menu.add(0, ALL_NOTIFICATIONS_ITEM, 0, R.string.main_notifications_all);
-            popupMenu.setOnMenuItemClickListener(item -> {
-                if (item.getItemId() == ALL_NOTIFICATIONS_ITEM) {
-                    startActivity(new Intent(this, NotificationsActivity.class));
-                } else {
-                    openNotification(unreadNotifications.get(item.getItemId()));
-                }
-                return true;
-            });
-            popupMenu.show();
-        }, exception -> {});
-    }
-
-    private void openNotification(Notification notification) {
-        api.request("notifications/" + notification.id + "/read").then(data -> loadUnreadNotifications(), exception -> {}).fetch();
-        var post = notification.post;
-        if (post != null) {
-            PostActivity.start(this, post);
+    // A tapped push notification has the notification id and post id in its extras
+    private void openPushNotification(Intent intent) {
+        var notificationId = intent.getStringExtra("notification_id");
+        if (notificationId == null)
+            return;
+        Push.read(this, notificationId);
+        var postId = intent.getStringExtra("post_id");
+        if (postId != null) {
+            api.fetch(api.request("posts/" + postId), data -> new Post(Json.object(data)),
+                post -> PostActivity.start(this, post), exception -> {});
         } else {
             showTab(TAB_PROFILE);
         }
