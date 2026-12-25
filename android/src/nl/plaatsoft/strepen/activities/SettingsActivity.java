@@ -52,6 +52,13 @@ public class SettingsActivity extends BaseActivity {
             .setOnClickListener(view -> ImageActivity.start(this, ImageActivity.TYPE_AVATAR));
         findViewById(R.id.settings_thanks_button)
             .setOnClickListener(view -> ImageActivity.start(this, ImageActivity.TYPE_THANKS));
+        findViewById(R.id.settings_logout_button)
+            .setOnClickListener(view -> new AlertDialog.Builder(this)
+                .setTitle(R.string.settings_logout_button)
+                .setMessage(R.string.settings_logout_message)
+                .setPositiveButton(R.string.settings_logout_button, (dialog, which) -> logout())
+                .setNegativeButton(R.string.cancel_button, null)
+                .show());
 
         // Notification preferences
         api.loadUser(false, user -> {

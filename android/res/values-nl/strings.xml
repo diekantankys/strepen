@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_bar_options_button">Meer opties</string>
+    <string name="menu_options_settings">Instellingen</string>
     <string name="push_channel_name">Meldingen</string>
     <string name="app_bar_back_button">Terug</string>
     <string name="error_message">Er is iets misgegaan, controleer je verbinding</string>
@@ -64,9 +66,8 @@
     <string name="profile_notifications_button">Meldingen</string>
     <string name="profile_balance_button">Saldoverloop</string>
     <string name="profile_leaderboards_button">Ranglijsten</string>
-    <string name="profile_settings_button">Instellingen</string>
-    <string name="profile_logout_button">Uitloggen</string>
-    <string name="profile_logout_message">Weet je zeker dat je wilt uitloggen?</string>
+    <string name="settings_logout_button">Uitloggen</string>
+    <string name="settings_logout_message">Weet je zeker dat je wilt uitloggen?</string>
     <string name="post_comments_label">Reacties</string>
     <string name="post_comments_empty">Nog geen reacties. Wees de eerste die reageert!</string>
     <string name="post_comment_input">Schrijf een reactie…</string>

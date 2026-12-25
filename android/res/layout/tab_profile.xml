@@ -45,28 +45,6 @@
                             style="@style/Widget.Material3.ListItem.Label" />
                     </LinearLayout>
                 </LinearLayout>
-
-                <LinearLayout android:layout_marginTop="24dp"
-                    style="@style/Widget.Material3.ListGroup">
-                    <LinearLayout android:id="@+id/profile_settings_button"
-                        style="@style/Widget.Material3.ListItem.Button">
-                        <ImageView android:src="@drawable/ic_cog"
-                            style="@style/Widget.Material3.ListItem.Icon" />
-
-                        <TextView android:text="@string/profile_settings_button"
-                            style="@style/Widget.Material3.ListItem.Label" />
-                    </LinearLayout>
-
-
-                    <LinearLayout android:id="@+id/profile_logout_button"
-                        style="@style/Widget.Material3.ListItem.Button">
-                        <ImageView android:src="@drawable/ic_logout"
-                            style="@style/Widget.Material3.ListItem.Icon" />
-
-                        <TextView android:text="@string/profile_logout_button"
-                            style="@style/Widget.Material3.ListItem.Label" />
-                    </LinearLayout>
-                </LinearLayout>
             </nl.plaatsoft.android.material.MaxWidthLinearLayout>
         </ScrollView>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

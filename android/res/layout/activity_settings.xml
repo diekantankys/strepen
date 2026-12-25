@@ -52,6 +52,15 @@
                     <TextView android:text="@string/settings_thanks_button"
                         style="@style/Widget.Material3.ListItem.Label" />
                 </LinearLayout>
+
+                <LinearLayout android:id="@+id/settings_logout_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_logout"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_logout_button"
+                        style="@style/Widget.Material3.ListItem.Label" />
+                </LinearLayout>
             </LinearLayout>
 
             <TextView android:text="@string/settings_notifications_label"

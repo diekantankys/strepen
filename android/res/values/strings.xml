@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_bar_options_button">More options</string>
+    <string name="menu_options_settings">Settings</string>
     <string name="push_channel_name">Notifications</string>
     <string name="app_name">Strepen</string>
     <string name="app_bar_back_button">Back</string>
@@ -65,9 +67,8 @@
     <string name="profile_notifications_button">Notifications</string>
     <string name="profile_balance_button">Balance history</string>
     <string name="profile_leaderboards_button">Leaderboards</string>
-    <string name="profile_settings_button">Settings</string>
-    <string name="profile_logout_button">Logout</string>
-    <string name="profile_logout_message">Are you sure you want to logout?</string>
+    <string name="settings_logout_button">Logout</string>
+    <string name="settings_logout_message">Are you sure you want to logout?</string>
     <string name="post_comments_label">Comments</string>
     <string name="post_comments_empty">No comments yet. Be the first to comment!</string>
     <string name="post_comment_input">Write a comment…</string>

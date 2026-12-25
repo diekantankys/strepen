@@ -12,12 +12,14 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.ViewFlipper;
 import androidx.activity.OnBackPressedCallback;
@@ -83,7 +85,7 @@ public class MainActivity extends BaseActivity {
             profileTab.refresh(false);
         });
         historyTab = new HistoryTab(viewFlipper.getChildAt(TAB_HISTORY));
-        profileTab = new ProfileTab(viewFlipper.getChildAt(TAB_PROFILE), this::logout);
+        profileTab = new ProfileTab(viewFlipper.getChildAt(TAB_PROFILE));
         bottomNavigation.setOnItemSelectedListener(item -> {
             for (var i = 0; i < TAB_BUTTONS.length; i++) {
                 if (TAB_BUTTONS[i] == item.getItemId())
@@ -105,6 +107,18 @@ public class MainActivity extends BaseActivity {
         // Back closes the search and then goes to the stripe tab, only then the system handles it
         getOnBackPressedDispatcher().addCallback(this, backCallback);
         updateBackCallback();
+
+        // Options menu
+        findViewById(R.id.main_options_menu_button).setOnClickListener(view -> {
+            var optionsMenu = new PopupMenu(this, view, Gravity.TOP | Gravity.RIGHT);
+            optionsMenu.getMenuInflater().inflate(R.menu.options, optionsMenu.getMenu());
+            optionsMenu.setOnMenuItemClickListener(item -> {
+                if (item.getItemId() == R.id.menu_options_settings)
+                    startActivity(new Intent(this, SettingsActivity.class));
+                return true;
+            });
+            optionsMenu.show();
+        });
 
         // Push notifications
         Push.register(this);

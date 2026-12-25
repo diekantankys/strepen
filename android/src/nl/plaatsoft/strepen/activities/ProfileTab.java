@@ -6,7 +6,6 @@
 
 package nl.plaatsoft.strepen.activities;
 
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.view.View;
@@ -26,7 +25,7 @@ public class ProfileTab {
     private final SwipeRefreshLayout swipeRefresh;
     private final View errorPage;
 
-    public ProfileTab(View root, Runnable onLogout) {
+    public ProfileTab(View root) {
         this.root = root;
         context = root.getContext();
         api = Api.get(context);
@@ -39,15 +38,6 @@ public class ProfileTab {
         openOnClick(R.id.profile_notifications_button, NotificationsActivity.class);
         openOnClick(R.id.profile_balance_button, BalanceActivity.class);
         openOnClick(R.id.profile_leaderboards_button, LeaderboardsActivity.class);
-        openOnClick(R.id.profile_settings_button, SettingsActivity.class);
-        root.findViewById(R.id.profile_logout_button).setOnClickListener(view -> {
-            new AlertDialog.Builder(context)
-                .setTitle(R.string.profile_logout_button)
-                .setMessage(R.string.profile_logout_message)
-                .setPositiveButton(R.string.profile_logout_button, (dialog, which) -> onLogout.run())
-                .setNegativeButton(R.string.cancel_button, null)
-                .show();
-        });
         refresh(false);
     }
 
