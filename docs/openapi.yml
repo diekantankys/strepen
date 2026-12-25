@@ -30,6 +30,8 @@ tags:
     description: User transactions.
   - name: Notifications
     description: User notifications.
+  - name: Leaderboards
+    description: Leaderboards and live stats.
 
 components:
   securitySchemes:
@@ -240,6 +242,12 @@ components:
         created_at: { type: string, format: date-time }
         updated_at:
           { type: string, format: date-time, description: Manager-only. }
+        inventories:
+          type: array
+          items: { $ref: "#/components/schemas/Inventory" }
+        transactions:
+          type: array
+          items: { $ref: "#/components/schemas/Transaction" }
         transactions_count: { type: integer }
     Inventory:
       type: object
@@ -276,27 +284,223 @@ components:
       properties:
         id: { type: string, format: uuid }
         type:
-          { type: string, enum: [new_deposit, new_post, low_balance, unknown] }
-        data: { type: object, additionalProperties: true }
+          {
+            type: string,
+            enum: [new_deposit, new_transaction, new_post, low_balance, unknown],
+          }
+        data:
+          type: object
+          additionalProperties: true
+          description: Type specific data, `new_deposit` and `new_transaction` contain `amount`, `low_balance` contains `balance` and `new_post` contains `post_id`.
         read_at: { type: string, format: date-time, nullable: true }
         created_at: { type: string, format: date-time }
         updated_at:
           { type: string, format: date-time, description: Manager-only. }
         user: { $ref: "#/components/schemas/User" }
-        post: { $ref: "#/components/schemas/Post" }
-    NotificationCollection:
+        post:
+          allOf: [{ $ref: "#/components/schemas/Post" }]
+          description: Only for `new_post` notifications.
+    Paginated:
       type: object
-      required: [data, links, meta]
+      required: [links, meta]
       properties:
-        data:
-          type: array
-          items: { $ref: "#/components/schemas/Notification" }
         links:
           type: object
-          additionalProperties: true
+          properties:
+            first: { type: string, format: uri, nullable: true }
+            last: { type: string, format: uri, nullable: true }
+            prev: { type: string, format: uri, nullable: true }
+            next: { type: string, format: uri, nullable: true }
         meta:
           type: object
+          properties:
+            current_page: { type: integer }
+            from: { type: integer, nullable: true }
+            last_page: { type: integer }
+            path: { type: string, format: uri }
+            per_page: { type: integer }
+            to: { type: integer, nullable: true }
+            total: { type: integer }
           additionalProperties: true
+    PostCollection:
+      allOf:
+        - { $ref: "#/components/schemas/Paginated" }
+        - type: object
+          required: [data]
+          properties:
+            data: { type: array, items: { $ref: "#/components/schemas/Post" } }
+    ProductCollection:
+      allOf:
+        - { $ref: "#/components/schemas/Paginated" }
+        - type: object
+          required: [data]
+          properties:
+            data:
+              { type: array, items: { $ref: "#/components/schemas/Product" } }
+    InventoryCollection:
+      allOf:
+        - { $ref: "#/components/schemas/Paginated" }
+        - type: object
+          required: [data]
+          properties:
+            data:
+              { type: array, items: { $ref: "#/components/schemas/Inventory" } }
+    TransactionCollection:
+      allOf:
+        - { $ref: "#/components/schemas/Paginated" }
+        - type: object
+          required: [data]
+          properties:
+            data:
+              {
+                type: array,
+                items: { $ref: "#/components/schemas/Transaction" },
+              }
+    UserCollection:
+      allOf:
+        - { $ref: "#/components/schemas/Paginated" }
+        - type: object
+          required: [data]
+          properties:
+            data: { type: array, items: { $ref: "#/components/schemas/User" } }
+    NotificationCollection:
+      allOf:
+        - { $ref: "#/components/schemas/Paginated" }
+        - type: object
+          required: [data]
+          properties:
+            data:
+              {
+                type: array,
+                items: { $ref: "#/components/schemas/Notification" },
+              }
+    BalanceChartPoint:
+      type: object
+      required: [date, balance]
+      properties:
+        date: { type: string, format: date }
+        balance: { type: number, format: double }
+    LeaderboardUser:
+      type: object
+      required: [id, name, avatar]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        avatar: { type: string, format: uri }
+    LeaderboardRow:
+      type: object
+      required: [user, change]
+      properties:
+        user: { $ref: "#/components/schemas/LeaderboardUser" }
+        amount:
+          type: integer
+          description: Product amount, on the product boards.
+        spending:
+          type: number
+          format: double
+          description: Money spent, on the spenders board.
+        balance:
+          type: number
+          format: double
+          description: Current balance, on the balance boards.
+        change:
+          type: number
+          nullable: true
+          description: The increase in the last `change_period`, null when the range has no change period.
+    Leaderboards:
+      type: object
+      required:
+        [
+          start_date,
+          oldest_item_date,
+          product_ids_configured,
+          live,
+          live_best_spenders,
+          best_beer,
+          best_soda,
+          best_snacks,
+          best_spenders,
+          best_balance,
+          worst_balance,
+          totals,
+        ]
+      properties:
+        range:
+          type: string
+          nullable: true
+          enum:
+            [
+              month_to_date,
+              month,
+              half_year,
+              year,
+              two_year,
+              five_year,
+              ten_year,
+              everything,
+              null,
+            ]
+          description: The used range, null for this year.
+        start_date: { type: string, format: date }
+        oldest_item_date: { type: string, format: date }
+        change_period: { type: string, enum: [month, year, null], nullable: true }
+        product_ids_configured:
+          type: boolean
+          description: Whether the beer, soda and snack product ids are all set in the settings.
+        live:
+          type: object
+          description: Stats of the last six hours.
+          required:
+            [beer, soda, snacks, total_spend, average_per_hour_spend, different_users]
+          properties:
+            beer: { $ref: "#/components/schemas/LiveProductStat" }
+            soda: { $ref: "#/components/schemas/LiveProductStat" }
+            snacks: { $ref: "#/components/schemas/LiveProductStat" }
+            total_spend: { type: number, format: double }
+            average_per_hour_spend: { type: number, format: double }
+            different_users: { type: integer }
+        live_best_spenders:
+          type: array
+          items:
+            type: object
+            required: [user, beer, soda, snacks, spending]
+            properties:
+              user: { $ref: "#/components/schemas/LeaderboardUser" }
+              beer: { type: integer }
+              soda: { type: integer }
+              snacks: { type: integer }
+              spending: { type: number, format: double }
+        best_beer:
+          { type: array, items: { $ref: "#/components/schemas/LeaderboardRow" } }
+        best_soda:
+          { type: array, items: { $ref: "#/components/schemas/LeaderboardRow" } }
+        best_snacks:
+          { type: array, items: { $ref: "#/components/schemas/LeaderboardRow" } }
+        best_spenders:
+          { type: array, items: { $ref: "#/components/schemas/LeaderboardRow" } }
+        best_balance:
+          { type: array, items: { $ref: "#/components/schemas/LeaderboardRow" } }
+        worst_balance:
+          { type: array, items: { $ref: "#/components/schemas/LeaderboardRow" } }
+        totals:
+          type: object
+          required: [beer, soda, snacks, spend]
+          properties:
+            beer: { type: integer }
+            soda: { type: integer }
+            snacks: { type: integer }
+            spend: { type: number, format: double }
+    LiveProductStat:
+      type: object
+      required: [amount, per_hour]
+      properties:
+        amount: { type: integer }
+        per_hour: { type: integer }
+    FcmTokenInput:
+      type: object
+      required: [fcm_token]
+      properties:
+        fcm_token: { type: string, maxLength: 255 }
     TransactionInput:
       type: object
       required: [name, products]
@@ -359,6 +563,18 @@ components:
         { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
     NotFound:
       description: Resource not found.
+    UnprocessableEntity:
+      description: Validation failure, Laravel validation error format.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [message, errors]
+            properties:
+              message: { type: string }
+              errors:
+                type: object
+                additionalProperties: { type: array, items: { type: string } }
 
 paths:
   /:
@@ -408,8 +624,20 @@ paths:
                       description: Deprecated compatibility field.,
                     }
                   user: { $ref: "#/components/schemas/User" }
-        "400": { $ref: "#/components/responses/BadRequest" }
-        "403": { $ref: "#/components/responses/Forbidden" }
+        "400":
+          description: Invalid API key, validation failure, unknown email or a deleted or inactive user.
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/Error" } },
+            }
+        "403":
+          description: Wrong password.
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/Error" } },
+            }
   /auth/logout:
     get:
       tags: [Auth]
@@ -473,7 +701,7 @@ paths:
         ]
       responses:
         {
-          "200": { description: Paginated posts. },
+          "200": { description: Paginated posts., content: { application/json: { schema: { $ref: "#/components/schemas/PostCollection" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
         }
@@ -486,7 +714,7 @@ paths:
       parameters: [{ $ref: "#/components/parameters/PostId" }]
       responses:
         {
-          "200": { description: Post. },
+          "200": { description: Post., content: { application/json: { schema: { $ref: "#/components/schemas/Post" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
           "404": { $ref: "#/components/responses/NotFound" },
@@ -500,7 +728,7 @@ paths:
       parameters: [{ $ref: "#/components/parameters/PostId" }]
       responses:
         {
-          "200": { description: Updated post. },
+          "200": { description: Updated post., content: { application/json: { schema: { $ref: "#/components/schemas/Post" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
           "404": { $ref: "#/components/responses/NotFound" },
@@ -514,7 +742,7 @@ paths:
       parameters: [{ $ref: "#/components/parameters/PostId" }]
       responses:
         {
-          "200": { description: Updated post. },
+          "200": { description: Updated post., content: { application/json: { schema: { $ref: "#/components/schemas/Post" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
           "404": { $ref: "#/components/responses/NotFound" },
@@ -528,7 +756,7 @@ paths:
       parameters: [{ $ref: "#/components/parameters/PostId" }]
       responses:
         {
-          "200": { description: Updated post. },
+          "200": { description: Updated post., content: { application/json: { schema: { $ref: "#/components/schemas/Post" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
           "404": { $ref: "#/components/responses/NotFound" },
@@ -542,7 +770,7 @@ paths:
       parameters: [{ $ref: "#/components/parameters/PostId" }]
       responses:
         {
-          "200": { description: Updated post. },
+          "200": { description: Updated post., content: { application/json: { schema: { $ref: "#/components/schemas/Post" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
           "404": { $ref: "#/components/responses/NotFound" },
@@ -560,11 +788,8 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items: { $ref: "#/components/schemas/PostComment" }
+                type: array
+                items: { $ref: "#/components/schemas/PostComment" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -590,6 +815,7 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
   /posts/{post}/comments/{comment}/like:
     put:
       tags: [Posts]
@@ -666,7 +892,7 @@ paths:
     delete:
       tags: [Posts]
       operationId: deletePostComment
-      summary: Delete a comment (owner or manager only).
+      summary: Delete a comment (owner of a comment without replies, or admin).
       security: [{ ApiKey: [], TokenAuth: [] }]
       parameters:
         - { $ref: "#/components/parameters/PostId" }
@@ -696,7 +922,7 @@ paths:
         ]
       responses:
         {
-          "200": { description: Paginated products. },
+          "200": { description: Paginated products., content: { application/json: { schema: { $ref: "#/components/schemas/ProductCollection" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
         }
@@ -709,7 +935,7 @@ paths:
       parameters: [{ $ref: "#/components/parameters/ProductId" }]
       responses:
         {
-          "200": { description: Product. },
+          "200": { description: Product., content: { application/json: { schema: { $ref: "#/components/schemas/Product" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
           "404": { $ref: "#/components/responses/NotFound" },
@@ -729,7 +955,7 @@ paths:
         ]
       responses:
         {
-          "200": { description: Paginated inventories. },
+          "200": { description: Paginated inventories., content: { application/json: { schema: { $ref: "#/components/schemas/InventoryCollection" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
           "403": { $ref: "#/components/responses/Forbidden" },
@@ -743,7 +969,7 @@ paths:
       parameters: [{ $ref: "#/components/parameters/InventoryId" }]
       responses:
         {
-          "200": { description: Inventory. },
+          "200": { description: Inventory., content: { application/json: { schema: { $ref: "#/components/schemas/Inventory" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
           "403": { $ref: "#/components/responses/Forbidden" },
@@ -764,7 +990,7 @@ paths:
         ]
       responses:
         {
-          "200": { description: Paginated transactions. },
+          "200": { description: Paginated transactions., content: { application/json: { schema: { $ref: "#/components/schemas/TransactionCollection" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
           "403": { $ref: "#/components/responses/Forbidden" },
@@ -783,7 +1009,27 @@ paths:
             { schema: { $ref: "#/components/schemas/TransactionInput" } }
       responses:
         {
-          "200": { description: Transaction created. },
+          "200":
+            {
+              description: Transaction created.,
+              content:
+                {
+                  application/json:
+                    {
+                      schema:
+                        {
+                          type: object,
+                          required: [message, transaction],
+                          properties:
+                            {
+                              message: { type: string },
+                              transaction:
+                                { $ref: "#/components/schemas/Transaction" },
+                            },
+                        },
+                    },
+                },
+            },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
         }
@@ -796,7 +1042,7 @@ paths:
       parameters: [{ $ref: "#/components/parameters/TransactionId" }]
       responses:
         {
-          "200": { description: Transaction. },
+          "200": { description: Transaction., content: { application/json: { schema: { $ref: "#/components/schemas/Transaction" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
           "403": { $ref: "#/components/responses/Forbidden" },
@@ -817,7 +1063,7 @@ paths:
         ]
       responses:
         {
-          "200": { description: Paginated users. },
+          "200": { description: Paginated users., content: { application/json: { schema: { $ref: "#/components/schemas/UserCollection" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
         }
@@ -829,7 +1075,7 @@ paths:
       security: [{ ApiKey: [], TokenAuth: [] }]
       responses:
         {
-          "200": { description: Balances checked. },
+          "200": { description: Balances checked., content: { application/json: { schema: { $ref: "#/components/schemas/Message" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
           "403": { $ref: "#/components/responses/Forbidden" },
@@ -843,7 +1089,7 @@ paths:
       parameters: [{ $ref: "#/components/parameters/UserId" }]
       responses:
         {
-          "200": { description: User. },
+          "200": { description: User., content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
           "404": { $ref: "#/components/responses/NotFound" },
@@ -863,7 +1109,26 @@ paths:
             { schema: { $ref: "#/components/schemas/UserEditInput" } }
       responses:
         {
-          "200": { description: Updated user. },
+          "200":
+            {
+              description: Updated user.,
+              content:
+                {
+                  application/json:
+                    {
+                      schema:
+                        {
+                          type: object,
+                          required: [message, user],
+                          properties:
+                            {
+                              message: { type: string },
+                              user: { $ref: "#/components/schemas/User" },
+                            },
+                        },
+                    },
+                },
+            },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
           "403": { $ref: "#/components/responses/Forbidden" },
@@ -884,7 +1149,7 @@ paths:
         ]
       responses:
         {
-          "200": { description: Paginated user posts. },
+          "200": { description: Paginated user posts., content: { application/json: { schema: { $ref: "#/components/schemas/PostCollection" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
           "404": { $ref: "#/components/responses/NotFound" },
@@ -904,7 +1169,7 @@ paths:
         ]
       responses:
         {
-          "200": { description: Paginated user inventories. },
+          "200": { description: Paginated user inventories., content: { application/json: { schema: { $ref: "#/components/schemas/InventoryCollection" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
           "403": { $ref: "#/components/responses/Forbidden" },
@@ -925,12 +1190,91 @@ paths:
         ]
       responses:
         {
-          "200": { description: Paginated user transactions. },
+          "200": { description: Paginated user transactions., content: { application/json: { schema: { $ref: "#/components/schemas/TransactionCollection" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
           "403": { $ref: "#/components/responses/Forbidden" },
           "404": { $ref: "#/components/responses/NotFound" },
         }
+  /users/{user}/balance_chart:
+    get:
+      tags: [Users]
+      operationId: getUserBalanceChart
+      summary: Get the daily balance of a user accessible to the current user.
+      security: [{ ApiKey: [], TokenAuth: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - name: start_date
+          in: query
+          description: First day, clamped to the first transaction of the user. Defaults to the last year.
+          schema: { type: string, format: date }
+        - name: end_date
+          in: query
+          description: Last day, clamped to today. Defaults to today.
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: The balance at the end of each day.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/BalanceChartPoint" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /users/{user}/fcm-token:
+    post:
+      tags: [Users]
+      operationId: storeUserFcmToken
+      summary: Register a Firebase Cloud Messaging token for push notifications.
+      security: [{ ApiKey: [], TokenAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/UserId" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            { schema: { $ref: "#/components/schemas/FcmTokenInput" } }
+          application/x-www-form-urlencoded:
+            { schema: { $ref: "#/components/schemas/FcmTokenInput" } }
+      responses:
+        "200":
+          description: Token registered.
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/Message" } },
+            }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Users]
+      operationId: destroyUserFcmToken
+      summary: Remove a Firebase Cloud Messaging token.
+      security: [{ ApiKey: [], TokenAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/UserId" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            { schema: { $ref: "#/components/schemas/FcmTokenInput" } }
+          application/x-www-form-urlencoded:
+            { schema: { $ref: "#/components/schemas/FcmTokenInput" } }
+      responses:
+        "200":
+          description: Token removed.
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/Message" } },
+            }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /users/{user}/notifications:
     get:
       tags: [Users]
@@ -995,9 +1339,48 @@ paths:
       parameters: [{ $ref: "#/components/parameters/NotificationId" }]
       responses:
         {
-          "200": { description: Notification marked read. },
+          "200": { description: Notification marked read., content: { application/json: { schema: { $ref: "#/components/schemas/Message" } } } },
           "400": { $ref: "#/components/responses/BadRequest" },
           "401": { $ref: "#/components/responses/Unauthorized" },
           "403": { $ref: "#/components/responses/Forbidden" },
           "404": { $ref: "#/components/responses/NotFound" },
         }
+
+  /leaderboards:
+    get:
+      tags: [Leaderboards]
+      operationId: getLeaderboards
+      summary: Get the leaderboards, only for managers when the leaderboards are disabled.
+      security: [{ ApiKey: [], TokenAuth: [] }]
+      parameters:
+        - name: range
+          in: query
+          description: The period of the boards, an unknown or missing value means this year.
+          schema:
+            type: string
+            enum:
+              [
+                month_to_date,
+                month,
+                half_year,
+                year,
+                two_year,
+                five_year,
+                ten_year,
+                everything,
+              ]
+        - name: limit
+          in: query
+          description: Users per board. The server clamps this to 1 through 50; default 10.
+          schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+      responses:
+        "200":
+          description: Leaderboards.
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/Leaderboards" } },
+            }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
