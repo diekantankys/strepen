@@ -1,0 +1,52 @@
+[package]
+name = "strepen"
+version = "2.0.0"
+authors = ["Bastiaan van der Plaat <bastiaan.v.d.plaat@gmail.com>"]
+edition = "2024"
+license = "MIT"
+publish = false
+
+[package.metadata.bob.bundle]
+name = "Strepen"
+identifier = "nl.plaatsoft.Strepen"
+copyright = "Copyright © 2021-2026 PlaatSoft"
+
+[package.metadata.bob.bundle.macos]
+icon = "meta/macos/icon.icon"
+entitlements."com.apple.security.app-sandbox" = true
+entitlements."com.apple.security.network.client" = true
+
+[package.metadata.bob.bundle.windows]
+assets = "meta/windows"
+sandbox = true
+capabilities = ["internetClient"]
+
+[dependencies]
+bwebview = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29" }
+bwindow = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29" }
+
+[build-dependencies]
+winresource = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29" }
+
+[profile.release]
+opt-level = "z"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+# The bron libraries use their own versions of these crates
+[patch.crates-io]
+block2 = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29" }
+directories = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29" }
+getrandom = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29" }
+jni = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29" }
+ndk-context = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29" }
+objc2 = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29" }
+objc2-core-foundation = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29" }
+objc2-proc-macros = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29" }
+sha2 = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29" }
+digest = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29" }
+tempfile = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29" }
+windows-core = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29" }
+windows-strings = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29" }
+zip = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29" }
