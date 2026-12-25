@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Fill">
+    <nl.plaatsoft.android.material.AppBarLayout
+        style="@style/Widget.Material3.AppBarLayout">
+        <TextView android:id="@+id/main_title_label"
+            style="@style/Widget.Material3.Toolbar.Title" />
+
+        <EditText android:id="@+id/main_search_input"
+            android:inputType="text"
+            android:imeOptions="actionSearch"
+            android:hint="@string/main_search_input"
+            android:importantForAutofill="no"
+            android:visibility="gone"
+            style="@style/Widget.Material3.SearchView.EditText" />
+
+        <ImageButton android:id="@+id/main_search_button"
+            android:src="@drawable/ic_magnify"
+            android:contentDescription="@string/main_search_button"
+            style="@style/Widget.Material3.Button.IconButton" />
+
+        <ImageButton android:id="@+id/main_notifications_button"
+            android:src="@drawable/ic_bell"
+            android:contentDescription="@string/main_notifications_button"
+            style="@style/Widget.Material3.Button.IconButton" />
+    </nl.plaatsoft.android.material.AppBarLayout>
+
+    <ViewFlipper android:id="@+id/main_view_flipper"
+        style="@style/Flex">
+        <include layout="@layout/tab_posts" />
+        <include layout="@layout/tab_stripe" />
+        <include layout="@layout/tab_history" />
+        <include layout="@layout/tab_profile" />
+    </ViewFlipper>
+
+    <nl.plaatsoft.android.material.BottomNavigationView
+        android:id="@+id/main_bottom_navigation"
+        app:menu="@menu/main_navigation"
+        style="@style/Widget.Material3.BottomNavigationView" />
+</LinearLayout>

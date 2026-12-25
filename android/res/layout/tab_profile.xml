@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Fill">
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout android:id="@+id/profile_swipe_refresh"
+        style="@style/Fill">
+        <ScrollView android:id="@+id/profile_scroll"
+            style="@style/Fill">
+            <nl.plaatsoft.android.material.MaxWidthLinearLayout
+                style="@style/Widget.Material3.List">
+                <ImageView android:id="@+id/profile_avatar_image"
+                    style="@style/ProfileAvatar" />
+
+                <TextView android:id="@+id/profile_name_label"
+                    style="@style/ProfileName" />
+
+                <TextView android:id="@+id/profile_balance_label"
+                    style="@style/ProfileBalance" />
+
+                <LinearLayout style="@style/Widget.Material3.ListGroup">
+                    <LinearLayout android:id="@+id/profile_notifications_button"
+                        style="@style/Widget.Material3.ListItem.Button">
+                        <ImageView android:src="@drawable/ic_bell"
+                            style="@style/Widget.Material3.ListItem.Icon" />
+
+                        <TextView android:text="@string/profile_notifications_button"
+                            style="@style/Widget.Material3.ListItem.Label" />
+                    </LinearLayout>
+
+                    <LinearLayout android:id="@+id/profile_balance_button"
+                        style="@style/Widget.Material3.ListItem.Button">
+                        <ImageView android:src="@drawable/ic_chart_line"
+                            style="@style/Widget.Material3.ListItem.Icon" />
+
+                        <TextView android:text="@string/profile_balance_button"
+                            style="@style/Widget.Material3.ListItem.Label" />
+                    </LinearLayout>
+
+                    <LinearLayout android:id="@+id/profile_leaderboards_button"
+                        android:visibility="gone"
+                        style="@style/Widget.Material3.ListItem.Button">
+                        <ImageView android:src="@drawable/ic_trophy"
+                            style="@style/Widget.Material3.ListItem.Icon" />
+
+                        <TextView android:text="@string/profile_leaderboards_button"
+                            style="@style/Widget.Material3.ListItem.Label" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout android:layout_marginTop="24dp"
+                    style="@style/Widget.Material3.ListGroup">
+                    <LinearLayout android:id="@+id/profile_settings_button"
+                        style="@style/Widget.Material3.ListItem.Button">
+                        <ImageView android:src="@drawable/ic_cog"
+                            style="@style/Widget.Material3.ListItem.Icon" />
+
+                        <TextView android:text="@string/profile_settings_button"
+                            style="@style/Widget.Material3.ListItem.Label" />
+                    </LinearLayout>
+
+                    <LinearLayout android:id="@+id/profile_website_button"
+                        style="@style/Widget.Material3.ListItem.Button">
+                        <ImageView android:src="@drawable/ic_web"
+                            style="@style/Widget.Material3.ListItem.Icon" />
+
+                        <TextView android:text="@string/profile_website_button"
+                            style="@style/Widget.Material3.ListItem.Label" />
+                    </LinearLayout>
+
+                    <LinearLayout android:id="@+id/profile_logout_button"
+                        style="@style/Widget.Material3.ListItem.Button">
+                        <ImageView android:src="@drawable/ic_logout"
+                            style="@style/Widget.Material3.ListItem.Icon" />
+
+                        <TextView android:text="@string/profile_logout_button"
+                            style="@style/Widget.Material3.ListItem.Label" />
+                    </LinearLayout>
+                </LinearLayout>
+            </nl.plaatsoft.android.material.MaxWidthLinearLayout>
+        </ScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <include android:id="@+id/profile_error_page"
+        layout="@layout/view_error" />
+</FrameLayout>

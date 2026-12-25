@@ -1,0 +1,15 @@
+[package]
+name = "strepen"
+id = "nl.plaatsoft.strepen"
+version = "2.0.0"
+
+[dependencies]
+activity = { maven = "androidx.activity:activity:1.13.1" }
+fetch = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29", path = "lib/android/fetch" }
+jspecify = { maven = "org.jspecify:jspecify:1.0.0" }
+material = { git = "https://github.com/bplaat/bron", rev = "f4648fdc4cd09009869db162937bf11801dfbb29", path = "lib/android/material" }
+recyclerview = { maven = "androidx.recyclerview:recyclerview:1.4.0" }
+swiperefreshlayout = { maven = "androidx.swiperefreshlayout:swiperefreshlayout:1.2.0" }
+
+[bundle.android]
+main_activity = ".activities.MainActivity"

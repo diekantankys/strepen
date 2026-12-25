@@ -1,0 +1,14 @@
+/*
+ * Copyright (c) 2021-2026 Bastiaan van der Plaat
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+package nl.plaatsoft.strepen;
+
+// Filled in by bob from the .env file
+public class Config {
+    // The servers to choose from, like: Name|https://example.com|apikey;Other|https://other.com|apikey
+    public static final String STREPEN_SERVERS = "@STREPEN_SERVERS@";
+    public static final String GIPHY_API_KEY = "@GIPHY_API_KEY@";
+}

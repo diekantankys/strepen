@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:foreground="?android:attr/selectableItemBackground"
+    style="@style/Card">
+    <ImageView android:id="@+id/post_image"
+        android:importantForAccessibility="no"
+        style="@style/CardImage" />
+
+    <LinearLayout style="@style/CardContent">
+        <TextView android:id="@+id/post_title_label"
+            style="@style/Title" />
+
+        <TextView android:id="@+id/post_written_by_label"
+            style="@style/Subtitle" />
+
+        <TextView android:id="@+id/post_body_label"
+            style="@style/Body" />
+
+        <LinearLayout style="@style/ReactionButtons">
+            <Button android:id="@+id/post_like_button"
+                android:drawableLeft="@drawable/ic_thumb_up"
+                android:contentDescription="@string/like_button"
+                style="@style/ReactionButton" />
+
+            <Button android:id="@+id/post_dislike_button"
+                android:drawableLeft="@drawable/ic_thumb_down"
+                android:contentDescription="@string/dislike_button"
+                style="@style/ReactionButton" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

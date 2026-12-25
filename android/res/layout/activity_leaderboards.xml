@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Fill">
+    <nl.plaatsoft.android.material.AppBarLayout
+        style="@style/Widget.Material3.AppBarLayout">
+        <ImageButton android:id="@+id/leaderboards_back_button"
+            android:src="@drawable/ic_arrow_left"
+            android:contentDescription="@string/app_bar_back_button"
+            style="@style/Widget.Material3.Button.IconButton" />
+
+        <TextView android:text="@string/leaderboards_title"
+            style="@style/Widget.Material3.Toolbar.Title" />
+    </nl.plaatsoft.android.material.AppBarLayout>
+
+    <FrameLayout style="@style/Flex">
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout android:id="@+id/leaderboards_swipe_refresh"
+            style="@style/Fill">
+            <ScrollView android:id="@+id/leaderboards_scroll"
+                style="@style/Fill">
+                <nl.plaatsoft.android.material.MaxWidthLinearLayout
+                    style="@style/Widget.Material3.List">
+                    <LinearLayout style="@style/Widget.Material3.ListGroup">
+                        <LinearLayout android:id="@+id/leaderboards_range_button"
+                            style="@style/Widget.Material3.ListItem.Button">
+                            <ImageView android:src="@drawable/ic_calendar_range"
+                                style="@style/Widget.Material3.ListItem.Icon" />
+
+                            <TextView android:id="@+id/leaderboards_range_label"
+                                style="@style/Widget.Material3.ListItem.Label" />
+
+                            <TextView android:id="@+id/leaderboards_start_date_label"
+                                style="@style/Widget.Material3.ListItem.TrailingText" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView android:id="@+id/leaderboards_not_configured_label"
+                        android:text="@string/leaderboards_not_configured"
+                        android:visibility="gone"
+                        style="@style/Hint" />
+
+                    <LinearLayout android:id="@+id/leaderboards_boards"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </nl.plaatsoft.android.material.MaxWidthLinearLayout>
+            </ScrollView>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <include android:id="@+id/leaderboards_error_page"
+            layout="@layout/view_error" />
+    </FrameLayout>
+</LinearLayout>

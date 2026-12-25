@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Fill">
+    <nl.plaatsoft.android.material.AppBarLayout
+        style="@style/Widget.Material3.AppBarLayout">
+        <ImageButton android:id="@+id/image_back_button"
+            android:src="@drawable/ic_arrow_left"
+            android:contentDescription="@string/app_bar_back_button"
+            style="@style/Widget.Material3.Button.IconButton" />
+
+        <TextView android:id="@+id/image_title_label"
+            style="@style/Widget.Material3.Toolbar.Title" />
+    </nl.plaatsoft.android.material.AppBarLayout>
+
+    <ScrollView android:id="@+id/image_scroll"
+        style="@style/Flex">
+        <nl.plaatsoft.android.material.MaxWidthLinearLayout
+            style="@style/Form">
+            <TextView android:id="@+id/image_message_label"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp"
+                android:gravity="center"
+                style="@style/Subtitle" />
+
+            <ImageView android:id="@+id/image_image"
+                style="@style/ThanksImage" />
+
+            <android.widget.ProgressBar android:id="@+id/image_loading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:visibility="gone"
+                android:indeterminateTint="?attr/colorPrimary" />
+
+            <Button android:id="@+id/image_upload_button"
+                style="@style/FormButton" />
+
+            <Button android:id="@+id/image_search_button"
+                android:text="@string/thanks_search_button"
+                android:visibility="gone"
+                style="@style/FormTonalButton" />
+
+            <Button android:id="@+id/image_delete_button"
+                style="@style/FormTonalButton" />
+        </nl.plaatsoft.android.material.MaxWidthLinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Fill">
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout android:id="@+id/notifications_swipe_refresh"
+        style="@style/Fill">
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/notifications_list"
+            app:layoutManager="LinearLayoutManager"
+            style="@style/List" />
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <LinearLayout android:id="@+id/notifications_empty_page"
+        android:visibility="gone"
+        style="@style/Widget.Material3.EmptyState">
+        <ImageView android:src="@drawable/ic_mug_hero"
+            android:importantForAccessibility="no"
+            style="@style/Widget.Material3.EmptyState.Icon" />
+
+        <TextView android:text="@string/notifications_empty_title"
+            style="@style/Widget.Material3.EmptyState.Title" />
+
+        <TextView android:text="@string/notifications_empty_description"
+            style="@style/Widget.Material3.EmptyState.Description" />
+    </LinearLayout>
+
+    <include android:id="@+id/notifications_error_page"
+        layout="@layout/view_error" />
+</FrameLayout>

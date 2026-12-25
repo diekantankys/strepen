@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Fill">
+    <nl.plaatsoft.android.material.AppBarLayout
+        style="@style/Widget.Material3.AppBarLayout">
+        <ImageButton android:id="@+id/giphy_back_button"
+            android:src="@drawable/ic_arrow_left"
+            android:contentDescription="@string/app_bar_back_button"
+            style="@style/Widget.Material3.Button.IconButton" />
+
+        <EditText android:id="@+id/giphy_search_input"
+            android:inputType="text"
+            android:imeOptions="actionSearch"
+            android:hint="@string/giphy_search_input"
+            android:importantForAutofill="no"
+            style="@style/Widget.Material3.SearchView.EditText" />
+    </nl.plaatsoft.android.material.AppBarLayout>
+
+    <FrameLayout style="@style/Flex">
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/giphy_list"
+            android:padding="4dp"
+            style="@style/List" />
+
+        <LinearLayout android:id="@+id/giphy_empty_page"
+            android:visibility="gone"
+            style="@style/Widget.Material3.EmptyState">
+            <ImageView android:src="@drawable/ic_file_gif_box"
+                android:importantForAccessibility="no"
+                style="@style/Widget.Material3.EmptyState.Icon" />
+
+            <TextView android:text="@string/giphy_empty_title"
+                style="@style/Widget.Material3.EmptyState.Title" />
+
+            <TextView android:text="@string/giphy_empty_description"
+                style="@style/Widget.Material3.EmptyState.Description" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

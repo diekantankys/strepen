@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Fill">
+    <nl.plaatsoft.android.material.AppBarLayout
+        style="@style/Widget.Material3.AppBarLayout">
+        <ImageButton android:id="@+id/settings_back_button"
+            android:src="@drawable/ic_arrow_left"
+            android:contentDescription="@string/app_bar_back_button"
+            style="@style/Widget.Material3.Button.IconButton" />
+
+        <TextView android:text="@string/settings_title_label"
+            style="@style/Widget.Material3.Toolbar.Title" />
+    </nl.plaatsoft.android.material.AppBarLayout>
+
+    <ScrollView android:id="@+id/settings_scroll"
+        style="@style/Flex">
+        <nl.plaatsoft.android.material.MaxWidthLinearLayout
+            style="@style/Widget.Material3.List">
+            <TextView android:text="@string/settings_account_label"
+                style="@style/Widget.Material3.ListSubheader" />
+
+            <LinearLayout style="@style/Widget.Material3.ListGroup">
+                <LinearLayout android:id="@+id/settings_details_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_card_account_details"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_details_button"
+                        style="@style/Widget.Material3.ListItem.Label" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/settings_password_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_lock"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_password_button"
+                        style="@style/Widget.Material3.ListItem.Label" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/settings_avatar_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_account_circle"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_avatar_button"
+                        style="@style/Widget.Material3.ListItem.Label" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/settings_thanks_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_file_gif_box"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_thanks_button"
+                        style="@style/Widget.Material3.ListItem.Label" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView android:text="@string/settings_notifications_label"
+                style="@style/Widget.Material3.ListSubheader" />
+
+            <LinearLayout style="@style/Widget.Material3.ListGroup">
+                <LinearLayout android:id="@+id/settings_notify_new_posts_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_newspaper_variant"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_notify_new_posts"
+                        style="@style/Widget.Material3.ListItem.Label" />
+
+                    <Switch android:id="@+id/settings_notify_new_posts_switch"
+                        android:clickable="false"
+                        android:focusable="false"
+                        style="@style/Widget.Material3.ListItem.Switch" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/settings_notify_low_balance_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_cash_minus"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_notify_low_balance"
+                        style="@style/Widget.Material3.ListItem.Label" />
+
+                    <Switch android:id="@+id/settings_notify_low_balance_switch"
+                        android:clickable="false"
+                        android:focusable="false"
+                        style="@style/Widget.Material3.ListItem.Switch" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/settings_notify_new_deposits_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_cash_plus"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_notify_new_deposits"
+                        style="@style/Widget.Material3.ListItem.Label" />
+
+                    <Switch android:id="@+id/settings_notify_new_deposits_switch"
+                        android:clickable="false"
+                        android:focusable="false"
+                        style="@style/Widget.Material3.ListItem.Switch" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/settings_notify_new_transactions_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_receipt_text"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_notify_new_transactions"
+                        style="@style/Widget.Material3.ListItem.Label" />
+
+                    <Switch android:id="@+id/settings_notify_new_transactions_switch"
+                        android:clickable="false"
+                        android:focusable="false"
+                        style="@style/Widget.Material3.ListItem.Switch" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/settings_notify_by_email_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_email"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_notify_by_email"
+                        style="@style/Widget.Material3.ListItem.Label" />
+
+                    <Switch android:id="@+id/settings_notify_by_email_switch"
+                        android:clickable="false"
+                        android:focusable="false"
+                        style="@style/Widget.Material3.ListItem.Switch" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView android:text="@string/settings_display_label"
+                style="@style/Widget.Material3.ListSubheader" />
+
+            <LinearLayout style="@style/Widget.Material3.ListGroup">
+                <LinearLayout android:id="@+id/settings_language_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_translate"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_language_button"
+                        style="@style/Widget.Material3.ListItem.Label" />
+
+                    <TextView android:id="@+id/settings_language_label"
+                        style="@style/Widget.Material3.ListItem.TrailingText" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/settings_theme_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_theme_light_dark"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_theme_button"
+                        style="@style/Widget.Material3.ListItem.Label" />
+
+                    <TextView android:id="@+id/settings_theme_label"
+                        style="@style/Widget.Material3.ListItem.TrailingText" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView android:text="@string/settings_information_label"
+                style="@style/Widget.Material3.ListSubheader" />
+
+            <LinearLayout style="@style/Widget.Material3.ListGroup">
+                <LinearLayout android:id="@+id/settings_version_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_information"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_version_button"
+                        style="@style/Widget.Material3.ListItem.Label" />
+
+                    <TextView android:id="@+id/settings_version_label"
+                        style="@style/Widget.Material3.ListItem.TrailingText" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/settings_rate_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_star"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_rate_button"
+                        style="@style/Widget.Material3.ListItem.Label" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/settings_share_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_share_variant"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_share_button"
+                        style="@style/Widget.Material3.ListItem.Label" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/settings_about_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_account_group"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_about_button"
+                        style="@style/Widget.Material3.ListItem.Label" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView android:id="@+id/settings_footer_button"
+                android:text="@string/settings_footer_button"
+                style="@style/Widget.Material3.ListFooter" />
+        </nl.plaatsoft.android.material.MaxWidthLinearLayout>
+    </ScrollView>
+</LinearLayout>

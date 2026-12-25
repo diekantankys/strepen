@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background_color">#ffffff</color>
+    <color name="ic_launcher_foreground_color">#111111</color>
+    <color name="background_color">#fcfcff</color>
+    <color name="surface_color">#eff1fb</color>
+    <color name="accent_color">#4559a9</color>
+    <color name="on_accent_color">#ffffff</color>
+    <color name="inverse_accent_color">#b8c3ff</color>
+    <color name="primary_text_color">#1b1b21</color>
+    <color name="secondary_text_color">#45464f</color>
+    <color name="loading_color">#e1e4f2</color>
+    <color name="icon_color">#45464f</color>
+    <color name="primary_container_color">#dde1ff</color>
+    <color name="on_primary_container_color">#001257</color>
+    <color name="secondary_container_color">#dfe1f9</color>
+    <color name="on_secondary_container_color">#181a2c</color>
+    <color name="outline_variant_color">#c5c8d8</color>
+    <color name="outline_color">#767680</color>
+    <color name="positive_color">#2e7d32</color>
+    <color name="negative_color">#ba1a1a</color>
+    <color name="gold_color">#f9a825</color>
+    <color name="silver_color">#9e9e9e</color>
+    <color name="bronze_color">#a1663a</color>
+</resources>

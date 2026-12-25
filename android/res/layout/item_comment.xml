@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/CommentItem">
+    <LinearLayout style="@style/Row">
+        <ImageView android:id="@+id/comment_avatar_image"
+            style="@style/CommentAvatar" />
+
+        <LinearLayout style="@style/RowInfo">
+            <TextView android:id="@+id/comment_name_label"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="?attr/colorOnSurface"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView android:id="@+id/comment_date_label"
+                android:layout_marginTop="0dp"
+                android:textSize="12sp"
+                style="@style/Subtitle" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView android:id="@+id/comment_body_label"
+        android:layout_marginLeft="44dp"
+        android:layout_marginTop="4dp"
+        style="@style/Body" />
+
+    <LinearLayout android:layout_marginLeft="36dp"
+        android:layout_marginTop="0dp"
+        style="@style/ReactionButtons">
+        <Button android:id="@+id/comment_like_button"
+            android:drawableLeft="@drawable/ic_thumb_up"
+            android:contentDescription="@string/like_button"
+            style="@style/ReactionButton" />
+
+        <Button android:id="@+id/comment_dislike_button"
+            android:drawableLeft="@drawable/ic_thumb_down"
+            android:contentDescription="@string/dislike_button"
+            style="@style/ReactionButton" />
+
+        <Button android:id="@+id/comment_reply_button"
+            android:drawableLeft="@drawable/ic_reply"
+            android:text="@string/post_comment_reply_button"
+            style="@style/ReactionButton" />
+
+        <ImageButton android:id="@+id/comment_delete_button"
+            android:src="@drawable/ic_delete"
+            android:contentDescription="@string/delete_button"
+            style="@style/Widget.Material3.Button.IconButton" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/comment_replies"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="24dp"
+        android:orientation="vertical" />
+</LinearLayout>

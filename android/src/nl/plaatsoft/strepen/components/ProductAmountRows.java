@@ -1,0 +1,40 @@
+/*
+ * Copyright (c) 2021-2026 Bastiaan van der Plaat
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+package nl.plaatsoft.strepen.components;
+
+import java.util.List;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import nl.plaatsoft.strepen.Formatters;
+import nl.plaatsoft.strepen.R;
+import nl.plaatsoft.strepen.models.ProductAmount;
+
+// The rows of the products of a transaction, used in the history and the transaction created dialog
+public class ProductAmountRows {
+    private ProductAmountRows() {}
+
+    public static void fill(LinearLayout container, List<ProductAmount> productAmounts, String currencySymbol) {
+        container.removeAllViews();
+        container.setVisibility(productAmounts.isEmpty() ? View.GONE : View.VISIBLE);
+        var inflater = LayoutInflater.from(container.getContext());
+        for (var productAmount : productAmounts) {
+            var row = inflater.inflate(R.layout.item_product_amount, container, false);
+            Images.load(row.findViewById(R.id.product_amount_image), productAmount.product().image);
+            ((TextView)row.findViewById(R.id.product_amount_name_label)).setText(productAmount.product().name);
+            ((TextView)row.findViewById(R.id.product_amount_price_label))
+                .setText(Formatters.money(currencySymbol, productAmount.product().price * productAmount.amount()));
+            ((TextView)row.findViewById(R.id.product_amount_amount_label))
+                .setText(Formatters.amount(productAmount.amount()));
+            container.addView(row);
+        }
+    }
+}

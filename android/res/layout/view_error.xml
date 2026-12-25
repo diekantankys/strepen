@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:visibility="gone"
+    style="@style/Widget.Material3.EmptyState">
+    <TextView android:text="@string/error_message"
+        style="@style/Widget.Material3.EmptyState.Description" />
+
+    <Button android:id="@+id/error_retry_button"
+        android:text="@string/retry_button"
+        style="@style/Widget.Material3.EmptyState.Button" />
+</LinearLayout>

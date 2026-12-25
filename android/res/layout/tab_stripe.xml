@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Fill">
+    <LinearLayout android:id="@+id/stripe_page"
+        style="@style/Fill">
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout android:id="@+id/stripe_swipe_refresh"
+            style="@style/Flex">
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/stripe_list"
+                app:layoutManager="LinearLayoutManager"
+                style="@style/List" />
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <LinearLayout style="@style/StripeFooter">
+            <TextView android:id="@+id/stripe_minor_label"
+                android:text="@string/stripe_minor_label"
+                android:visibility="gone"
+                style="@style/Hint" />
+
+            <Button android:id="@+id/stripe_stripe_button"
+                android:text="@string/stripe_stripe_button"
+                style="@style/FormButton" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <include android:id="@+id/stripe_error_page"
+        layout="@layout/view_error" />
+</FrameLayout>

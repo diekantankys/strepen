@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/login_scroll"
+    style="@style/Fill">
+    <FrameLayout android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <nl.plaatsoft.android.material.MaxWidthLinearLayout
+            style="@style/LoginForm">
+            <ImageView android:src="@drawable/ic_mug_hero"
+                android:importantForAccessibility="no"
+                style="@style/LoginLogo" />
+
+            <TextView android:text="@string/login_title_label"
+                style="@style/LoginTitle" />
+
+            <TextView android:id="@+id/login_tagline_label"
+                style="@style/LoginTagline" />
+
+            <LinearLayout android:layout_marginBottom="16dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                style="@style/Widget.Material3.ListGroup">
+                <LinearLayout android:id="@+id/login_server_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_server"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <LinearLayout style="@style/RowInfo">
+                        <TextView android:text="@string/login_server_button"
+                            style="@style/Subtitle" />
+
+                        <TextView android:id="@+id/login_server_label"
+                            android:textSize="16sp"
+                            android:textColor="?attr/colorOnSurface"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <nl.plaatsoft.android.material.TextInputLayout
+                android:hint="@string/login_email_input"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                <EditText android:id="@+id/login_email_input"
+                    android:inputType="textEmailAddress"
+                    android:autofillHints="emailAddress"
+                    style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
+            </nl.plaatsoft.android.material.TextInputLayout>
+
+            <nl.plaatsoft.android.material.TextInputLayout
+                android:hint="@string/login_password_input"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                <EditText android:id="@+id/login_password_input"
+                    android:inputType="textPassword"
+                    android:imeOptions="actionDone"
+                    android:autofillHints="password"
+                    style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
+            </nl.plaatsoft.android.material.TextInputLayout>
+
+            <TextView android:id="@+id/login_error_label"
+                style="@style/LoginError" />
+
+            <Button android:id="@+id/login_submit_button"
+                android:text="@string/login_submit_button"
+                style="@style/FormButton" />
+
+            <Button android:id="@+id/login_forgot_password_button"
+                android:text="@string/login_forgot_password_button"
+                style="@style/LoginTextButton" />
+
+            <TextView android:text="@string/login_footer_label"
+                style="@style/Widget.Material3.ListFooter" />
+        </nl.plaatsoft.android.material.MaxWidthLinearLayout>
+    </FrameLayout>
+</ScrollView>

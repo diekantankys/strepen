@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.App" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/accent_color</item>
+        <item name="colorOnPrimary">@color/on_accent_color</item>
+        <item name="colorPrimaryInverse">@color/inverse_accent_color</item>
+        <item name="colorPrimaryContainer">@color/primary_container_color</item>
+        <item name="colorOnPrimaryContainer">@color/on_primary_container_color</item>
+        <item name="colorSecondaryContainer">@color/secondary_container_color</item>
+        <item name="colorOnSecondaryContainer">@color/on_secondary_container_color</item>
+        <item name="colorSurface">@color/background_color</item>
+        <item name="colorOnSurface">@color/primary_text_color</item>
+        <item name="colorOnSurfaceVariant">@color/secondary_text_color</item>
+        <item name="colorOutline">@color/outline_color</item>
+        <item name="colorOutlineVariant">@color/outline_variant_color</item>
+        <item name="colorSurfaceContainer">@color/surface_color</item>
+        <item name="colorSurfaceContainerHighest">@color/loading_color</item>
+        <item name="colorSurfaceInverse">@color/primary_text_color</item>
+        <item name="colorOnSurfaceInverse">@color/background_color</item>
+    </style>
+</resources>

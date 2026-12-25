@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/DialogContent">
+    <nl.plaatsoft.android.material.TextInputLayout
+        android:hint="@string/login_server_url_input"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+        <EditText android:id="@+id/server_url_input"
+            android:inputType="textUri"
+            android:importantForAutofill="no"
+            style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
+    </nl.plaatsoft.android.material.TextInputLayout>
+
+    <nl.plaatsoft.android.material.TextInputLayout
+        android:hint="@string/login_server_api_key_input"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+        <EditText android:id="@+id/server_api_key_input"
+            android:inputType="textVisiblePassword"
+            android:importantForAutofill="no"
+            style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
+    </nl.plaatsoft.android.material.TextInputLayout>
+</LinearLayout>

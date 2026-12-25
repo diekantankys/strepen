@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Fill">
+    <nl.plaatsoft.android.material.AppBarLayout
+        style="@style/Widget.Material3.AppBarLayout">
+        <ImageButton android:id="@+id/balance_back_button"
+            android:src="@drawable/ic_arrow_left"
+            android:contentDescription="@string/app_bar_back_button"
+            style="@style/Widget.Material3.Button.IconButton" />
+
+        <TextView android:text="@string/balance_title"
+            style="@style/Widget.Material3.Toolbar.Title" />
+    </nl.plaatsoft.android.material.AppBarLayout>
+
+    <ScrollView android:id="@+id/balance_scroll"
+        style="@style/Flex">
+        <nl.plaatsoft.android.material.MaxWidthLinearLayout
+            style="@style/Form">
+            <LinearLayout android:layout_marginTop="8dp"
+                style="@style/Row">
+                <Button android:id="@+id/balance_start_date_button"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginTop="0dp"
+                    android:layout_marginRight="4dp"
+                    style="@style/FormTonalButton" />
+
+                <Button android:id="@+id/balance_end_date_button"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginTop="0dp"
+                    android:layout_marginLeft="4dp"
+                    style="@style/FormTonalButton" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_marginTop="16dp"
+                android:layout_marginLeft="0dp"
+                android:layout_marginRight="0dp"
+                style="@style/Card">
+                <nl.plaatsoft.strepen.components.BalanceChartView android:id="@+id/balance_chart"
+                    android:layout_width="match_parent"
+                    android:layout_height="280dp"
+                    android:layout_margin="16dp" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/balance_stats"
+                android:layout_marginTop="8dp"
+                android:visibility="gone"
+                style="@style/Widget.Material3.ListGroup" />
+
+            <TextView android:id="@+id/balance_message_label"
+                android:visibility="gone"
+                style="@style/Hint" />
+
+            <android.widget.ProgressBar android:id="@+id/balance_loading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp"
+                android:indeterminateTint="?attr/colorPrimary" />
+        </nl.plaatsoft.android.material.MaxWidthLinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background_color">#121318</color>
+    <color name="surface_color">#1f1f25</color>
+    <color name="accent_color">#b8c3ff</color>
+    <color name="on_accent_color">#102879</color>
+    <color name="inverse_accent_color">#4559a9</color>
+    <color name="primary_text_color">#e4e1e9</color>
+    <color name="secondary_text_color">#c6c5d0</color>
+    <color name="loading_color">#2a2a30</color>
+    <color name="icon_color">#c6c5d0</color>
+    <color name="primary_container_color">#2c4090</color>
+    <color name="on_primary_container_color">#dde1ff</color>
+    <color name="secondary_container_color">#424659</color>
+    <color name="on_secondary_container_color">#dfe1f9</color>
+    <color name="outline_variant_color">#45464f</color>
+    <color name="outline_color">#90909a</color>
+    <color name="positive_color">#81c784</color>
+    <color name="negative_color">#ffb4ab</color>
+</resources>
