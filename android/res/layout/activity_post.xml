@@ -22,6 +22,10 @@
                 android:paddingBottom="8dp"
                 style="@style/Widget.Material3.List">
                 <include android:id="@+id/post_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="0dp"
+                    android:layout_marginRight="0dp"
                     layout="@layout/item_post" />
 
                 <TextView android:text="@string/post_comments_label"
@@ -38,14 +42,13 @@
                     style="@style/Hint" />
 
                 <LinearLayout android:id="@+id/post_comments"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingLeft="16dp"
-                    android:paddingRight="16dp"
-                    android:orientation="vertical" />
+                    android:visibility="gone"
+                    style="@style/CommentsGroup" />
             </nl.plaatsoft.android.material.MaxWidthLinearLayout>
         </ScrollView>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <View style="@style/BarDivider" />
 
     <LinearLayout android:id="@+id/post_comment_bar"
         style="@style/CommentInput">

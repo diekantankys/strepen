@@ -13,6 +13,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import nl.plaatsoft.android.material.EdgeToEdgeUtils;
 import nl.plaatsoft.strepen.Push;
 import nl.plaatsoft.strepen.R;
+import nl.plaatsoft.strepen.components.ListGroupDecoration;
 import nl.plaatsoft.strepen.components.NotificationsAdapter;
 import nl.plaatsoft.strepen.components.PagedAdapter;
 import nl.plaatsoft.strepen.components.SwipeRefresh;
@@ -26,6 +27,7 @@ public class NotificationsActivity extends BaseActivity {
         setContentView(R.layout.activity_notifications);
         RecyclerView list = findViewById(R.id.notifications_list);
         EdgeToEdgeUtils.applyWindowInsets(getWindow(), list);
+        list.addItemDecoration(new ListGroupDecoration(this));
         findViewById(R.id.notifications_back_button).setOnClickListener(view -> finish());
 
         SwipeRefreshLayout swipeRefresh = findViewById(R.id.notifications_swipe_refresh);

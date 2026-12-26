@@ -91,6 +91,7 @@ public class PostActivity extends BaseActivity {
                 swipeRefresh.setRefreshing(false);
                 findViewById(R.id.post_comments_error_label).setVisibility(View.GONE);
                 findViewById(R.id.post_comments_empty_label).setVisibility(comments.isEmpty() ? View.VISIBLE : View.GONE);
+                commentsContainer.setVisibility(comments.isEmpty() ? View.GONE : View.VISIBLE);
                 commentsContainer.removeAllViews();
                 addComments(commentsContainer, comments, 0);
             }, exception -> {

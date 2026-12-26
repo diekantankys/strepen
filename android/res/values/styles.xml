@@ -344,6 +344,12 @@
     </style>
 
     <!-- Comments -->
+    <style name="CommentsGroup" parent="Widget.Material3.ListGroup">
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="android:paddingTop">4dp</item>
+    </style>
+
     <style name="CommentItem">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
