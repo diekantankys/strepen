@@ -37,12 +37,10 @@ release_notes() {
     ' "$1/CHANGELOG.md" | sed '/./,$!d'
 }
 
-# The release notes as plain lines, as many whole lines as Google Play shows (500 characters)
+# The release notes without headings, as many whole lines as Google Play shows (500 characters)
 play_release_notes() {
     release_notes "$1" | awk '
-        /^### / { prefix = ($2 == "Removed" ? "Removed: " : ""); next }
-        !/^- / { next }
-        { $0 = prefix substr($0, 3) }
+        /^#/ || !NF { next }
         { length_with_line = (notes == "" ? 0 : length(notes) + 1) + length($0) }
         length_with_line > 500 { exit }
         { notes = (notes == "" ? $0 : notes "\n" $0) }

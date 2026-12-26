@@ -26,10 +26,5 @@ All notable changes to this project will be documented in this file.
 - Search through the posts
 - Choose whether you also get your notifications as push notifications
 
-### Removed
-
-- The games
-- The iOS app
-
 [Unreleased]: https://github.com/diekantankys/strepen/compare/android-v2.0.0...HEAD
 [2.0.0]: https://github.com/diekantankys/strepen/releases/tag/android-v2.0.0
