@@ -2,14 +2,15 @@
 <resources>
     <color name="ic_launcher_background_color">#ffffff</color>
     <color name="ic_launcher_foreground_color">#111111</color>
-    <color name="background_color">#f3f4f6</color>
+    <color name="background_color">#efedf4</color>
     <color name="surface_color">#ffffff</color>
+    <color name="card_color">#ffffff</color>
     <color name="accent_color">#4559a9</color>
     <color name="on_accent_color">#ffffff</color>
     <color name="inverse_accent_color">#b8c3ff</color>
     <color name="primary_text_color">#1b1b21</color>
     <color name="secondary_text_color">#45464f</color>
-    <color name="loading_color">#e5e6ea</color>
+    <color name="loading_color">#e4e1e9</color>
     <color name="icon_color">#45464f</color>
     <color name="primary_container_color">#dde1ff</color>
     <color name="on_primary_container_color">#001257</color>
