@@ -19,132 +19,138 @@
             <TextView android:text="@string/details_personal_label"
                 style="@style/FormHeader" />
 
-            <nl.plaatsoft.android.material.TextInputLayout
-                android:hint="@string/details_firstname_input"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                <EditText android:id="@+id/details_firstname_input"
-                    android:inputType="textPersonName"
-                    android:importantForAutofill="no"
-                    style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
-            </nl.plaatsoft.android.material.TextInputLayout>
+            <LinearLayout style="@style/FormCard">
+                <nl.plaatsoft.android.material.TextInputLayout
+                    android:hint="@string/details_firstname_input"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                    <EditText android:id="@+id/details_firstname_input"
+                        android:inputType="textPersonName"
+                        android:importantForAutofill="no"
+                        style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
+                </nl.plaatsoft.android.material.TextInputLayout>
 
-            <TextView android:id="@+id/details_firstname_error_label"
-                style="@style/FormError" />
+                <TextView android:id="@+id/details_firstname_error_label"
+                    style="@style/FormError" />
 
-            <nl.plaatsoft.android.material.TextInputLayout
-                android:hint="@string/details_insertion_input"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                <EditText android:id="@+id/details_insertion_input"
-                    android:inputType="textPersonName"
-                    android:importantForAutofill="no"
-                    style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
-            </nl.plaatsoft.android.material.TextInputLayout>
+                <nl.plaatsoft.android.material.TextInputLayout
+                    android:hint="@string/details_insertion_input"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                    <EditText android:id="@+id/details_insertion_input"
+                        android:inputType="textPersonName"
+                        android:importantForAutofill="no"
+                        style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
+                </nl.plaatsoft.android.material.TextInputLayout>
 
-            <TextView android:id="@+id/details_insertion_error_label"
-                style="@style/FormError" />
+                <TextView android:id="@+id/details_insertion_error_label"
+                    style="@style/FormError" />
 
-            <nl.plaatsoft.android.material.TextInputLayout
-                android:hint="@string/details_lastname_input"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                <EditText android:id="@+id/details_lastname_input"
-                    android:inputType="textPersonName"
-                    android:importantForAutofill="no"
-                    style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
-            </nl.plaatsoft.android.material.TextInputLayout>
+                <nl.plaatsoft.android.material.TextInputLayout
+                    android:hint="@string/details_lastname_input"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                    <EditText android:id="@+id/details_lastname_input"
+                        android:inputType="textPersonName"
+                        android:importantForAutofill="no"
+                        style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
+                </nl.plaatsoft.android.material.TextInputLayout>
 
-            <TextView android:id="@+id/details_lastname_error_label"
-                style="@style/FormError" />
+                <TextView android:id="@+id/details_lastname_error_label"
+                    style="@style/FormError" />
 
-            <nl.plaatsoft.android.material.TextInputLayout
-                android:hint="@string/details_gender_input"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                <TextView android:id="@+id/details_gender_input"
-                    style="@style/Widget.Material3.AutoCompleteTextView.OutlinedBox" />
-            </nl.plaatsoft.android.material.TextInputLayout>
+                <nl.plaatsoft.android.material.TextInputLayout
+                    android:hint="@string/details_gender_input"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                    <TextView android:id="@+id/details_gender_input"
+                        style="@style/Widget.Material3.AutoCompleteTextView.OutlinedBox" />
+                </nl.plaatsoft.android.material.TextInputLayout>
 
-            <TextView android:id="@+id/details_gender_error_label"
-                style="@style/FormError" />
+                <TextView android:id="@+id/details_gender_error_label"
+                    style="@style/FormError" />
 
-            <nl.plaatsoft.android.material.TextInputLayout
-                android:hint="@string/details_birthday_input"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                <TextView android:id="@+id/details_birthday_input"
-                    style="@style/Widget.Material3.AutoCompleteTextView.OutlinedBox" />
-            </nl.plaatsoft.android.material.TextInputLayout>
+                <nl.plaatsoft.android.material.TextInputLayout
+                    android:hint="@string/details_birthday_input"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                    <TextView android:id="@+id/details_birthday_input"
+                        style="@style/Widget.Material3.AutoCompleteTextView.OutlinedBox" />
+                </nl.plaatsoft.android.material.TextInputLayout>
 
-            <TextView android:id="@+id/details_birthday_minor_label"
-                android:text="@string/details_birthday_minor"
-                android:visibility="gone"
-                style="@style/FormHint" />
+                <TextView android:id="@+id/details_birthday_minor_label"
+                    android:text="@string/details_birthday_minor"
+                    android:visibility="gone"
+                    style="@style/FormHint" />
 
-            <TextView android:id="@+id/details_birthday_error_label"
-                style="@style/FormError" />
+                <TextView android:id="@+id/details_birthday_error_label"
+                    style="@style/FormError" />
+            </LinearLayout>
 
             <TextView android:text="@string/details_contact_label"
                 style="@style/FormHeader" />
 
-            <nl.plaatsoft.android.material.TextInputLayout
-                android:hint="@string/details_email_input"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                <EditText android:id="@+id/details_email_input"
-                    android:inputType="textEmailAddress"
-                    android:importantForAutofill="no"
-                    style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
-            </nl.plaatsoft.android.material.TextInputLayout>
+            <LinearLayout style="@style/FormCard">
+                <nl.plaatsoft.android.material.TextInputLayout
+                    android:hint="@string/details_email_input"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                    <EditText android:id="@+id/details_email_input"
+                        android:inputType="textEmailAddress"
+                        android:importantForAutofill="no"
+                        style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
+                </nl.plaatsoft.android.material.TextInputLayout>
 
-            <TextView android:id="@+id/details_email_error_label"
-                style="@style/FormError" />
+                <TextView android:id="@+id/details_email_error_label"
+                    style="@style/FormError" />
 
-            <nl.plaatsoft.android.material.TextInputLayout
-                android:hint="@string/details_phone_input"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                <EditText android:id="@+id/details_phone_input"
-                    android:inputType="phone"
-                    android:importantForAutofill="no"
-                    style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
-            </nl.plaatsoft.android.material.TextInputLayout>
+                <nl.plaatsoft.android.material.TextInputLayout
+                    android:hint="@string/details_phone_input"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                    <EditText android:id="@+id/details_phone_input"
+                        android:inputType="phone"
+                        android:importantForAutofill="no"
+                        style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
+                </nl.plaatsoft.android.material.TextInputLayout>
 
-            <TextView android:id="@+id/details_phone_error_label"
-                style="@style/FormError" />
+                <TextView android:id="@+id/details_phone_error_label"
+                    style="@style/FormError" />
+            </LinearLayout>
 
             <TextView android:text="@string/details_address_label"
                 style="@style/FormHeader" />
 
-            <nl.plaatsoft.android.material.TextInputLayout
-                android:hint="@string/details_address_input"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                <EditText android:id="@+id/details_address_input"
-                    android:inputType="textPostalAddress"
-                    android:importantForAutofill="no"
-                    style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
-            </nl.plaatsoft.android.material.TextInputLayout>
+            <LinearLayout style="@style/FormCard">
+                <nl.plaatsoft.android.material.TextInputLayout
+                    android:hint="@string/details_address_input"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                    <EditText android:id="@+id/details_address_input"
+                        android:inputType="textPostalAddress"
+                        android:importantForAutofill="no"
+                        style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
+                </nl.plaatsoft.android.material.TextInputLayout>
 
-            <TextView android:id="@+id/details_address_error_label"
-                style="@style/FormError" />
+                <TextView android:id="@+id/details_address_error_label"
+                    style="@style/FormError" />
 
-            <nl.plaatsoft.android.material.TextInputLayout
-                android:hint="@string/details_postcode_input"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                <EditText android:id="@+id/details_postcode_input"
-                    android:inputType="textPostalAddress"
-                    android:importantForAutofill="no"
-                    style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
-            </nl.plaatsoft.android.material.TextInputLayout>
+                <nl.plaatsoft.android.material.TextInputLayout
+                    android:hint="@string/details_postcode_input"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                    <EditText android:id="@+id/details_postcode_input"
+                        android:inputType="textPostalAddress"
+                        android:importantForAutofill="no"
+                        style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
+                </nl.plaatsoft.android.material.TextInputLayout>
 
-            <TextView android:id="@+id/details_postcode_error_label"
-                style="@style/FormError" />
+                <TextView android:id="@+id/details_postcode_error_label"
+                    style="@style/FormError" />
 
-            <nl.plaatsoft.android.material.TextInputLayout
-                android:hint="@string/details_city_input"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-                <EditText android:id="@+id/details_city_input"
-                    android:inputType="textPostalAddress"
-                    android:importantForAutofill="no"
-                    style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
-            </nl.plaatsoft.android.material.TextInputLayout>
+                <nl.plaatsoft.android.material.TextInputLayout
+                    android:hint="@string/details_city_input"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+                    <EditText android:id="@+id/details_city_input"
+                        android:inputType="textPostalAddress"
+                        android:importantForAutofill="no"
+                        style="@style/Widget.Material3.TextInputEditText.OutlinedBox" />
+                </nl.plaatsoft.android.material.TextInputLayout>
 
-            <TextView android:id="@+id/details_city_error_label"
-                style="@style/FormError" />
+                <TextView android:id="@+id/details_city_error_label"
+                    style="@style/FormError" />
+            </LinearLayout>
 
             <Button android:id="@+id/details_save_button"
                 android:text="@string/save_button"

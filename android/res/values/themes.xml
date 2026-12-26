@@ -18,4 +18,9 @@
         <item name="colorSurfaceInverse">@color/primary_text_color</item>
         <item name="colorOnSurfaceInverse">@color/background_color</item>
     </style>
+
+    <!-- Content on a card, so outlined text field labels cut out the card color -->
+    <style name="ThemeOverlay.App.Card" parent="">
+        <item name="android:colorBackground">@color/card_color</item>
+    </style>
 </resources>
