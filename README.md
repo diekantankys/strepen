@@ -19,9 +19,9 @@ See the [Android app README](android/README.md) for more information.
 
 You can download the latest installers of the desktop app from the [release tab](https://github.com/diekantankys/strepen/releases):
 
--   [macOS (Universal)](https://github.com/diekantankys/strepen/releases/download/desktop-v2.0.0/Strepen.dmg)
--   [Windows 10+ (x64)](https://github.com/diekantankys/strepen/releases/download/desktop-v2.0.0/Strepen-x64-setup.exe)
--   [Windows 10+ (ARM64)](https://github.com/diekantankys/strepen/releases/download/desktop-v2.0.0/Strepen-arm64-setup.exe)
+-   [macOS (Universal)](https://github.com/diekantankys/strepen/releases/download/desktop-v2.0.0/strepen.dmg)
+-   [Windows 10+ (x64)](https://github.com/diekantankys/strepen/releases/download/desktop-v2.0.0/strepen-x64-setup.exe)
+-   [Windows 10+ (ARM64)](https://github.com/diekantankys/strepen/releases/download/desktop-v2.0.0/strepen-arm64-setup.exe)
 
 The app is not code signed yet: on macOS right click the app and choose Open, on Windows click More info and then Run anyway.
 

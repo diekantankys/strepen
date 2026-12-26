@@ -42,9 +42,9 @@
 
                     <div class="buttons">
                         @foreach ([
-                            'Strepen.dmg' => 'apps.desktop_download_macos',
-                            'Strepen-x64-setup.exe' => 'apps.desktop_download_windows_x64',
-                            'Strepen-arm64-setup.exe' => 'apps.desktop_download_windows_arm64',
+                            'strepen.dmg' => 'apps.desktop_download_macos',
+                            'strepen-x64-setup.exe' => 'apps.desktop_download_windows_x64',
+                            'strepen-arm64-setup.exe' => 'apps.desktop_download_windows_arm64',
                         ] as $file => $label)
                             <a class="button is-link p-4" href="https://github.com/diekantankys/strepen/releases/download/desktop-v2.0.0/{{ $file }}">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="image is-small is-inline" viewBox="0 0 24 24" style="transform: translateY(1px);">
