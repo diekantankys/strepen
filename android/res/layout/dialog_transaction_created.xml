@@ -2,26 +2,40 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
-    <LinearLayout style="@style/DialogContent">
+    <LinearLayout android:paddingTop="12dp"
+        style="@style/DialogContent">
         <ImageView android:id="@+id/created_thanks_image"
-            style="@style/ThanksImage" />
+            style="@style/DialogHeroImage" />
 
         <TextView android:id="@+id/created_thanks_label"
-            android:gravity="center"
-            style="@style/Title" />
+            style="@style/DialogHeadline" />
 
-        <TextView android:id="@+id/created_balance_label"
-            android:gravity="center"
-            style="@style/Subtitle" />
+        <TextView android:text="@string/stripe_created_title"
+            style="@style/DialogSupportingText" />
 
-        <LinearLayout android:id="@+id/created_products"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="vertical" />
+        <LinearLayout style="@style/Receipt">
+            <LinearLayout android:id="@+id/created_products"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
 
-        <TextView android:id="@+id/created_total_label"
-            android:fontFamily="sans-serif-medium"
-            style="@style/Body" />
+            <View style="@style/ReceiptDivider" />
+
+            <LinearLayout style="@style/ReceiptRow">
+                <TextView android:text="@string/stripe_total_label"
+                    style="@style/ReceiptTotalLabel" />
+
+                <TextView android:id="@+id/created_total_label"
+                    style="@style/ReceiptTotalValue" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/ReceiptRow">
+                <TextView android:text="@string/stripe_new_balance_label"
+                    style="@style/ReceiptLabel" />
+
+                <TextView android:id="@+id/created_balance_label"
+                    style="@style/ReceiptValue" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

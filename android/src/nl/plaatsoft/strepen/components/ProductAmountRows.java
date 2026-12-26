@@ -18,17 +18,23 @@ import nl.plaatsoft.strepen.Formatters;
 import nl.plaatsoft.strepen.R;
 import nl.plaatsoft.strepen.models.ProductAmount;
 
-// The rows of the products of a transaction, used in the history and the transaction created dialog
+import org.jspecify.annotations.Nullable;
+
+// The rows of the products of a transaction, used in the history and the transaction created dialog,
+// the row layout can leave out the image
 public class ProductAmountRows {
     private ProductAmountRows() {}
 
-    public static void fill(LinearLayout container, List<ProductAmount> productAmounts, String currencySymbol) {
+    public static void fill(
+        LinearLayout container, List<ProductAmount> productAmounts, String currencySymbol, int rowLayoutId) {
         container.removeAllViews();
         container.setVisibility(productAmounts.isEmpty() ? View.GONE : View.VISIBLE);
         var inflater = LayoutInflater.from(container.getContext());
         for (var productAmount : productAmounts) {
-            var row = inflater.inflate(R.layout.item_product_amount, container, false);
-            Images.load(row.findViewById(R.id.product_amount_image), productAmount.product().image);
+            var row = inflater.inflate(rowLayoutId, container, false);
+            @Nullable ImageView image = row.findViewById(R.id.product_amount_image);
+            if (image != null)
+                Images.load(image, productAmount.product().image);
             ((TextView)row.findViewById(R.id.product_amount_name_label)).setText(productAmount.product().name);
             ((TextView)row.findViewById(R.id.product_amount_price_label))
                 .setText(Formatters.money(currencySymbol, productAmount.product().price * productAmount.amount()));

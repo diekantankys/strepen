@@ -54,9 +54,9 @@
     <string name="stripe_stripe_total_button">Stripe · %s</string>
     <string name="stripe_create_error">An error has occurred while creating the transaction!</string>
     <string name="stripe_created_title">Transaction saved</string>
-    <string name="stripe_total_label">Total: %s</string>
+    <string name="stripe_total_label">Total</string>
     <string name="stripe_thanks_label">%s, thanks!</string>
-    <string name="stripe_new_balance_label">Your new balance: %s</string>
+    <string name="stripe_new_balance_label">New balance</string>
     <string name="stripe_close_button">Close</string>
     <string name="stripe_transaction_name">Mobile transaction on %s</string>
     <string name="history_empty_title">No stripe history</string>

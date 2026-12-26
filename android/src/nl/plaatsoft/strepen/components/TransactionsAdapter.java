@@ -59,6 +59,6 @@ public class TransactionsAdapter extends PagedAdapter<Transaction, TransactionsA
         // Deposits add to the balance, transactions and payments subtract from it
         holder.price.setText((isDeposit ? "+" : "\u2212") + Formatters.money(currencySymbol, transaction.price));
         holder.price.setTextColor(context.getColor(isDeposit ? R.color.positive_color : R.color.primary_text_color));
-        ProductAmountRows.fill(holder.products, transaction.products, currencySymbol);
+        ProductAmountRows.fill(holder.products, transaction.products, currencySymbol, R.layout.item_product_amount);
     }
 }

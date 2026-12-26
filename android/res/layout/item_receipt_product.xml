@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/ReceiptRow">
+    <TextView android:id="@+id/product_amount_amount_label"
+        style="@style/ReceiptAmount" />
+
+    <TextView android:id="@+id/product_amount_name_label"
+        style="@style/ReceiptLabel" />
+
+    <TextView android:id="@+id/product_amount_price_label"
+        style="@style/ReceiptValue" />
+</LinearLayout>

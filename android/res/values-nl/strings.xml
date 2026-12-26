@@ -53,9 +53,9 @@
     <string name="stripe_stripe_total_button">Strepen · %s</string>
     <string name="stripe_create_error">Er is een fout opgetreden bij het maken van de transactie!</string>
     <string name="stripe_created_title">Transactie opgeslagen</string>
-    <string name="stripe_total_label">Totaal: %s</string>
+    <string name="stripe_total_label">Totaal</string>
     <string name="stripe_thanks_label">%s, bedankt!</string>
-    <string name="stripe_new_balance_label">Je nieuwe saldo: %s</string>
+    <string name="stripe_new_balance_label">Nieuw saldo</string>
     <string name="stripe_close_button">Sluiten</string>
     <string name="stripe_transaction_name">Mobiele transactie op %s</string>
     <string name="history_empty_title">Geen streepgeschiedenis</string>

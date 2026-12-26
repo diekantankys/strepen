@@ -244,13 +244,13 @@ public class StripeTab {
         ((TextView)view.findViewById(R.id.created_thanks_label))
             .setText(context.getString(R.string.stripe_thanks_label, user.firstname));
         TextView balanceLabel = view.findViewById(R.id.created_balance_label);
-        balanceLabel.setText(context.getString(R.string.stripe_new_balance_label, Formatters.money(serverSettings.currencySymbol, user.balance)));
+        balanceLabel.setText(Formatters.money(serverSettings.currencySymbol, user.balance));
         Formatters.balanceColor(balanceLabel, user.balance);
-        ProductAmountRows.fill((LinearLayout)view.findViewById(R.id.created_products), transaction.products, serverSettings.currencySymbol);
+        ProductAmountRows.fill((LinearLayout)view.findViewById(R.id.created_products), transaction.products,
+            serverSettings.currencySymbol, R.layout.item_receipt_product);
         ((TextView)view.findViewById(R.id.created_total_label))
-            .setText(context.getString(R.string.stripe_total_label, Formatters.money(serverSettings.currencySymbol, transaction.price)));
-        builder.setTitle(R.string.stripe_created_title)
-            .setView(view)
+            .setText(Formatters.money(serverSettings.currencySymbol, transaction.price));
+        builder.setView(view)
             .setPositiveButton(R.string.stripe_close_button, null)
             .show();
     }
