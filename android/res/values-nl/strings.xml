@@ -63,7 +63,7 @@
     <string name="history_transaction">Transactie</string>
     <string name="history_deposit">Storting</string>
     <string name="history_payment">Betaling</string>
-    <string name="profile_notifications_button">Meldingen</string>
+    <string name="profile_notification_history_button">Meldingsgeschiedenis</string>
     <string name="profile_balance_button">Saldoverloop</string>
     <string name="profile_leaderboards_button">Ranglijsten</string>
     <string name="settings_logout_button">Uitloggen</string>
@@ -75,9 +75,9 @@
     <string name="post_comment_reply_button">Reageren</string>
     <string name="post_replying_to_label">Reageren op %s</string>
     <string name="post_comment_delete_message">Weet je zeker dat je deze reactie wilt verwijderen?</string>
-    <string name="notifications_title">Meldingen</string>
-    <string name="notifications_empty_title">Geen meldingen</string>
-    <string name="notifications_empty_description">Je hebt nog geen meldingen</string>
+    <string name="notification_history_title">Meldingsgeschiedenis</string>
+    <string name="notification_history_empty_title">Geen meldingen</string>
+    <string name="notification_history_empty_description">Je hebt nog geen meldingen</string>
     <string name="balance_title">Saldoverloop</string>
     <string name="balance_start_date">Van: %s</string>
     <string name="balance_end_date">Tot: %s</string>

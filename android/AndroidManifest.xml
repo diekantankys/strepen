@@ -35,7 +35,7 @@
             android:windowSoftInputMode="adjustResize"
             android:exported="false" />
 
-        <activity android:name=".activities.NotificationsActivity"
+        <activity android:name=".activities.NotificationHistoryActivity"
             android:parentActivityName=".activities.MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden"
             android:exported="false" />

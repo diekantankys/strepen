@@ -3,14 +3,14 @@
     style="@style/Fill">
     <nl.plaatsoft.android.material.AppBarLayout
         style="@style/Widget.Material3.AppBarLayout">
-        <ImageButton android:id="@+id/notifications_back_button"
+        <ImageButton android:id="@+id/notification_history_back_button"
             android:src="@drawable/ic_arrow_left"
             android:contentDescription="@string/app_bar_back_button"
             style="@style/Widget.Material3.Button.IconButton" />
 
-        <TextView android:text="@string/notifications_title"
+        <TextView android:text="@string/notification_history_title"
             style="@style/Widget.Material3.Toolbar.Title" />
     </nl.plaatsoft.android.material.AppBarLayout>
 
-    <include layout="@layout/view_notifications" />
+    <include layout="@layout/view_notification_history" />
 </LinearLayout>

@@ -20,20 +20,20 @@ import nl.plaatsoft.strepen.components.SwipeRefresh;
 
 import org.jspecify.annotations.Nullable;
 
-public class NotificationsActivity extends BaseActivity {
+public class NotificationHistoryActivity extends BaseActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_notifications);
-        RecyclerView list = findViewById(R.id.notifications_list);
+        setContentView(R.layout.activity_notification_history);
+        RecyclerView list = findViewById(R.id.notification_history_list);
         EdgeToEdgeUtils.applyWindowInsets(getWindow(), list);
         list.addItemDecoration(new ListGroupDecoration(this));
-        findViewById(R.id.notifications_back_button).setOnClickListener(view -> finish());
+        findViewById(R.id.notification_history_back_button).setOnClickListener(view -> finish());
 
-        SwipeRefreshLayout swipeRefresh = findViewById(R.id.notifications_swipe_refresh);
+        SwipeRefreshLayout swipeRefresh = findViewById(R.id.notification_history_swipe_refresh);
         SwipeRefresh.style(swipeRefresh);
         var emptyPage = PagedAdapter.emptyPage(
-            findViewById(R.id.notifications_empty_page), findViewById(R.id.notifications_error_page));
+            findViewById(R.id.notification_history_empty_page), findViewById(R.id.notification_history_error_page));
         api.loadServerSettings(serverSettings -> {
             var adapter = new NotificationsAdapter(this, api.getUserId(), serverSettings.currencySymbol, notification -> {
                 Push.read(this, notification.id);

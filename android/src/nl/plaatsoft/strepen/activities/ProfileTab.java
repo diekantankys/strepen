@@ -35,7 +35,7 @@ public class ProfileTab {
         swipeRefresh.setOnRefreshListener(() -> refresh(true));
         errorPage.findViewById(R.id.error_retry_button).setOnClickListener(view -> refresh(true));
 
-        openOnClick(R.id.profile_notifications_button, NotificationsActivity.class);
+        openOnClick(R.id.profile_notification_history_button, NotificationHistoryActivity.class);
         openOnClick(R.id.profile_balance_button, BalanceActivity.class);
         openOnClick(R.id.profile_leaderboards_button, LeaderboardsActivity.class);
         refresh(false);

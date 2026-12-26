@@ -17,12 +17,12 @@
                     style="@style/ProfileBalance" />
 
                 <LinearLayout style="@style/Widget.Material3.ListGroup">
-                    <LinearLayout android:id="@+id/profile_notifications_button"
+                    <LinearLayout android:id="@+id/profile_notification_history_button"
                         style="@style/Widget.Material3.ListItem.Button">
                         <ImageView android:src="@drawable/ic_bell"
                             style="@style/Widget.Material3.ListItem.Icon" />
 
-                        <TextView android:text="@string/profile_notifications_button"
+                        <TextView android:text="@string/profile_notification_history_button"
                             style="@style/Widget.Material3.ListItem.Label" />
                     </LinearLayout>
 
