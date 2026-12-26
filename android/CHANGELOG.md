@@ -6,20 +6,21 @@ All notable changes to this project will be documented in this file.
 
 _Placeholder_
 
-## [2.0.0] - 2026-12-25
+## [2.0.0] - 2026-12-26
 
 ### Changed
 
-- Rewritten from Flutter to a native Java app with Material 3 design
-- Push notifications via Firebase Cloud Messaging use only the minimal Firebase Messaging library, they are optional
-  and configured in the `.env` file
+- Completely rebuilt app with a new, faster and more modern design
+- Cards for the stripe products, posts, comments and notifications, with a light and dark theme
+- Settings moved to the menu, with notification settings on their own page
 
 ### Added
 
-- Server chooser on the login screen, with the configured servers and any other Strepen server
-- Balance history chart with stats
-- Leaderboards
-- Post search
+- Choose your Strepen server when logging in
+- A chart of your balance history with stats
+- The leaderboards
+- Search through the posts
+- Choose whether you also get your notifications as push notifications
 
 ### Removed
 

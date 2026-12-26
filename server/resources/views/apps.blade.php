@@ -21,8 +21,8 @@
                             <img alt="Get it on Google Play" src="/images/google-play-download.png" style="width: 250px;">
                         </a>
 
-                        <a href="https://github.com/diekantankys/strepen/releases/tag/client-v1.6.0" target="_blank" rel="noreferrer">
-                            <img alt="Get it on Google Play" src="/images/direct-apk-download.png" style="width: 250px;">
+                        <a href="https://github.com/diekantankys/strepen/releases/download/android-v2.0.0/strepen-2.0.0.apk">
+                            <img alt="Direct apk download" src="/images/direct-apk-download.png" style="width: 250px;">
                         </a>
                     </p>
                 </div>
@@ -32,28 +32,27 @@
                 <div class="box content">
                     <h2 class="title is-4">
                         <svg xmlns="http://www.w3.org/2000/svg" class="image is-small is-inline" viewBox="0 0 24 24" style="transform: translateY(2px);">
-                            <path d="M3,12V6.75L9,5.43V11.91L3,12M20,3V11.75L10,11.9V5.21L20,3M3,13L9,13.09V19.9L3,18.75V13M20,13.25V22L10,20.09V13.1L20,13.25Z" />
+                            <path d="M21,16H3V4H21M21,2H3C1.89,2 1,2.89 1,4V16A2,2 0 0,0 3,18H10V20H8V22H16V20H14V18H21A2,2 0 0,0 23,16V4C23,2.89 22.1,2 21,2Z" />
                         </svg>
-                        @lang('apps.windows_header')
+                        @lang('apps.desktop_header')
                     </h2>
 
-                    <p>@lang('apps.windows_description_one')</p>
-                    <p class="mb-5">@lang('apps.windows_description_two')</p>
+                    <p>@lang('apps.desktop_description_one')</p>
+                    <p class="mb-5">@lang('apps.desktop_description_two')</p>
 
                     <div class="buttons">
-                        <a class="button is-link p-4" href="https://github.com/diekantankys/strepen/releases/download/windows-client-v1.6.0/strepen-win64.zip">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="image is-small is-inline" viewBox="0 0 24 24" style="transform: translateY(1px);">
-                                <path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" />
-                            </svg>
-                            @lang('apps.windows_download_app')
-                        </a>
-
-                        <a class="button is-link p-4" href="https://github.com/diekantankys/strepen/releases/download/windows-client-v1.6.0/MicrosoftEdgeWebview2Setup.exe">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="image is-small is-inline" viewBox="0 0 24 24" style="transform: translateY(1px);">
-                                <path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" />
-                            </svg>
-                            @lang('apps.windows_download_webview2')
-                        </a>
+                        @foreach ([
+                            'Strepen.dmg' => 'apps.desktop_download_macos',
+                            'Strepen-x64-setup.exe' => 'apps.desktop_download_windows_x64',
+                            'Strepen-arm64-setup.exe' => 'apps.desktop_download_windows_arm64',
+                        ] as $file => $label)
+                            <a class="button is-link p-4" href="https://github.com/diekantankys/strepen/releases/download/desktop-v2.0.0/{{ $file }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="image is-small is-inline" viewBox="0 0 24 24" style="transform: translateY(1px);">
+                                    <path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" />
+                                </svg>
+                                @lang($label)
+                            </a>
+                        @endforeach
                     </div>
                 </div>
             </div>

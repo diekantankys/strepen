@@ -4,8 +4,19 @@
         <h1 class="title">@lang('release-notes.header')</h1>
 
         <div class="box content">
-            <h2 class="title is-4">Version 1.6.0-dev</h2>
-            <p><i>In development</i></p>
+            <h2 class="title is-4">Version 1.7.0</h2>
+            <p><i>Released at 2026-12-26 with <a href="https://github.com/diekantankys/strepen/commit/v1.7.0" target="_blank" rel="noreferrer">this commit</a></i></p>
+            <ul>
+                <li>Add a new Android app with leaderboards and a balance history chart</li>
+                <li>Add one new desktop app for macOS and Windows</li>
+                <li>Add a setting to choose whether you get push notifications</li>
+                <li>Fix the year range of the leaderboards</li>
+            </ul>
+        </div>
+
+        <div class="box content">
+            <h2 class="title is-4">Version 1.6.0</h2>
+            <p><i>Released at 2026-08-27 with <a href="https://github.com/diekantankys/strepen/commit/496ae44ae81b02c2a5db30bec4ad2e3c84a72484" target="_blank" rel="noreferrer">this commit</a></i></p>
             <ul>
                 <li>Add games page, score system and Flappy Flügel game</li>
                 <li>Add Kratje Hop and Wantend games</li>
@@ -19,7 +30,6 @@
         <div class="box content">
             <h2 class="title is-4">Version 1.5.0</h2>
             <p><i>Released at 2026-06-25 with <a href="https://github.com/diekantankys/strepen/commit/87f4c916f0836c6717ec67dce0cd14b2c73e2866" target="_blank" rel="noreferrer">this commit</a></i></p>
-            <p><i>In development</i></p>
             <ul>
                 <li>Add live stats to leaderboards page</li>
                 <li>Add users amount input to leaderboards page</li>

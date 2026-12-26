@@ -13,8 +13,13 @@ class PageRoutesTest extends TestCase
 {
     public function test_static_pages_render()
     {
-        $this->get(route('apps'))->assertOk();
-        $this->get(route('release-notes'))->assertOk();
+        $this->get(route('apps'))->assertOk()->assertSeeInOrder([
+            'android-v2.0.0/strepen-2.0.0.apk',
+            'desktop-v2.0.0/Strepen.dmg',
+            'desktop-v2.0.0/Strepen-x64-setup.exe',
+            'desktop-v2.0.0/Strepen-arm64-setup.exe',
+        ], false);
+        $this->get(route('release-notes'))->assertOk()->assertSee('Version 1.7.0');
         $this->get(route('account-deletion'))->assertOk();
     }
 
