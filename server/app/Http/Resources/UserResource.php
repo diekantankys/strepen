@@ -76,6 +76,7 @@ class UserResource extends JsonResource
                 'notify_low_balance' => $this->notify_low_balance,
                 'notify_new_deposits' => $this->notify_new_deposits,
                 'notify_new_transactions' => $this->notify_new_transactions,
+                'notify_by_push' => $this->notify_by_push,
                 'notify_by_email' => $this->notify_by_email,
                 'balance' => $this->balance,
                 'minor' => $this->minor,

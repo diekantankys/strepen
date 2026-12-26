@@ -36,6 +36,7 @@ return [
     'change_notifications.notify_low_balance' => 'Ontvang meldingen voor te lage balans',
     'change_notifications.notify_new_deposits' => 'Ontvang meldingen voor stortingen',
     'change_notifications.notify_new_transactions' => 'Ontvang meldingen voor gemaakte transacties',
+    'change_notifications.notify_by_push' => 'Verstuur meldingen als push notificatie',
     'change_notifications.notify_by_email' => 'Verstuur meldingen per email',
     'change_notifications.button' => 'Instellingen opslaan',
     'change_notifications.success_message' => 'Uw notificatie instellingen zijn opgeslagen',

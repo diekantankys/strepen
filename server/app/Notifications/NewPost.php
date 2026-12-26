@@ -2,7 +2,6 @@
 
 namespace App\Notifications;
 
-use App\Channels\FcmChannel;
 use App\Helpers\BetterParsedown;
 use App\Models\Post;
 use App\Models\User;
@@ -31,12 +30,7 @@ class NewPost extends Notification
             return ['database'];
         }
 
-        $channels = ['database', FcmChannel::class];
-        if ($notifiable->notify_by_email) {
-            $channels[] = 'mail';
-        }
-
-        return $channels;
+        return $notifiable->notificationChannels();
     }
 
     public function toFcm($notifiable): array

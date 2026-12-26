@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Channels\FcmChannel;
 use App\Notifications\LowBalance;
 use DateTime;
 use Illuminate\Contracts\Translation\HasLocalePreference;
@@ -65,6 +66,7 @@ class User extends Authenticatable implements HasLocalePreference
         'notify_low_balance' => 'boolean',
         'notify_new_deposits' => 'boolean',
         'notify_new_transactions' => 'boolean',
+        'notify_by_push' => 'boolean',
         'notify_by_email' => 'boolean',
         'balance' => 'double',
         'active' => 'boolean',
@@ -78,6 +80,7 @@ class User extends Authenticatable implements HasLocalePreference
         'notify_low_balance' => true,
         'notify_new_deposits' => true,
         'notify_new_transactions' => false,
+        'notify_by_push' => true,
         'notify_by_email' => true,
         'balance' => 0,
         'active' => true,
@@ -171,6 +174,20 @@ class User extends Authenticatable implements HasLocalePreference
     public function getAdminAttribute()
     {
         return $this->role == User::ROLE_ADMIN;
+    }
+
+    // The channels a notification is sent through, by the delivery preferences of the user
+    public function notificationChannels(): array
+    {
+        $channels = ['database'];
+        if ($this->notify_by_push) {
+            $channels[] = FcmChannel::class;
+        }
+        if ($this->notify_by_email) {
+            $channels[] = 'mail';
+        }
+
+        return $channels;
     }
 
     // A user has many FCM device tokens

@@ -131,6 +131,9 @@
     <string name="settings_notify_low_balance">Laag saldo</string>
     <string name="settings_notify_new_deposits">Stortingen</string>
     <string name="settings_notify_new_transactions">Transacties</string>
+    <string name="settings_notify_on_website">Op de website</string>
+    <string name="settings_notify_by_push">Als pushmelding versturen</string>
+    <string name="settings_notify_by_push_blocked">Geblokkeerd in systeeminstellingen, tik om toe te staan</string>
     <string name="settings_notify_by_email">Per e-mail versturen</string>
     <string name="settings_display_label">Weergave</string>
     <string name="settings_language_button">Taal</string>

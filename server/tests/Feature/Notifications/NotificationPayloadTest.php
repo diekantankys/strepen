@@ -21,6 +21,7 @@ class NotificationPayloadTest extends TestCase
             'notify_low_balance' => true,
             'notify_new_deposits' => true,
             'notify_new_transactions' => true,
+            'notify_by_push' => true,
             'notify_by_email' => true,
         ]);
         $transaction = Transaction::factory()->for($user)->create(['price' => 5.0]);
@@ -63,6 +64,19 @@ class NotificationPayloadTest extends TestCase
         $this->assertSame($fcmOnly, $newDeposit->via($user));
         $this->assertSame($fcmOnly, $newPost->via($user));
         $this->assertSame($fcmOnly, $newTransaction->via($user));
+        $user->notify_by_email = true;
+
+        // Push off: database + mail but no FCM
+        $user->notify_by_push = false;
+        $mailOnly = ['database', 'mail'];
+        $this->assertSame($mailOnly, $lowBalance->via($user));
+        $this->assertSame($mailOnly, $newDeposit->via($user));
+        $this->assertSame($mailOnly, $newPost->via($user));
+        $this->assertSame($mailOnly, $newTransaction->via($user));
+
+        // Push and email off: database only
+        $user->notify_by_email = false;
+        $this->assertSame(['database'], $newPost->via($user));
     }
 
     public function test_notification_payloads_and_mail_subjects()

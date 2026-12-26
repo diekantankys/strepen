@@ -16,6 +16,7 @@ class ChangeNotificationsTest extends TestCase
             'notify_low_balance' => true,
             'notify_new_deposits' => true,
             'notify_new_transactions' => false,
+            'notify_by_push' => true,
             'notify_by_email' => true,
         ]);
         $this->actingAs($user);
@@ -25,6 +26,7 @@ class ChangeNotificationsTest extends TestCase
             ->set('user.notify_low_balance', false)
             ->set('user.notify_new_deposits', false)
             ->set('user.notify_new_transactions', true)
+            ->set('user.notify_by_push', false)
             ->set('user.notify_by_email', false)
             ->call('changeNotifications')
             ->assertHasNoErrors()
@@ -35,6 +37,7 @@ class ChangeNotificationsTest extends TestCase
         $this->assertFalse($user->notify_low_balance);
         $this->assertFalse($user->notify_new_deposits);
         $this->assertTrue($user->notify_new_transactions);
+        $this->assertFalse($user->notify_by_push);
         $this->assertFalse($user->notify_by_email);
     }
 
@@ -45,6 +48,7 @@ class ChangeNotificationsTest extends TestCase
             'notify_low_balance' => true,
             'notify_new_deposits' => false,
             'notify_new_transactions' => true,
+            'notify_by_push' => false,
             'notify_by_email' => false,
         ]);
         $this->actingAs($user);
@@ -54,6 +58,7 @@ class ChangeNotificationsTest extends TestCase
             ->assertSet('user.notify_low_balance', true)
             ->assertSet('user.notify_new_deposits', false)
             ->assertSet('user.notify_new_transactions', true)
+            ->assertSet('user.notify_by_push', false)
             ->assertSet('user.notify_by_email', false);
     }
 }

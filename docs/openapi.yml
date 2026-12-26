@@ -154,6 +154,7 @@ components:
         notify_low_balance: { type: boolean }
         notify_new_deposits: { type: boolean }
         notify_new_transactions: { type: boolean }
+        notify_by_push: { type: boolean }
         notify_by_email: { type: boolean }
         balance: { type: number, format: double }
         minor: { type: boolean }
@@ -537,6 +538,7 @@ components:
         notify_low_balance: { type: string, enum: ["true", "false"] }
         notify_new_deposits: { type: string, enum: ["true", "false"] }
         notify_new_transactions: { type: string, enum: ["true", "false"] }
+        notify_by_push: { type: string, enum: ["true", "false"] }
         notify_by_email: { type: string, enum: ["true", "false"] }
         avatar:
           type: string

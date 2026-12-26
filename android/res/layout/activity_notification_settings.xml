@@ -78,6 +78,41 @@
                 style="@style/Widget.Material3.ListSubheader" />
 
             <LinearLayout style="@style/Widget.Material3.ListGroup">
+                <!-- Notifications are always shown on the website, so this can't be changed -->
+                <LinearLayout android:gravity="center_vertical"
+                    style="@style/Widget.Material3.ListItem">
+                    <ImageView android:src="@drawable/ic_web"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_notify_on_website"
+                        style="@style/Widget.Material3.ListItem.Label" />
+
+                    <Switch android:checked="true"
+                        android:enabled="false"
+                        android:importantForAccessibility="no"
+                        style="@style/Widget.Material3.ListItem.Switch" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/notification_settings_by_push_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_bell"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <LinearLayout style="@style/RowInfo">
+                        <TextView android:text="@string/settings_notify_by_push"
+                            android:layout_width="match_parent"
+                            style="@style/Widget.Material3.ListItem.Label" />
+
+                        <TextView android:id="@+id/notification_settings_by_push_blocked_label"
+                            android:text="@string/settings_notify_by_push_blocked"
+                            android:visibility="gone"
+                            style="@style/Subtitle" />
+                    </LinearLayout>
+
+                    <Switch android:id="@+id/notification_settings_by_push_switch"
+                        android:clickable="false"
+                        android:focusable="false"
+                        style="@style/Widget.Material3.ListItem.Switch" />
+                </LinearLayout>
                 <LinearLayout android:id="@+id/notification_settings_by_email_button"
                     style="@style/Widget.Material3.ListItem.Button">
                     <ImageView android:src="@drawable/ic_email"

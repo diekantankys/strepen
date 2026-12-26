@@ -18,6 +18,7 @@ class ChangeNotifications extends Component
             'user.notify_low_balance' => 'nullable|boolean',
             'user.notify_new_deposits' => 'nullable|boolean',
             'user.notify_new_transactions' => 'nullable|boolean',
+            'user.notify_by_push' => 'nullable|boolean',
             'user.notify_by_email' => 'nullable|boolean',
         ];
     }

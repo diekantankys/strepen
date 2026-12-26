@@ -157,6 +157,10 @@ class ApiUsersController extends ApiController
                 'nullable',
                 Rule::in(['true', 'false']),
             ],
+            'notify_by_push' => [
+                'nullable',
+                Rule::in(['true', 'false']),
+            ],
             'notify_by_email' => [
                 'nullable',
                 Rule::in(['true', 'false']),
@@ -279,6 +283,10 @@ class ApiUsersController extends ApiController
 
         if ($request->has('notify_new_transactions')) {
             $user->notify_new_transactions = $request->input('notify_new_transactions') == 'true';
+        }
+
+        if ($request->has('notify_by_push')) {
+            $user->notify_by_push = $request->input('notify_by_push') == 'true';
         }
 
         if ($request->has('notify_by_email')) {

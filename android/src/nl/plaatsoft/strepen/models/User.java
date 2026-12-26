@@ -31,6 +31,7 @@ public class User {
     public final boolean notifyLowBalance;
     public final boolean notifyNewDeposits;
     public final boolean notifyNewTransactions;
+    public final boolean notifyByPush;
     public final boolean notifyByEmail;
     public double balance;
     public final boolean minor;
@@ -54,6 +55,7 @@ public class User {
         notifyLowBalance = json.optBoolean("notify_low_balance");
         notifyNewDeposits = json.optBoolean("notify_new_deposits");
         notifyNewTransactions = json.optBoolean("notify_new_transactions");
+        notifyByPush = json.optBoolean("notify_by_push", true);
         notifyByEmail = json.optBoolean("notify_by_email");
         balance = json.optDouble("balance", 0);
         minor = json.optBoolean("minor");

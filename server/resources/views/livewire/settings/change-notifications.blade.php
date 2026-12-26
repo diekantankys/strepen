@@ -41,6 +41,13 @@
 
         <div class="field">
             <label class="checkbox">
+                <input type="checkbox" wire:model="user.notify_by_push">
+                @lang('settings.change_notifications.notify_by_push')
+            </label>
+        </div>
+
+        <div class="field">
+            <label class="checkbox">
                 <input type="checkbox" wire:model="user.notify_by_email">
                 @lang('settings.change_notifications.notify_by_email')
             </label>

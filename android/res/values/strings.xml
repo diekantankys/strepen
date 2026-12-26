@@ -132,6 +132,9 @@
     <string name="settings_notify_low_balance">Low balance</string>
     <string name="settings_notify_new_deposits">Deposits</string>
     <string name="settings_notify_new_transactions">Transactions</string>
+    <string name="settings_notify_on_website">On the website</string>
+    <string name="settings_notify_by_push">Send by push notification</string>
+    <string name="settings_notify_by_push_blocked">Blocked in system settings, tap to allow</string>
     <string name="settings_notify_by_email">Send by email</string>
     <string name="settings_display_label">Display</string>
     <string name="settings_language_button">Language</string>

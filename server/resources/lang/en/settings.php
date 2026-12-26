@@ -36,6 +36,7 @@ return [
     'change_notifications.notify_low_balance' => 'Receive notifications for low balance',
     'change_notifications.notify_new_deposits' => 'Receive notifications for deposits',
     'change_notifications.notify_new_transactions' => 'Receive notifications for made transactions',
+    'change_notifications.notify_by_push' => 'Send notifications by push notification',
     'change_notifications.notify_by_email' => 'Send notifications by email',
     'change_notifications.button' => 'Save preferences',
     'change_notifications.success_message' => 'Your notification preferences have been saved',

@@ -2,7 +2,6 @@
 
 namespace App\Notifications;
 
-use App\Channels\FcmChannel;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
@@ -26,12 +25,7 @@ class LowBalance extends Notification
             return ['database'];
         }
 
-        $channels = ['database', FcmChannel::class];
-        if ($notifiable->notify_by_email) {
-            $channels[] = 'mail';
-        }
-
-        return $channels;
+        return $notifiable->notificationChannels();
     }
 
     public function toFcm($notifiable): array
