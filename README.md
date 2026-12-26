@@ -34,6 +34,6 @@ See the [desktop app README](desktop/README.md) for more information.
 
 ## License
 
-Copyright (c) 2021-2026 Bastiaan van der Plaat
+Copyright © 2021-2026 [Bastiaan van der Plaat](https://bplaat.nl/)
 
 Licensed under the [MIT](LICENSE) license.
