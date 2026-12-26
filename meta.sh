@@ -23,6 +23,33 @@ check() {
     (cd server; check_server)
 }
 
+# The version of an app from its bob.toml or Cargo.toml
+version() {
+    cat "$1"/bob.toml "$1"/Cargo.toml 2>/dev/null | sed -n 's/^version = "\(.*\)"/\1/p' | head -1
+}
+
+# The changelog section of the current version of an app
+release_notes() {
+    awk -v header="## [$(version "$1")]" '
+        index($0, header) == 1 { found = 1; next }
+        found && /^(## )?\[/ { exit }
+        found { print }
+    ' "$1/CHANGELOG.md" | sed '/./,$!d'
+}
+
+# The release notes as plain lines, as many whole lines as Google Play shows (500 characters)
+play_release_notes() {
+    release_notes "$1" | awk '
+        /^### / { prefix = ($2 == "Removed" ? "Removed: " : ""); next }
+        !/^- / { next }
+        { $0 = prefix substr($0, 3) }
+        { length_with_line = (notes == "" ? 0 : length(notes) + 1) + length($0) }
+        length_with_line > 500 { exit }
+        { notes = (notes == "" ? $0 : notes "\n" $0) }
+        END { print notes }
+    '
+}
+
 case "${1:-check}" in
     clean)
         clean
@@ -30,8 +57,17 @@ case "${1:-check}" in
     check)
         check
         ;;
+    version)
+        version "$2"
+        ;;
+    release-notes)
+        release_notes "$2"
+        ;;
+    play-release-notes)
+        play_release_notes "$2"
+        ;;
     *)
-        echo "Usage: $0 {clean|check}"
+        echo "Usage: $0 {clean|check|version <app>|release-notes <app>|play-release-notes <app>}"
         exit 1
         ;;
 esac

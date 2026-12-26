@@ -1,0 +1,79 @@
+name: desktop-release
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  BRON_REV: b39a96cf8997f2110189747df1e208b038a86cbd
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  # The release stays a draft until all installers are uploaded
+  create-release:
+    runs-on: ubuntu-26.04
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - id: release
+        run: |
+          version=$(./meta.sh version desktop)
+          ./meta.sh release-notes desktop > notes.md
+          gh release create "desktop-v$version" --draft --target "$GITHUB_SHA" --title "Desktop App v$version" --notes-file notes.md
+          echo "tag=desktop-v$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: create-release
+    strategy:
+      matrix:
+        include:
+          - runner: macos-26
+            file: Strepen.dmg
+          - runner: windows-2025
+            target: x86_64-pc-windows-msvc
+            file: Strepen-x64-setup.exe
+          - runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            file: Strepen-arm64-setup.exe
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Install bob
+        run: cargo install --locked --git https://github.com/bplaat/bron --rev "$BRON_REV" bob
+
+      # A macOS release is a universal app of both architectures
+      - name: Build macOS DMG
+        if: runner.os == 'macOS'
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          bob -C desktop build --release --dmg
+
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        run: |
+          if ! command -v makensis > /dev/null; then
+            choco install nsis -y --no-progress
+            export PATH="/c/Program Files (x86)/NSIS:$PATH"
+          fi
+          bob -C desktop build --release --nsis --target ${{ matrix.target }}
+          mv desktop/target/bundle/strepen/Strepen-setup.exe "desktop/target/bundle/strepen/${{ matrix.file }}"
+
+      - name: Upload to release
+        run: gh release upload "${{ needs.create-release.outputs.tag }}" "desktop/target/bundle/strepen/${{ matrix.file }}"
+
+  publish-release:
+    needs: [create-release, build]
+    runs-on: ubuntu-26.04
+    steps:
+      - run: gh release edit "${{ needs.create-release.outputs.tag }}" --repo "$GITHUB_REPOSITORY" --draft=false
