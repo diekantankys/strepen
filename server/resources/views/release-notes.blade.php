@@ -5,7 +5,7 @@
 
         <div class="box content">
             <h2 class="title is-4">Version 1.7.0</h2>
-            <p><i>Released at 2026-12-26 with <a href="https://github.com/diekantankys/strepen/commit/v1.7.0" target="_blank" rel="noreferrer">this commit</a></i></p>
+            <p><i>Released at 2026-12-26 with <a href="https://github.com/diekantankys/strepen/commit/4839f25735b8a6d06c731d2dd28666cce909f5f6" target="_blank" rel="noreferrer">this commit</a></i></p>
             <ul>
                 <li>Add a new Android app with leaderboards and a balance history chart</li>
                 <li>Add one new desktop app for macOS and Windows</li>
