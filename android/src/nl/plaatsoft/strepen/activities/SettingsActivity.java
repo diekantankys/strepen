@@ -6,7 +6,6 @@
 
 package nl.plaatsoft.strepen.activities;
 
-import java.util.Map;
 import java.util.function.IntConsumer;
 import java.util.stream.IntStream;
 
@@ -17,16 +16,12 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
-import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import nl.plaatsoft.android.material.EdgeToEdgeUtils;
-import nl.plaatsoft.android.material.Snackbar;
 import nl.plaatsoft.strepen.R;
 import nl.plaatsoft.strepen.Settings;
-import nl.plaatsoft.strepen.components.UserEdit;
-import nl.plaatsoft.strepen.models.User;
 
 import org.jspecify.annotations.Nullable;
 
@@ -52,6 +47,8 @@ public class SettingsActivity extends BaseActivity {
             .setOnClickListener(view -> ImageActivity.start(this, ImageActivity.TYPE_AVATAR));
         findViewById(R.id.settings_thanks_button)
             .setOnClickListener(view -> ImageActivity.start(this, ImageActivity.TYPE_THANKS));
+        findViewById(R.id.settings_notifications_button)
+            .setOnClickListener(view -> startActivity(new Intent(this, NotificationSettingsActivity.class)));
         findViewById(R.id.settings_logout_button)
             .setOnClickListener(view -> new AlertDialog.Builder(this)
                 .setTitle(R.string.settings_logout_button)
@@ -59,20 +56,6 @@ public class SettingsActivity extends BaseActivity {
                 .setPositiveButton(R.string.settings_logout_button, (dialog, which) -> logout())
                 .setNegativeButton(R.string.cancel_button, null)
                 .show());
-
-        // Notification preferences
-        api.loadUser(false, user -> {
-            addNotifySwitch(R.id.settings_notify_new_posts_button, R.id.settings_notify_new_posts_switch,
-                "notify_new_posts", user.notifyNewPosts);
-            addNotifySwitch(R.id.settings_notify_low_balance_button, R.id.settings_notify_low_balance_switch,
-                "notify_low_balance", user.notifyLowBalance);
-            addNotifySwitch(R.id.settings_notify_new_deposits_button, R.id.settings_notify_new_deposits_switch,
-                "notify_new_deposits", user.notifyNewDeposits);
-            addNotifySwitch(R.id.settings_notify_new_transactions_button,
-                R.id.settings_notify_new_transactions_switch, "notify_new_transactions", user.notifyNewTransactions);
-            addNotifySwitch(R.id.settings_notify_by_email_button, R.id.settings_notify_by_email_switch,
-                "notify_by_email", user.notifyByEmail);
-        }, exception -> {});
 
         // Language button
         addChoiceButton(R.id.settings_language_button, R.id.settings_language_label, R.string.settings_language_button,
@@ -138,20 +121,6 @@ public class SettingsActivity extends BaseActivity {
         // Footer button
         findViewById(R.id.settings_footer_button)
             .setOnClickListener(view -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(ABOUT_WEBSITE_URL))));
-    }
-
-    // A switch that saves its notification preference of the user directly
-    private void addNotifySwitch(int buttonId, int switchId, String field, boolean value) {
-        Switch notifySwitch = findViewById(switchId);
-        notifySwitch.setChecked(value);
-        var button = findViewById(buttonId);
-        // The switch only changes when the server saved the new value
-        button.setOnClickListener(view -> UserEdit.submit(button,
-            api.request("POST", UserEdit.path(api), Map.of(field, String.valueOf(!notifySwitch.isChecked()))),
-            Map.of(), (User user) -> {
-                notifySwitch.toggle();
-                Snackbar.make(button, R.string.saved_message, Snackbar.LENGTH_SHORT).show();
-            }));
     }
 
     private void addChoiceButton(

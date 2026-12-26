@@ -55,6 +55,11 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden"
             android:exported="false" />
 
+        <activity android:name=".activities.NotificationSettingsActivity"
+            android:parentActivityName=".activities.SettingsActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden"
+            android:exported="false" />
+
         <activity android:name=".activities.DetailsActivity"
             android:parentActivityName=".activities.SettingsActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden"

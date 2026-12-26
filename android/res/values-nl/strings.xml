@@ -125,6 +125,8 @@
     <string name="settings_avatar_button">Avatar wijzigen</string>
     <string name="settings_thanks_button">Bedank-gif wijzigen</string>
     <string name="settings_notifications_label">Meldingsvoorkeuren</string>
+    <string name="settings_notify_topics_label">Stuur een melding bij</string>
+    <string name="settings_notify_delivery_label">Bezorging</string>
     <string name="settings_notify_new_posts">Nieuwe nieuwsberichten</string>
     <string name="settings_notify_low_balance">Laag saldo</string>
     <string name="settings_notify_new_deposits">Stortingen</string>

@@ -126,6 +126,8 @@
     <string name="settings_avatar_button">Change avatar</string>
     <string name="settings_thanks_button">Change thanks gif</string>
     <string name="settings_notifications_label">Notification preferences</string>
+    <string name="settings_notify_topics_label">Notify me about</string>
+    <string name="settings_notify_delivery_label">Delivery</string>
     <string name="settings_notify_new_posts">New news posts</string>
     <string name="settings_notify_low_balance">Low balance</string>
     <string name="settings_notify_new_deposits">Deposits</string>

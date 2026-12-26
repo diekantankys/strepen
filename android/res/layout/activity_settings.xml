@@ -52,7 +52,14 @@
                     <TextView android:text="@string/settings_thanks_button"
                         style="@style/Widget.Material3.ListItem.Label" />
                 </LinearLayout>
+                <LinearLayout android:id="@+id/settings_notifications_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_bell"
+                        style="@style/Widget.Material3.ListItem.Icon" />
 
+                    <TextView android:text="@string/settings_notifications_label"
+                        style="@style/Widget.Material3.ListItem.Label" />
+                </LinearLayout>
                 <LinearLayout android:id="@+id/settings_logout_button"
                     style="@style/Widget.Material3.ListItem.Button">
                     <ImageView android:src="@drawable/ic_logout"
@@ -60,77 +67,6 @@
 
                     <TextView android:text="@string/settings_logout_button"
                         style="@style/Widget.Material3.ListItem.Label" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <TextView android:text="@string/settings_notifications_label"
-                style="@style/Widget.Material3.ListSubheader" />
-
-            <LinearLayout style="@style/Widget.Material3.ListGroup">
-                <LinearLayout android:id="@+id/settings_notify_new_posts_button"
-                    style="@style/Widget.Material3.ListItem.Button">
-                    <ImageView android:src="@drawable/ic_newspaper_variant"
-                        style="@style/Widget.Material3.ListItem.Icon" />
-
-                    <TextView android:text="@string/settings_notify_new_posts"
-                        style="@style/Widget.Material3.ListItem.Label" />
-
-                    <Switch android:id="@+id/settings_notify_new_posts_switch"
-                        android:clickable="false"
-                        android:focusable="false"
-                        style="@style/Widget.Material3.ListItem.Switch" />
-                </LinearLayout>
-                <LinearLayout android:id="@+id/settings_notify_low_balance_button"
-                    style="@style/Widget.Material3.ListItem.Button">
-                    <ImageView android:src="@drawable/ic_cash_minus"
-                        style="@style/Widget.Material3.ListItem.Icon" />
-
-                    <TextView android:text="@string/settings_notify_low_balance"
-                        style="@style/Widget.Material3.ListItem.Label" />
-
-                    <Switch android:id="@+id/settings_notify_low_balance_switch"
-                        android:clickable="false"
-                        android:focusable="false"
-                        style="@style/Widget.Material3.ListItem.Switch" />
-                </LinearLayout>
-                <LinearLayout android:id="@+id/settings_notify_new_deposits_button"
-                    style="@style/Widget.Material3.ListItem.Button">
-                    <ImageView android:src="@drawable/ic_cash_plus"
-                        style="@style/Widget.Material3.ListItem.Icon" />
-
-                    <TextView android:text="@string/settings_notify_new_deposits"
-                        style="@style/Widget.Material3.ListItem.Label" />
-
-                    <Switch android:id="@+id/settings_notify_new_deposits_switch"
-                        android:clickable="false"
-                        android:focusable="false"
-                        style="@style/Widget.Material3.ListItem.Switch" />
-                </LinearLayout>
-                <LinearLayout android:id="@+id/settings_notify_new_transactions_button"
-                    style="@style/Widget.Material3.ListItem.Button">
-                    <ImageView android:src="@drawable/ic_receipt_text"
-                        style="@style/Widget.Material3.ListItem.Icon" />
-
-                    <TextView android:text="@string/settings_notify_new_transactions"
-                        style="@style/Widget.Material3.ListItem.Label" />
-
-                    <Switch android:id="@+id/settings_notify_new_transactions_switch"
-                        android:clickable="false"
-                        android:focusable="false"
-                        style="@style/Widget.Material3.ListItem.Switch" />
-                </LinearLayout>
-                <LinearLayout android:id="@+id/settings_notify_by_email_button"
-                    style="@style/Widget.Material3.ListItem.Button">
-                    <ImageView android:src="@drawable/ic_email"
-                        style="@style/Widget.Material3.ListItem.Icon" />
-
-                    <TextView android:text="@string/settings_notify_by_email"
-                        style="@style/Widget.Material3.ListItem.Label" />
-
-                    <Switch android:id="@+id/settings_notify_by_email_switch"
-                        android:clickable="false"
-                        android:focusable="false"
-                        style="@style/Widget.Material3.ListItem.Switch" />
                 </LinearLayout>
             </LinearLayout>
 

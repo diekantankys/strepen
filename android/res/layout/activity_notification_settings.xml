@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Fill">
+    <nl.plaatsoft.android.material.AppBarLayout
+        style="@style/Widget.Material3.AppBarLayout">
+        <ImageButton android:id="@+id/notification_settings_back_button"
+            android:src="@drawable/ic_arrow_left"
+            android:contentDescription="@string/app_bar_back_button"
+            style="@style/Widget.Material3.Button.IconButton" />
+
+        <TextView android:text="@string/settings_notifications_label"
+            style="@style/Widget.Material3.Toolbar.Title" />
+    </nl.plaatsoft.android.material.AppBarLayout>
+
+    <ScrollView android:id="@+id/notification_settings_scroll"
+        style="@style/Flex">
+        <nl.plaatsoft.android.material.MaxWidthLinearLayout
+            style="@style/Page">
+            <TextView android:text="@string/settings_notify_topics_label"
+                style="@style/Widget.Material3.ListSubheader" />
+
+            <LinearLayout style="@style/Widget.Material3.ListGroup">
+                <LinearLayout android:id="@+id/notification_settings_new_posts_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_newspaper_variant"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_notify_new_posts"
+                        style="@style/Widget.Material3.ListItem.Label" />
+
+                    <Switch android:id="@+id/notification_settings_new_posts_switch"
+                        android:clickable="false"
+                        android:focusable="false"
+                        style="@style/Widget.Material3.ListItem.Switch" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/notification_settings_low_balance_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_cash_minus"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_notify_low_balance"
+                        style="@style/Widget.Material3.ListItem.Label" />
+
+                    <Switch android:id="@+id/notification_settings_low_balance_switch"
+                        android:clickable="false"
+                        android:focusable="false"
+                        style="@style/Widget.Material3.ListItem.Switch" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/notification_settings_new_deposits_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_cash_plus"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_notify_new_deposits"
+                        style="@style/Widget.Material3.ListItem.Label" />
+
+                    <Switch android:id="@+id/notification_settings_new_deposits_switch"
+                        android:clickable="false"
+                        android:focusable="false"
+                        style="@style/Widget.Material3.ListItem.Switch" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/notification_settings_new_transactions_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_receipt_text"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_notify_new_transactions"
+                        style="@style/Widget.Material3.ListItem.Label" />
+
+                    <Switch android:id="@+id/notification_settings_new_transactions_switch"
+                        android:clickable="false"
+                        android:focusable="false"
+                        style="@style/Widget.Material3.ListItem.Switch" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView android:text="@string/settings_notify_delivery_label"
+                style="@style/Widget.Material3.ListSubheader" />
+
+            <LinearLayout style="@style/Widget.Material3.ListGroup">
+                <LinearLayout android:id="@+id/notification_settings_by_email_button"
+                    style="@style/Widget.Material3.ListItem.Button">
+                    <ImageView android:src="@drawable/ic_email"
+                        style="@style/Widget.Material3.ListItem.Icon" />
+
+                    <TextView android:text="@string/settings_notify_by_email"
+                        style="@style/Widget.Material3.ListItem.Label" />
+
+                    <Switch android:id="@+id/notification_settings_by_email_switch"
+                        android:clickable="false"
+                        android:focusable="false"
+                        style="@style/Widget.Material3.ListItem.Switch" />
+                </LinearLayout>
+            </LinearLayout>
+        </nl.plaatsoft.android.material.MaxWidthLinearLayout>
+    </ScrollView>
+</LinearLayout>
