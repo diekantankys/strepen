@@ -32,6 +32,7 @@ import nl.plaatsoft.strepen.util.Json;
 import nl.plaatsoft.strepen.R;
 import nl.plaatsoft.strepen.components.Gifs;
 import nl.plaatsoft.strepen.components.Images;
+import nl.plaatsoft.strepen.components.ListGroupDecoration;
 import nl.plaatsoft.strepen.components.ProductAmountRows;
 import nl.plaatsoft.strepen.models.Product;
 import nl.plaatsoft.strepen.models.ServerSettings;
@@ -154,6 +155,7 @@ public class StripeTab {
         api = Api.get(context);
         this.onTransactionCreated = onTransactionCreated;
         list = root.findViewById(R.id.stripe_list);
+        list.addItemDecoration(new ListGroupDecoration(context));
         list.setItemAnimator(null); // Change the amounts without a fade
         swipeRefresh = root.findViewById(R.id.stripe_swipe_refresh);
         page = root.findViewById(R.id.stripe_page);

@@ -24,6 +24,11 @@
         <item name="android:clipToPadding">false</item>
     </style>
 
+    <!-- A list whose items are drawn in one list group card, its parent sets the horizontal padding -->
+    <style name="GroupList" parent="List">
+        <item name="android:paddingBottom">24dp</item>
+    </style>
+
     <!-- A page of list groups, with space below the last group -->
     <style name="Page" parent="Widget.Material3.List">
         <item name="android:paddingBottom">24dp</item>
@@ -155,6 +160,13 @@
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
+    <!-- A divider above a bar docked to the bottom -->
+    <style name="BarDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:background">?attr/colorOutlineVariant</item>
+    </style>
+
     <!-- Cards -->
     <style name="Card" parent="Widget.Material3.CardView.Filled">
         <item name="android:backgroundTint">@color/card_color</item>
@@ -275,6 +287,7 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:orientation">vertical</item>
+        <item name="android:background">?attr/colorSurfaceContainer</item>
         <item name="android:paddingLeft">16dp</item>
         <item name="android:paddingRight">16dp</item>
         <item name="android:paddingBottom">16dp</item>

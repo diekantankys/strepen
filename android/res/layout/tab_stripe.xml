@@ -5,11 +5,15 @@
     <LinearLayout android:id="@+id/stripe_page"
         style="@style/Fill">
         <androidx.swiperefreshlayout.widget.SwipeRefreshLayout android:id="@+id/stripe_swipe_refresh"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
             style="@style/Flex">
             <androidx.recyclerview.widget.RecyclerView android:id="@+id/stripe_list"
                 app:layoutManager="LinearLayoutManager"
-                style="@style/List" />
+                style="@style/GroupList" />
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <View style="@style/BarDivider" />
 
         <LinearLayout style="@style/StripeFooter">
             <TextView android:id="@+id/stripe_minor_label"
