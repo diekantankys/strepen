@@ -19,8 +19,11 @@ import android.widget.TextView;
 public class Formatters {
     private Formatters() {}
 
+    // The minus sign goes before the currency symbol, like the plus and minus of the transaction prices
     public static String money(String currencySymbol, double amount) {
-        return currencySymbol + " " + String.format(Locale.getDefault(), "%.2f", amount);
+        var cents = Math.round(amount * 100);
+        return (cents < 0 ? "\u2212" : "") + currencySymbol + " "
+            + String.format(Locale.getDefault(), "%,.2f", Math.abs(cents) / 100.0);
     }
 
     // A balance turns red as soon as it is negative

@@ -4,7 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-_Placeholder_
+### Fixed
+
+- Amounts of money have a thousands separator and a minus sign before the currency
+- The live biggest spenders only show the products they had
+- The spelling of the most sodas leaderboard
 
 ## [2.0.0] - 2026-12-26
 

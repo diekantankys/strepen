@@ -112,7 +112,6 @@
     <string name="leaderboards_best_balance">Beste stammers (op dit moment)</string>
     <string name="leaderboards_worst_balance">Wall of shame (op dit moment)</string>
     <string name="leaderboards_totals">Totalen</string>
-    <string name="leaderboards_live_best_spender_amounts">%1$s Bier · %2$s Frisdrank · %3$s Snacks</string>
     <string name="leaderboards_beer">Bier</string>
     <string name="leaderboards_soda">Frisdrank</string>
     <string name="leaderboards_snacks">Snacks</string>

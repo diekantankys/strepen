@@ -107,13 +107,12 @@
     <string name="leaderboards_average_per_hour_spend">Average spend per hour</string>
     <string name="leaderboards_by_different_users">By different users</string>
     <string name="leaderboards_best_beer">Most beers</string>
-    <string name="leaderboards_best_soda">Most soda\'s</string>
+    <string name="leaderboards_best_soda">Most sodas</string>
     <string name="leaderboards_best_snacks">Most snacks</string>
     <string name="leaderboards_best_spenders">Biggest spenders</string>
     <string name="leaderboards_best_balance">Best stammers (at the moment)</string>
     <string name="leaderboards_worst_balance">Wall of shame (at the moment)</string>
     <string name="leaderboards_totals">Totals</string>
-    <string name="leaderboards_live_best_spender_amounts">%1$s Beer · %2$s Soda · %3$s Snacks</string>
     <string name="leaderboards_beer">Beer</string>
     <string name="leaderboards_soda">Soda</string>
     <string name="leaderboards_snacks">Snacks</string>

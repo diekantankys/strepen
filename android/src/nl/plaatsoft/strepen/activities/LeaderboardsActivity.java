@@ -7,6 +7,7 @@
 package nl.plaatsoft.strepen.activities;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.stream.IntStream;
 
 import android.app.AlertDialog;
@@ -130,10 +131,15 @@ public class LeaderboardsActivity extends BaseActivity {
             addStat(liveSpendersGroup, getString(R.string.leaderboards_live_best_spenders_none), "");
         for (var i = 0; i < liveSpenders.length(); i++) {
             var item = liveSpenders.getJSONObject(i);
+            // Only the products the user had
+            var amounts = new ArrayList<String>();
+            for (var product : new String[] {"beer", "soda", "snacks"}) {
+                var amount = item.getInt(product);
+                if (amount > 0)
+                    amounts.add(Formatters.amount(amount) + " " + getString(productName(product)));
+            }
             addRow(liveSpendersGroup, i, item.getJSONObject("user"), Formatters.money(currency, item.getDouble("spending")), item.getDouble("spending"),
-                getString(R.string.leaderboards_live_best_spender_amounts, Formatters.amount(item.getInt("beer")),
-                    Formatters.amount(item.getInt("soda")), Formatters.amount(item.getInt("snacks"))),
-                0);
+                String.join(" \u00b7 ", amounts), 0);
         }
 
         // Ranked boards with the change in the last period
@@ -186,8 +192,8 @@ public class LeaderboardsActivity extends BaseActivity {
             var item = items.getJSONObject(i);
             var value = item.getDouble(key);
             var change = item.optDouble("change", 0);
-            var changeText = (change >= 0 ? "+" : "")
-                + (isMoney ? Formatters.money(currency, change) : String.valueOf(Math.round(change)));
+            var changeText = (change >= 0 ? "+" : "\u2212")
+                + (isMoney ? Formatters.money(currency, Math.abs(change)) : String.valueOf(Math.round(Math.abs(change))));
             addRow(group, i, item.getJSONObject("user"),
                 isMoney ? Formatters.money(currency, value) : Formatters.amount(value), value,
                 change != 0 ? getString(changeFormat, changeText) : null,
