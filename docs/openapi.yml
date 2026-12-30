@@ -531,7 +531,7 @@ components:
         firstname: { type: string, minLength: 2, maxLength: 48 }
         insertion: { type: string, maxLength: 16, nullable: true }
         lastname: { type: string, minLength: 2, maxLength: 48 }
-        email: { type: string, format: email, maxLength: 255, nullable: true }
+        email: { type: string, format: email, maxLength: 255 }
         gender: { type: string, enum: [male, female, other, ""] }
         birthday: { type: string, format: date, nullable: true }
         phone: { type: string, maxLength: 255, nullable: true }
@@ -554,7 +554,7 @@ components:
           type: string
           format: binary
           description: GIF, maximum 2 MiB. Use the string `null` to remove.
-        current_password: { type: string }
+        current_password: { type: string, description: The password of the authenticated user. }
         password: { type: string, minLength: 6 }
         password_confirmation: { type: string }
 
@@ -828,13 +828,20 @@ paths:
           application/x-www-form-urlencoded:
             schema: { $ref: "#/components/schemas/CommentInput" }
       responses:
-        "200":
+        "201":
           description: Created comment.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/PostComment" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: The kiosk user can not comment.
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/Error" } },
+            }
         "404": { $ref: "#/components/responses/NotFound" }
         "422": { $ref: "#/components/responses/UnprocessableEntity" }
   /posts/{post}/comments/{comment}/like:
@@ -847,14 +854,7 @@ paths:
         - { $ref: "#/components/parameters/PostId" }
         - { $ref: "#/components/parameters/CommentId" }
       responses:
-        "201":
-        "403":
-          description: The kiosk user can not comment.
-          content:
-            {
-              application/json:
-                { schema: { $ref: "#/components/schemas/Error" } },
-            }
+        "200":
           description: Updated comment.
           content:
             application/json:
@@ -1027,6 +1027,7 @@ paths:
       tags: [Transactions]
       operationId: createTransaction
       summary: Create a transaction.
+      description: Returns 400 when validation fails, also for an inactive product, an amount above max_stripe_amount or a minor ordering alcoholic products.
       security: [{ ApiKey: [], TokenAuth: [] }]
       requestBody:
         required: true
@@ -1047,7 +1048,6 @@ paths:
                       schema:
                         {
                           type: object,
-      description: Returns 400 when validation fails, also for an inactive product, an amount above max_stripe_amount or a minor ordering alcoholic products.
                           required: [message, transaction],
                           properties:
                             {
@@ -1082,7 +1082,7 @@ paths:
     get:
       tags: [Users]
       operationId: listUsers
-      summary: List users.
+      summary: List users, non managers only get active users.
       security: [{ ApiKey: [], TokenAuth: [] }]
       parameters:
         [
@@ -1127,7 +1127,7 @@ paths:
     post:
       tags: [Users]
       operationId: editUser
-      summary: Update a user accessible to the current user.
+      summary: Update a user accessible to the current user, only admins can edit admins.
       security: [{ ApiKey: [], TokenAuth: [] }]
       parameters: [{ $ref: "#/components/parameters/UserId" }]
       requestBody:

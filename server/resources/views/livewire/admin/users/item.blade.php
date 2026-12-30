@@ -29,12 +29,9 @@
 
         <div class="card-footer">
             <a class="card-footer-item" wire:click.prevent="$set('isShowing', true)">@lang('admin/users.item.show')</a>
-            <a class="card-footer-item" wire:click.prevent="$set('isEditing', true)">@lang('admin/users.item.edit')</a>
-            @if (
-                (Auth::user()->role == App\Models\User::ROLE_MANAGER && $user->role != App\Models\User::ROLE_ADMIN) ||
-                Auth::user()->role == App\Models\User::ROLE_ADMIN
-            )
-                @if ($user->id != Auth::id())
+            @if ($this->canManage())
+                <a class="card-footer-item" wire:click.prevent="$set('isEditing', true)">@lang('admin/users.item.edit')</a>
+                @if ($this->canHijack())
                     <a class="card-footer-item has-text-danger" wire:click.prevent="hijackUser">@lang('admin/users.item.hijack')</a>
                 @endif
                 <a class="card-footer-item has-text-danger" wire:click.prevent="$set('isDeleting', true)">@lang('admin/users.item.delete')</a>
@@ -402,22 +399,16 @@
                                 <label class="label" for="role">@lang('admin/users.item.role')</label>
                                 <div class="control">
                                     <div class="select is-fullwidth @error('user.role') is-danger @enderror">
-                                        <select id="role" wire:model="user.role" @if (Auth::user()->role == App\Models\User::ROLE_MANAGER && $user->role == App\Models\User::ROLE_ADMIN) disabled @endif>
+                                        <select id="role" wire:model="user.role">
                                             <option value="{{ App\Models\User::ROLE_NORMAL }}">@lang('admin/users.item.role_normal')</option>
                                             <option value="{{ App\Models\User::ROLE_MANAGER }}">@lang('admin/users.item.role_manager')</option>
-                                            @if ((Auth::user()->role == App\Models\User::ROLE_MANAGER && $user->role == App\Models\User::ROLE_ADMIN) || Auth::user()->role == App\Models\User::ROLE_ADMIN)
+                                            @if (Auth::user()->admin)
                                                 <option value="{{ App\Models\User::ROLE_ADMIN }}">@lang('admin/users.item.role_admin')</option>
                                             @endif
                                         </select>
                                     </div>
                                 </div>
-                                @error('user.role')
-                                    <p class="help is-danger">{{ $message }}</p>
-                                @else
-                                    @if (Auth::user()->role == App\Models\User::ROLE_MANAGER && $user->role == App\Models\User::ROLE_ADMIN)
-                                        <p class="help">@lang('admin/users.item.role_manager_help')</p>
-                                    @endif
-                                @enderror
+                                @error('user.role') <p class="help is-danger">{{ $message }}</p> @enderror
                             </div>
                         </div>
 

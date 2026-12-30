@@ -37,11 +37,11 @@ class Crud extends PaginationComponent
 
     public function rules()
     {
-        $rules = [
+        return [
             'user.firstname' => 'required|min:2|max:48',
             'user.insertion' => 'nullable|max:16',
             'user.lastname' => 'required|min:2|max:48',
-            'user.gender' => 'nullable|integer|digits_between:'.User::GENDER_MALE.','.User::GENDER_OTHER,
+            'user.gender' => 'nullable|integer|between:'.User::GENDER_MALE.','.User::GENDER_OTHER,
             'user.birthday' => 'nullable|date',
             'user.email' => 'required|email|max:255|unique:users,email',
             'user.phone' => 'nullable|max:255',
@@ -52,17 +52,10 @@ class Crud extends PaginationComponent
             'user.password_confirmation' => 'required|same:user._password',
             'avatar' => 'nullable|image|mimes:jpg,jpeg,png|max:1024',
             'thanks' => 'nullable|image|mimes:gif|max:2048',
-            'user.language' => 'required|integer|digits_between:'.User::LANGUAGE_ENGLISH.','.User::LANGUAGE_DUTCH,
-            'user.theme' => 'required|integer|digits_between:'.User::THEME_LIGHT.','.User::THEME_SYSTEM,
+            'user.language' => 'required|integer|between:'.User::LANGUAGE_ENGLISH.','.User::LANGUAGE_DUTCH,
+            'user.theme' => 'required|integer|between:'.User::THEME_LIGHT.','.User::THEME_SYSTEM,
+            'user.role' => 'required|integer|between:'.User::ROLE_NORMAL.','.(Auth::user()->admin ? User::ROLE_ADMIN : User::ROLE_MANAGER),
         ];
-        if (Auth::user()->role == User::ROLE_MANAGER) {
-            $rules['user.role'] = 'required|integer|digits_between:'.User::ROLE_NORMAL.','.User::ROLE_MANAGER;
-        }
-        if (Auth::user()->role == User::ROLE_ADMIN) {
-            $rules['user.role'] = 'required|integer|digits_between:'.User::ROLE_NORMAL.','.User::ROLE_ADMIN;
-        }
-
-        return $rules;
     }
 
     public function mount()

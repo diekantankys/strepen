@@ -23,7 +23,7 @@ class ChangeDetails extends Component
             'user.firstname' => 'required|min:2|max:48',
             'user.insertion' => 'nullable|max:16',
             'user.lastname' => 'required|min:2|max:48',
-            'user.gender' => 'nullable|integer|digits_between:'.User::GENDER_MALE.','.User::GENDER_OTHER,
+            'user.gender' => 'nullable|integer|between:'.User::GENDER_MALE.','.User::GENDER_OTHER,
             'user.birthday' => 'nullable|date',
             'user.email' => [
                 'required',
@@ -35,8 +35,8 @@ class ChangeDetails extends Component
             'user.address' => 'nullable|min:2|max:255',
             'user.postcode' => 'nullable|min:2|max:32',
             'user.city' => 'nullable|min:2|max:255',
-            'user.language' => 'required|integer|digits_between:'.User::LANGUAGE_ENGLISH.','.User::LANGUAGE_DUTCH,
-            'user.theme' => 'required|integer|digits_between:'.User::THEME_LIGHT.','.User::THEME_SYSTEM,
+            'user.language' => 'required|integer|between:'.User::LANGUAGE_ENGLISH.','.User::LANGUAGE_DUTCH,
+            'user.theme' => 'required|integer|between:'.User::THEME_LIGHT.','.User::THEME_SYSTEM,
         ];
     }
 

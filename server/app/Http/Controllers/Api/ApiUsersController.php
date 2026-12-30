@@ -24,11 +24,11 @@ class ApiUsersController extends ApiController
     public function index(Request $request)
     {
         $users = $this->getItems(User::class, User::select(), $request)
-            ->orderByRaw('active DESC, LOWER(lastname)')
-            ->paginate($this->getLimit($request))->withQueryString();
+            ->orderByRaw('active DESC, LOWER(lastname)');
         if (! $request->user()->manager) {
             $users = $users->where('active', true);
         }
+        $users = $users->paginate($this->getLimit($request))->withQueryString();
 
         return UserResource::collection($users);
     }
@@ -121,6 +121,13 @@ class ApiUsersController extends ApiController
     // Api users edit route
     public function edit(Request $request, User $user)
     {
+        // Only admins can edit other admins
+        if ($user->admin && ! $request->user()->admin) {
+            return response(['errors' => [
+                'token' => 'Only an admin can edit an admin',
+            ]], 403);
+        }
+
         // Validate input
         $rules = [
             'insertion' => 'nullable|max:16',
@@ -174,7 +181,7 @@ class ApiUsersController extends ApiController
         }
         if ($request->has('email')) {
             $rules['email'] = [
-                'nullable',
+                'required',
                 'email',
                 'max:255',
                 Rule::unique('users', 'email')->ignore($user->email, 'email'),

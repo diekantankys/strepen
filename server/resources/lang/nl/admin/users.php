@@ -109,7 +109,6 @@ return [
     'item.role_normal' => 'Normaal',
     'item.role_manager' => 'Manager',
     'item.role_admin' => 'Admin',
-    'item.role_manager_help' => 'Als manager kan je geen admins degraderen',
     'item.language' => 'Taal',
     'item.theme' => 'Thema',
     'item.theme_light' => 'Licht',

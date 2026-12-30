@@ -109,7 +109,6 @@ return [
     'item.role_normal' => 'Normal',
     'item.role_manager' => 'Manager',
     'item.role_admin' => 'Admin',
-    'item.role_manager_help' => 'As a manager you cannot demote admins',
     'item.language' => 'Language',
     'item.theme' => 'Theme',
     'item.theme_light' => 'Light',
