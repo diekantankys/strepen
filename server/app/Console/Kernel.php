@@ -23,7 +23,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // Send users with a too low balance a weekly low balance notification
+        $schedule->command('check-balances')->weeklyOn(1, '9:00')->timezone('Europe/Amsterdam');
     }
 
     /**

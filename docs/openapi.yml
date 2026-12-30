@@ -1080,7 +1080,7 @@ paths:
     get:
       tags: [Users]
       operationId: checkUserBalances
-      summary: Recalculate user balances (manager only).
+      summary: Send low balance notifications to users with a balance below the minimum (manager only).
       security: [{ ApiKey: [], TokenAuth: [] }]
       responses:
         {

@@ -370,6 +370,12 @@
     php artisan migrate --seed
     ```
 
+-   Add a cron entry that runs the scheduler (for the weekly low balance notifications) every minute
+
+    ```
+    * * * * * cd /var/www/html/strepen/server && php artisan schedule:run >> /dev/null 2>&1
+    ```
+
 -   Goto http://strepen.test/ and you're done! 🎉
 -   Optional: You can import all the data from the [old Strepen System](https://github.com/JohnOnline88/strepensysteem) (Doesn't work anymore)
 
