@@ -31,6 +31,16 @@ class ApiAuthAndMiddlewareTest extends TestCase
             ->assertJsonPath('errors.api_key', 'This api key is not active');
     }
 
+    public function test_deleted_api_key_is_rejected()
+    {
+        $apiKey = ApiKey::first();
+        $apiKey->delete();
+
+        $this->postJson(route('api.auth.login', ['api_key' => $apiKey->key]))
+            ->assertStatus(400)
+            ->assertJsonPath('errors.api_key', 'This api key is deleted');
+    }
+
     public function test_api_key_request_counter_increments()
     {
         $apiKey = ApiKey::first();
