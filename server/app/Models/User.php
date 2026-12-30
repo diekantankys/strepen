@@ -13,6 +13,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 use Throwable;
@@ -197,7 +198,7 @@ class User extends Authenticatable implements HasLocalePreference
         try {
             $this->notify($notification);
         } catch (Throwable $exception) {
-            report($exception);
+            Log::error('Notification sending failed', ['user_id' => $this->id, 'notification' => $notification::class, 'exception' => $exception]);
         }
     }
 

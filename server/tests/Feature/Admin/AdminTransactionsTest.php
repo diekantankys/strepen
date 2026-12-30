@@ -6,7 +6,8 @@ use App\Channels\FcmChannel;
 use App\Http\Livewire\Admin\Transactions\Crud;
 use App\Models\Transaction;
 use App\Models\User;
-use Illuminate\Support\Facades\Exceptions;
+use App\Notifications\NewDeposit;
+use Illuminate\Support\Facades\Log;
 use Livewire;
 use RuntimeException;
 use Tests\TestCase;
@@ -82,7 +83,7 @@ class AdminTransactionsTest extends TestCase
 
     public function test_notification_failures_do_not_abort_multiple_deposits()
     {
-        Exceptions::fake();
+        $log = Log::spy();
         $this->mock(FcmChannel::class)->shouldReceive('send')->andThrow(new RuntimeException('Push failed'));
         $this->actingAs(User::factory()->admin()->create());
         $user1 = User::factory()->create(['firstname' => 'Aalice', 'balance' => 0, 'notify_by_push' => true]);
@@ -100,6 +101,7 @@ class AdminTransactionsTest extends TestCase
         $this->assertSame(9.5, $user2->fresh()->balance);
         $this->assertSame(1, $user1->notifications()->count());
         $this->assertSame(1, $user2->notifications()->count());
-        Exceptions::assertReported(fn (RuntimeException $exception) => $exception->getMessage() === 'Push failed');
+        $log->shouldHaveReceived('error')->withArgs(fn ($message, $context) => $message === 'Notification sending failed'
+            && $context['notification'] === NewDeposit::class && $context['exception']->getMessage() === 'Push failed')->twice();
     }
 }
