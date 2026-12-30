@@ -15,6 +15,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
+use Throwable;
 
 class User extends Authenticatable implements HasLocalePreference
 {
@@ -190,6 +191,16 @@ class User extends Authenticatable implements HasLocalePreference
         return $channels;
     }
 
+    // Send a notification without letting a delivery failure (mail, push) break the caller
+    public function notifySafely($notification): void
+    {
+        try {
+            $this->notify($notification);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+    }
+
     // A user has many FCM device tokens
     /** @return HasMany<FcmToken, $this> */
     public function fcmTokens(): HasMany
@@ -320,7 +331,7 @@ class User extends Authenticatable implements HasLocalePreference
     {
         $users = User::where('active', true)->where('balance', '<', Setting::get('min_user_balance'))->get();
         foreach ($users as $user) {
-            $user->notify(new LowBalance($user));
+            $user->notifySafely(new LowBalance($user));
         }
     }
 }

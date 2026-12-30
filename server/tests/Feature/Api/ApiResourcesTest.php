@@ -354,4 +354,69 @@ class ApiResourcesTest extends TestCase
         ])->assertStatus(400)
             ->assertJsonPath('errors.products', 'You need to add minimal one product to the transaction');
     }
+
+    public function test_transaction_store_by_manager_for_other_user_charges_that_user()
+    {
+        $manager = User::factory()->manager()->create(['balance' => 30]);
+        $user = User::factory()->create(['balance' => 10]);
+        $product = Product::factory()->create(['price' => 2.5, 'amount' => 10]);
+
+        $this->authPost($manager, 'api.transactions.store', payload: [
+            'name' => 'Manager order',
+            'user_id' => $user->id,
+            'products' => [['product_id' => $product->id, 'amount' => 2]],
+        ])->assertOk()
+            ->assertJsonPath('transaction.price', 5);
+
+        $this->assertSame(5.0, $user->fresh()->balance);
+        $this->assertSame(30.0, $manager->fresh()->balance);
+        $this->assertSame(8, $product->fresh()->amount);
+    }
+
+    public function test_transaction_store_enforces_stripe_rules()
+    {
+        Setting::set('max_stripe_amount', 5);
+        $minor = User::factory()->create(['balance' => 10, 'birthday' => now()->subYears(10)->format('Y-m-d')]);
+        $alcoholic = Product::factory()->alcoholic()->create(['amount' => 10]);
+        $inactive = Product::factory()->create(['amount' => 10, 'active' => false]);
+        $product = Product::factory()->create(['amount' => 10]);
+
+        $this->authPost($minor, 'api.transactions.store', payload: [
+            'name' => 'Minor order',
+            'products' => [['product_id' => $alcoholic->id, 'amount' => 1]],
+        ])->assertStatus(400)
+            ->assertJsonPath('errors.products', 'Minors can not buy alcoholic products');
+
+        foreach ([
+            'products.0.product_id' => [['product_id' => $inactive->id, 'amount' => 1]],
+            'products.0.amount' => [['product_id' => $product->id, 'amount' => 6]],
+            'products' => 'not an array',
+        ] as $error => $products) {
+            $this->authPost($minor, 'api.transactions.store', payload: [
+                'name' => 'Invalid order',
+                'products' => $products,
+            ])->assertStatus(400)
+                ->assertJsonStructure(['errors' => [$error]]);
+        }
+
+        $this->assertSame(0, $minor->transactions()->count());
+        $this->assertSame(10.0, $minor->fresh()->balance);
+        $this->assertSame(10, $product->fresh()->amount);
+    }
+
+    public function test_product_resources_include_transactions_count()
+    {
+        $user = User::factory()->manager()->create(['balance' => 30]);
+        $product = Product::factory()->create(['price' => 2.5, 'amount' => 10]);
+        $this->authPost($user, 'api.transactions.store', payload: [
+            'name' => 'Bar order',
+            'products' => [['product_id' => $product->id, 'amount' => 1]],
+        ])->assertOk()
+            ->assertJsonPath('transaction.products.0.transactions_count', 1);
+
+        $this->authGet($user, 'api.products.show', ['product' => $product])
+            ->assertJsonPath('transactions_count', 1);
+        $this->authGet($user, 'api.transactions.index')
+            ->assertJsonPath('data.0.products.0.transactions_count', 1);
+    }
 }

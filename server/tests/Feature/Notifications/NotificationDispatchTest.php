@@ -78,6 +78,25 @@ class NotificationDispatchTest extends TestCase
         Notification::assertNotSentTo($user, NewTransaction::class);
     }
 
+    // API stripe by a manager for another user dispatches NewTransaction to that user
+    public function test_api_manager_stripe_for_other_user_dispatches_new_transaction_notification()
+    {
+        Notification::fake();
+        $manager = User::factory()->manager()->create(['notify_new_transactions' => true]);
+        $user = User::factory()->create(['balance' => 20, 'notify_new_transactions' => true]);
+        $product = Product::factory()->create(['price' => 2.5, 'amount' => 10]);
+
+        $this->withHeader('Authorization', 'Bearer '.$this->tokenFor($manager))
+            ->postJson(route('api.transactions.store', ['api_key' => $this->apiKey()]), [
+                'name' => 'Bar order',
+                'user_id' => $user->id,
+                'products' => [['product_id' => $product->id, 'amount' => 1]],
+            ])->assertOk();
+
+        Notification::assertSentTo($user, NewTransaction::class);
+        Notification::assertNotSentTo($manager, NewTransaction::class);
+    }
+
     // Admin transaction with sendNotification=true dispatches NewTransaction
     public function test_admin_transaction_dispatches_notification_when_enabled()
     {

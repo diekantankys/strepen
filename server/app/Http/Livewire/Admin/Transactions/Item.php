@@ -29,14 +29,14 @@ class Item extends Component
     public $isDeleting = false;
 
     public $rules = [
-        'transaction.user_id' => 'required|integer|exists:users,id',
+        'transaction.user_id' => 'required|integer|exists:users,id,deleted_at,NULL',
         'transaction.name' => 'required|min:2|max:48',
         'createdAtDate' => 'required|date_format:Y-m-d',
         'createdAtTime' => 'required|date_format:H:i:s',
         'selectedProducts.*.product_id' => 'required|integer|exists:products,id',
-        'selectedProducts.*.price' => 'required|numeric',
+        'selectedProducts.*.price' => 'required|numeric|min:0',
         'selectedProducts.*.amount' => 'required|integer|min:1',
-        'transaction.price' => 'required|numeric',
+        'transaction.price' => 'required|numeric|min:0.01',
     ];
 
     public $listeners = ['inputValue'];
@@ -79,7 +79,10 @@ class Item extends Component
             $this->requireInput('item_products', collect($this->selectedProducts)->filter(fn ($selectedProduct) => $selectedProduct['amount'] > 0));
             $this->dispatch('inputValidate', 'item_products')->to(ProductsChooser::class);
         }
-        $this->validateOnly('transaction.user_id');
+        // Deposits and payments can't be moved to the kiosk user, which has no balance
+        $this->validateOnly('transaction.user_id', $this->transaction->type == Transaction::TYPE_TRANSACTION ? null : [
+            'transaction.user_id' => $this->rules['transaction.user_id'].'|not_in:1',
+        ]);
         $this->validateOnly('transaction.name');
         $this->validateOnly('createdAtDate');
         $this->validateOnly('createdAtTime');
@@ -87,6 +90,7 @@ class Item extends Component
         if ($this->transaction->type == Transaction::TYPE_TRANSACTION) {
             // Validate input
             $this->validateOnly('selectedProducts.*.product_id');
+            $this->validateOnly('selectedProducts.*.price');
             $this->validateOnly('selectedProducts.*.amount');
 
             $selectedProducts = collect($this->selectedProducts)->map(function ($selectedProduct) {

@@ -29,11 +29,11 @@ class Create extends Component
     {
         $rules = [
             'transaction.name' => 'required|min:2|max:48',
-            'selectedProducts.*.product_id' => 'required|integer|exists:products,id',
+            'selectedProducts.*.product_id' => 'required|integer|exists:products,id,active,1',
             'selectedProducts.*.amount' => 'required|integer|min:1|max:'.Setting::get('max_stripe_amount'),
         ];
         if (Auth::id() == 1) {
-            $rules['transaction.user_id'] = 'required|integer|exists:users,id';
+            $rules['transaction.user_id'] = 'required|integer|exists:users,id,deleted_at,NULL';
         }
 
         return $rules;
@@ -100,9 +100,8 @@ class Create extends Component
 
         $selectedProducts = collect($this->selectedProducts)->map(function ($selectedProduct) {
             $product = Product::findOrFail($selectedProduct['product_id']);
-            $product->selectedAmount = $selectedProduct['amount'];
 
-            return $product;
+            return ['product' => $product, 'price' => $product->price, 'amount' => $selectedProduct['amount']];
         });
 
         if ($selectedProducts->count() == 0) {
@@ -112,41 +111,16 @@ class Create extends Component
         if (Auth::id() != 1) {
             $this->transaction->user_id = Auth::id();
         }
-        $user = User::find($this->transaction->user_id);
-        if ($user->minor) {
-            foreach ($selectedProducts as $product) {
-                if ($product->alcoholic) {
-                    return;
-                }
-            }
+        $user = User::findOrFail($this->transaction->user_id);
+        if ($user->minor && $selectedProducts->contains(fn ($selectedProduct) => $selectedProduct['product']->alcoholic)) {
+            return;
         }
 
-        // Create transaction
-        $this->transaction->price = 0;
-        foreach ($selectedProducts as $product) {
-            $this->transaction->price += $product->price * $product->selectedAmount;
-        }
-        $this->transaction->type = Transaction::TYPE_TRANSACTION;
-        $this->transaction->save();
-
-        // Attach products to transaction and decrement product amount
-        foreach ($selectedProducts as $product) {
-            $this->transaction->products()->attach($product, [
-                'price' => $product->price,
-                'amount' => $product->selectedAmount,
-            ]);
-            $product->amount -= $product->selectedAmount;
-            unset($product->selectedAmount);
-            $product->save();
-        }
-
-        // Recalculate balance of user
-        $user->balance -= $this->transaction->price;
-        $user->save();
+        $this->transaction->saveWithProducts($selectedProducts);
 
         // Notify user based on their preference (kiosk stripe)
-        if ($this->transaction->user_id != 1) {
-            $user->notify(new NewTransaction($this->transaction));
+        if ($user->id != 1) {
+            $user->notifySafely(new NewTransaction($this->transaction));
         }
 
         $this->isCreated = true;

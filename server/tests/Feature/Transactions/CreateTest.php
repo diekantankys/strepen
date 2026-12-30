@@ -108,4 +108,58 @@ class CreateTest extends TestCase
         $this->assertSame(15.0, $user->fresh()->balance);
         $this->assertSame(8, $product->fresh()->amount);
     }
+
+    public function test_kiosk_can_not_create_transaction_for_deleted_user()
+    {
+        $this->actingAs(User::find(1));
+        $user = User::factory()->create(['balance' => 20]);
+        $user->delete();
+        $product = Product::factory()->create(['price' => 2.5, 'amount' => 10]);
+
+        Livewire::test(Create::class)
+            ->dispatch('inputValue', 'user', $user->id)
+            ->dispatch('inputValue', 'products', [['product_id' => $product->id, 'amount' => 1]])
+            ->call('createTransaction')
+            ->assertHasErrors(['transaction.user_id' => 'exists']);
+
+        $this->assertSame(0, Transaction::count());
+        $this->assertSame(10, $product->fresh()->amount);
+    }
+
+    public function test_kiosk_transaction_for_kiosk_user_keeps_kiosk_balance_zero()
+    {
+        $this->actingAs(User::find(1));
+        $product = Product::factory()->create(['price' => 2.5, 'amount' => 10]);
+
+        Livewire::test(Create::class)
+            ->dispatch('inputValue', 'user', 1)
+            ->dispatch('inputValue', 'products', [['product_id' => $product->id, 'amount' => 2]])
+            ->call('createTransaction')
+            ->assertHasNoErrors();
+
+        $this->assertSame(5.0, Transaction::where('user_id', 1)->first()->price);
+        $this->assertSame(0.0, User::find(1)->balance);
+        $this->assertSame(8, $product->fresh()->amount);
+    }
+
+    public function test_minor_can_not_buy_alcoholic_products_and_inactive_products_are_rejected()
+    {
+        $user = User::factory()->create(['balance' => 20, 'birthday' => now()->subYears(10)->format('Y-m-d')]);
+        $this->actingAs($user);
+        $alcoholic = Product::factory()->alcoholic()->create(['amount' => 10]);
+        $inactive = Product::factory()->create(['amount' => 10, 'active' => false]);
+
+        Livewire::test(Create::class)
+            ->dispatch('inputValue', 'products', [['product_id' => $alcoholic->id, 'amount' => 1]])
+            ->call('createTransaction')
+            ->assertSet('isCreated', false);
+
+        Livewire::test(Create::class)
+            ->dispatch('inputValue', 'products', [['product_id' => $inactive->id, 'amount' => 1]])
+            ->call('createTransaction')
+            ->assertHasErrors(['selectedProducts.0.product_id' => 'exists']);
+
+        $this->assertSame(0, $user->transactions()->count());
+        $this->assertSame(20.0, $user->fresh()->balance);
+    }
 }

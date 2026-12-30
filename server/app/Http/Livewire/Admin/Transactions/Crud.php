@@ -12,6 +12,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Notifications\NewDeposit;
 use App\Notifications\NewTransaction;
+use Illuminate\Support\Facades\DB;
 
 class Crud extends PaginationComponent
 {
@@ -48,13 +49,13 @@ class Crud extends PaginationComponent
     public $sendNotification = true;
 
     public $rules = [
-        'transaction.user_id' => 'required|integer|exists:users,id',
+        'transaction.user_id' => 'required|integer|exists:users,id,deleted_at,NULL',
         'transaction.name' => 'required|min:2|max:48',
         'selectedProducts.*.product_id' => 'required|integer|exists:products,id',
-        'selectedProducts.*.price' => 'required|numeric',
+        'selectedProducts.*.price' => 'required|numeric|min:0',
         'selectedProducts.*.amount' => 'required|integer|min:1',
-        'transaction.price' => 'required|numeric',
-        'userAmounts.*' => 'nullable|numeric',
+        'transaction.price' => 'required|numeric|min:0.01',
+        'userAmounts.*' => 'nullable|numeric|min:0.01',
     ];
 
     public $queryString = [
@@ -92,6 +93,7 @@ class Crud extends PaginationComponent
         $this->sendNotification = true;
 
         $this->users = User::where('active', true)
+            ->where('id', '!=', 1)
             ->orderByRaw('active DESC, LOWER(firstname)')
             ->get();
         $this->userAmounts = array_fill(0, $this->users->count(), '');
@@ -146,48 +148,24 @@ class Crud extends PaginationComponent
         $this->validateOnly('transaction.user_id');
         $this->validateOnly('transaction.name');
         $this->validateOnly('selectedProducts.*.product_id');
+        $this->validateOnly('selectedProducts.*.price');
         $this->validateOnly('selectedProducts.*.amount');
 
-        $selectedProducts = collect($this->selectedProducts)->map(function ($selectedProduct) {
-            $product = Product::findOrFail($selectedProduct['product_id']);
-            $product->selectedPrice = $selectedProduct['price'];
-            $product->selectedAmount = $selectedProduct['amount'];
-
-            return $product;
-        });
+        $selectedProducts = collect($this->selectedProducts)->map(fn ($selectedProduct) => [
+            'product' => Product::findOrFail($selectedProduct['product_id']),
+            'price' => $selectedProduct['price'],
+            'amount' => $selectedProduct['amount'],
+        ]);
 
         if ($selectedProducts->count() == 0) {
             return;
         }
 
-        // Create transaction
-        $this->transaction->price = 0;
-        foreach ($selectedProducts as $product) {
-            $this->transaction->price += $product->selectedPrice * $product->selectedAmount;
-        }
-        $this->transaction->type = Transaction::TYPE_TRANSACTION;
-        $this->transaction->save();
+        $this->transaction->saveWithProducts($selectedProducts);
 
-        // Attach products to transaction and decrement product amount
-        foreach ($selectedProducts as $product) {
-            $this->transaction->products()->attach($product, [
-                'price' => $product->selectedPrice,
-                'amount' => $product->selectedAmount,
-            ]);
-            $product->amount -= $product->selectedAmount;
-            unset($product->selectedPrice);
-            unset($product->selectedAmount);
-            $product->save();
-        }
-
-        // Recalculate balance of user
-        if ($this->transaction->user_id != 1) {
-            $user = User::find($this->transaction->user_id);
-            $user->balance -= $this->transaction->price;
-            $user->save();
-            if ($this->sendNotification) {
-                $user->notify(new NewTransaction($this->transaction));
-            }
+        // Send user new transaction notification after the transaction is committed
+        if ($this->sendNotification && $this->transaction->user_id != 1) {
+            $this->transaction->user->notifySafely(new NewTransaction($this->transaction));
         }
 
         // Refresh page
@@ -206,60 +184,7 @@ class Crud extends PaginationComponent
 
     public function createDeposit()
     {
-        // Create single deposit
-        if ($this->creatingDepositTab == 'single') {
-            $this->requireInput('user', $this->transaction->user_id);
-            $this->dispatch('inputValidate', 'user')->to(UserChooser::class);
-            $this->validateOnly('transaction.name');
-            $this->validateOnly('transaction.user_id');
-            $this->validateOnly('transaction.price');
-
-            // Create transaction
-            $this->transaction->type = Transaction::TYPE_DEPOSIT;
-            $this->transaction->save();
-
-            // Recalculate balance of user
-            $user = User::find($this->transaction->user_id);
-            $user->balance += $this->transaction->price;
-            $user->save();
-
-            // Send user new deposit notification
-            if ($this->sendNotification) {
-                $user->notify(new NewDeposit($this->transaction));
-            }
-        }
-
-        // Create multiple deposits
-        if ($this->creatingDepositTab == 'multiple') {
-            $this->validateOnly('transaction.name');
-            $this->validateOnly('userAmounts.*');
-
-            // Create transaction
-            foreach ($this->users as $index => $user) {
-                $userAmount = $this->userAmounts[$index];
-                if ($userAmount != '') {
-                    // Create payment transaction for user
-                    $transaction = new Transaction;
-                    $transaction->user_id = $user->id;
-                    $transaction->type = Transaction::TYPE_DEPOSIT;
-                    $transaction->name = $this->transaction->name;
-                    $transaction->price = $userAmount;
-                    $transaction->save();
-
-                    // Recalculate balance of user
-                    $user->balance += $transaction->price;
-                    $user->save();
-
-                    // Send user new deposit notification
-                    if ($this->sendNotification) {
-                        $user->notify(new NewDeposit($transaction));
-                    }
-                }
-            }
-        }
-
-        $this->dispatch('inputClear', 'user')->to(UserChooser::class);
-        $this->mount();
+        $this->createBalanceTransactions(Transaction::TYPE_DEPOSIT, $this->creatingDepositTab);
         $this->isCreatingDeposit = false;
     }
 
@@ -272,57 +197,65 @@ class Crud extends PaginationComponent
 
     public function createPayment()
     {
-        // Create single deposit
-        if ($this->creatingPaymentTab == 'single') {
+        $this->createBalanceTransactions(Transaction::TYPE_PAYMENT, $this->creatingPaymentTab);
+        $this->isCreatingPayment = false;
+    }
+
+    // Create deposit or payment transactions for a single user or multiple users
+    private function createBalanceTransactions(int $type, string $tab)
+    {
+        $transactions = [];
+
+        if ($tab == 'single') {
             $this->requireInput('user', $this->transaction->user_id);
             $this->dispatch('inputValidate', 'user')->to(UserChooser::class);
             $this->validateOnly('transaction.name');
-            $this->validateOnly('transaction.user_id');
+            // The kiosk user (id 1) has no balance
+            $this->validateOnly('transaction.user_id', ['transaction.user_id' => $this->rules['transaction.user_id'].'|not_in:1']);
             $this->validateOnly('transaction.price');
 
-            // Create transaction
-            $this->transaction->type = Transaction::TYPE_PAYMENT;
-            $this->transaction->save();
-
-            // Recalculate balance of user
-            $user = User::find($this->transaction->user_id);
-            $user->balance -= $this->transaction->price;
-            $user->save();
-            if ($this->sendNotification) {
-                $user->notify(new NewTransaction($this->transaction));
-            }
+            $this->transaction->type = $type;
+            $transactions[] = $this->transaction;
         }
 
-        // Create multiple payments
-        if ($this->creatingPaymentTab == 'multiple') {
+        if ($tab == 'multiple') {
             $this->validateOnly('transaction.name');
             $this->validateOnly('userAmounts.*');
 
-            // Create transaction
             foreach ($this->users as $index => $user) {
                 $userAmount = $this->userAmounts[$index];
                 if ($userAmount != '') {
-                    // Create payment transaction for user
                     $transaction = new Transaction;
                     $transaction->user_id = $user->id;
-                    $transaction->type = Transaction::TYPE_PAYMENT;
+                    $transaction->type = $type;
                     $transaction->name = $this->transaction->name;
                     $transaction->price = $userAmount;
-                    $transaction->save();
-
-                    // Recalculate balance of user
-                    $user->balance -= $transaction->price;
-                    $user->save();
-                    if ($this->sendNotification) {
-                        $user->notify(new NewTransaction($transaction));
-                    }
+                    $transactions[] = $transaction;
                 }
+            }
+        }
+
+        // Create transactions and update balances of users
+        DB::transaction(function () use ($type, $transactions) {
+            foreach ($transactions as $transaction) {
+                $transaction->save();
+                if ($type == Transaction::TYPE_DEPOSIT) {
+                    $transaction->user->increment('balance', $transaction->price);
+                } else {
+                    $transaction->user->decrement('balance', $transaction->price);
+                }
+            }
+        });
+
+        // Send users notifications after the transactions are committed
+        if ($this->sendNotification) {
+            foreach ($transactions as $transaction) {
+                $transaction->user->notifySafely($type == Transaction::TYPE_DEPOSIT ? new NewDeposit($transaction) : new NewTransaction($transaction));
             }
         }
 
         $this->dispatch('inputClear', 'user')->to(UserChooser::class);
         $this->mount();
-        $this->isCreatingPayment = false;
     }
 
     public function render()
