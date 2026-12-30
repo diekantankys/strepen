@@ -8,6 +8,8 @@ class BetterParsedown extends Parsedown
 {
     protected $markupEscaped = true;
 
+    protected $safeMode = true;
+
     protected function inlineUrl($excerpt)
     {
         $url = parent::inlineUrl($excerpt);

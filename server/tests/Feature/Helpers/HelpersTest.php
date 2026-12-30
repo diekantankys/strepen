@@ -21,4 +21,11 @@ class HelpersTest extends TestCase
         $this->assertStringContainsString('target="_blank"', $html);
         $this->assertStringContainsString('rel="noreferrer"', $html);
     }
+
+    public function test_better_parsedown_strips_javascript_links()
+    {
+        $html = (new BetterParsedown)->text('[click](javascript:alert(1))');
+
+        $this->assertStringNotContainsString('href="javascript:', $html);
+    }
 }
