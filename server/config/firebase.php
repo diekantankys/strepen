@@ -46,9 +46,13 @@ return [
              * If no credentials file can be found, an exception will be thrown the
              * first time you try to access a component of the Firebase Admin SDK.
              *
+             * FIREBASE_CREDENTIALS can be the service account JSON as a single-line
+             * string or a path to the JSON file (relative paths are resolved against
+             * the project root), both are parsed by the Firebase Admin SDK.
+             *
              */
 
-            'credentials' => json_decode(env('FIREBASE_CREDENTIALS', ''), true) ?: null,
+            'credentials' => trim((string) env('FIREBASE_CREDENTIALS')) ?: null,
 
             /*
              * ------------------------------------------------------------------------
