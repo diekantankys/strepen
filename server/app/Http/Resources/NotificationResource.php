@@ -2,13 +2,12 @@
 
 namespace App\Http\Resources;
 
-use App\Models\Notification;
 use App\Models\Post;
-use App\Models\User;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Notifications\DatabaseNotification;
 
 /**
- * @mixin Notification
+ * @mixin DatabaseNotification
  */
 class NotificationResource extends JsonResource
 {
@@ -37,7 +36,7 @@ class NotificationResource extends JsonResource
             'updated_at' => $this->when($request->user()->manager, $this->updated_at),
         ];
         if ($this->notifiable_type == 'App\Models\User') {
-            $data['user'] = new UserResource(User::find($this->notifiable_id));
+            $data['user'] = new UserResource($this->notifiable);
         }
         if ($this->type == 'App\Notifications\NewPost') {
             $data['post'] = new PostResource(Post::withTrashed()->find($this->data['post_id']));

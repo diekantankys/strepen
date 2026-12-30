@@ -12,6 +12,7 @@ class ApiProductsController extends ApiController
     public function index(Request $request)
     {
         $products = $this->getItems(Product::class, Product::select(), $request)
+            ->withCount('transactions')
             ->orderByRaw('active DESC, LOWER(name)');
         if (! $request->user()->manager) {
             $products = $products->where('active', true);
@@ -24,6 +25,6 @@ class ApiProductsController extends ApiController
     // Api products show route
     public function show(Product $product)
     {
-        return new ProductResource($product);
+        return new ProductResource($product->loadCount('transactions'));
     }
 }
