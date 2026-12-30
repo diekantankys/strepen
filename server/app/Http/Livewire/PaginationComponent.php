@@ -20,6 +20,16 @@ abstract class PaginationComponent extends Component
 
     public $listeners = ['refresh' => '$refresh'];
 
+    // Ignore query string values that aren't text
+    public function booted()
+    {
+        foreach (['sort_by', 'query'] as $property) {
+            if (! is_string($this->{$property})) {
+                $this->{$property} = null;
+            }
+        }
+    }
+
     public function updatedSortBy()
     {
         $this->resetPage();

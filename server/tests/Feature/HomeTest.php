@@ -54,4 +54,12 @@ class HomeTest extends TestCase
             ->call('search')
             ->assertSee('wire:key="post-'.$searchPost->id.'"', false);
     }
+
+    // Test home page ignores query string values that aren't text
+    public function test_query_string_arrays_are_ignored()
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get('/?query[]=test&sort_by[]=title&user_id[]=1')->assertOk();
+    }
 }
