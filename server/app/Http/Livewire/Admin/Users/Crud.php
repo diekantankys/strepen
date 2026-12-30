@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Livewire\WithFileUploads;
 
 class Crud extends PaginationComponent
@@ -110,6 +111,9 @@ class Crud extends PaginationComponent
         }
 
         $this->user->save();
+        if ($this->user->role != User::ROLE_NORMAL) {
+            Log::notice('User created with a role', ['user_id' => Auth::id(), 'target_user_id' => $this->user->id, 'role' => $this->user->role]);
+        }
         $this->mount();
     }
 

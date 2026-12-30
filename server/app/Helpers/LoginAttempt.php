@@ -4,6 +4,7 @@ namespace App\Helpers;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
@@ -22,6 +23,8 @@ class LoginAttempt
         $limits = ['login|'.Str::lower($email).'|'.$ip => self::MAX_ATTEMPTS, 'login|'.$ip => self::MAX_IP_ATTEMPTS];
         foreach ($limits as $key => $maxAttempts) {
             if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {
+                Log::warning('Login blocked after too many failed attempts', ['email' => $email, 'ip' => $ip]);
+
                 return [null, __('auth.login.throttle_error', ['seconds' => RateLimiter::availableIn($key)]), 429];
             }
         }

@@ -5,6 +5,7 @@ namespace App\Http\Livewire\Admin\Users;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -135,6 +136,10 @@ class Item extends Component
             $this->thanks = null;
         }
 
+        if ($this->user->isDirty('role')) {
+            Log::notice('User role changed', ['user_id' => Auth::id(), 'target_user_id' => $this->user->id, 'old_role' => $this->user->getOriginal('role'), 'new_role' => $this->user->role]);
+        }
+
         $this->isEditing = false;
         $this->user->save();
         $this->oldRole = $this->user->role;
@@ -150,6 +155,7 @@ class Item extends Component
             abort(403);
         }
 
+        Log::notice('User hijacked', ['user_id' => Auth::id(), 'target_user_id' => $this->user->id]);
         Auth::login($this->user, true);
 
         return $this->redirectRoute('home', navigate: true);
