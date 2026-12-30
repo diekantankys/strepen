@@ -10,7 +10,7 @@ class VerifyNoKiosk
     {
         // Verify if the authed user is not the kiosk user if so redirect to stripe page
         if (Auth::id() == 1) {
-            return redirect('transactions.create');
+            return redirect()->route('transactions.create');
         }
 
         return $next($request);

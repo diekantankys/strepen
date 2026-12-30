@@ -25,7 +25,7 @@ class MiddlewareTest extends TestCase
     {
         $this->actingAs(User::find(1))
             ->get(route('settings'))
-            ->assertRedirect('transactions.create');
+            ->assertRedirect(route('transactions.create'));
     }
 
     public function test_auth_and_guest_route_redirects()
