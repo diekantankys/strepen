@@ -19,24 +19,24 @@
     docker compose run --rm app php artisan key:generate
     ```
 
--   Start the services
+-   Start the services, the app container runs the database migrations on startup and the scheduler container runs the scheduled tasks
 
     ```
     docker compose up -d
     ```
 
--   Run database migrations and seed initial data
+-   Seed the initial data, run artisan commands always as `www-data` so the storage files stay writable for the app
 
     ```
-    docker compose exec app php artisan migrate --seed
+    docker compose exec -u www-data app php artisan db:seed --force
     ```
 
 -   Goto http://localhost:8000/ and you're done!
 
--   Optional: run the unit and feature tests
+-   Optional: when the app runs behind a reverse proxy, set `TRUSTED_PROXIES` in `server/.env` to its IP addresses (comma separated) or `*` to trust any proxy, so the right client IP and HTTPS URLs are used. Only use `*` when the app can't be reached without the proxy, because clients can otherwise fake their IP address
 
     ```
-    docker compose exec app php artisan test --parallel
+    # TRUSTED_PROXIES=*
     ```
 
 ## Windows

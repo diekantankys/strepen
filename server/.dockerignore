@@ -1,3 +1,23 @@
 .env
 .env.*
 vendor/
+node_modules/
+tests/
+.phpunit.cache
+.phpunit.result.cache
+public/hot
+public/storage
+
+# Caches of a local install list its dev packages
+bootstrap/cache/*.php
+
+# Only keep the files that are in git of the storage folder
+storage/logs/*
+!storage/logs/.gitignore
+storage/framework/**/*
+!storage/framework/**/.gitignore
+storage/app/public/**/*
+!storage/app/public/.gitignore
+!storage/app/public/posts/.gitkeep
+!storage/app/public/*/default.*
+storage/app/firebase-service-account.json

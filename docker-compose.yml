@@ -1,20 +1,30 @@
+x-app: &app
+    build:
+        context: server
+    restart: unless-stopped
+    volumes:
+        - ./server/.env:/var/www/html/.env:z
+        - app_storage:/var/www/html/storage
+    env_file:
+        - ./server/.env
+    environment:
+        DB_HOST: db
+    depends_on:
+        db:
+            condition: service_healthy
+
 services:
     app:
-        build:
-            context: server
-        volumes:
-            - ./server/.env:/var/www/html/.env:z
-            - app_storage:/var/www/html/storage
-        env_file:
-            - ./server/.env
-        environment:
-            DB_HOST: db
-        depends_on:
-            db:
-                condition: service_healthy
+        <<: *app
+
+    scheduler:
+        <<: *app
+        user: www-data
+        command: ["php", "artisan", "schedule:work"]
 
     nginx:
         image: nginx:alpine
+        restart: unless-stopped
         ports:
             - "${APP_PORT:-8000}:80"
         volumes:
@@ -26,6 +36,7 @@ services:
 
     db:
         image: mysql:8.4
+        restart: unless-stopped
         environment:
             MYSQL_DATABASE: ${DB_DATABASE:-strepen}
             MYSQL_USER: ${DB_USERNAME:-strepen}
