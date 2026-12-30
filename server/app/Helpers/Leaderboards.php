@@ -78,7 +78,7 @@ class Leaderboards
             'soda' => ParseProductIds::parse(Setting::get('product_soda_ids')),
             'snacks' => ParseProductIds::parse(Setting::get('product_snack_ids')),
         ];
-        $users = User::where('active', true)->get();
+        $users = User::where('active', true)->where('id', '!=', 1)->get(); // Exclude the kiosk user
 
         // Live stats
         $live = [];

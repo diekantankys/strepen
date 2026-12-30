@@ -834,7 +834,14 @@ paths:
         - { $ref: "#/components/parameters/PostId" }
         - { $ref: "#/components/parameters/CommentId" }
       responses:
-        "200":
+        "201":
+        "403":
+          description: The kiosk user can not comment.
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/Error" } },
+            }
           description: Updated comment.
           content:
             application/json:

@@ -24,6 +24,7 @@ class Comments extends Component
 
     public function submitComment(): void
     {
+        $this->ensureCanComment();
         $this->validate();
 
         $comment = new PostComment;
@@ -50,6 +51,7 @@ class Comments extends Component
 
     public function submitReply(): void
     {
+        $this->ensureCanComment();
         $this->validate(['replyBody' => 'required|min:1|max:1000']);
         abort_if($this->replyingToId === null, 404);
         $parent = $this->commentForCurrentPost($this->replyingToId);
@@ -123,6 +125,12 @@ class Comments extends Component
             ->where('post_id', $this->post->id)
             ->with($with)
             ->findOrFail($commentId);
+    }
+
+    // The kiosk user can not comment
+    private function ensureCanComment(): void
+    {
+        abort_if(Auth::id() == 1, 403);
     }
 
     private function ensureCanDeleteComment(PostComment $comment): void

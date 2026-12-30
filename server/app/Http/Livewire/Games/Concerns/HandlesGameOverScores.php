@@ -4,20 +4,27 @@ namespace App\Http\Livewire\Games\Concerns;
 
 use App\Models\Game;
 use App\Models\GameScore;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Locked;
 
 trait HandlesGameOverScores
 {
     public bool $showModal = false;
 
+    #[Locked]
     public int $score = 0;
 
+    #[Locked]
     public $selectedUserId = null;
 
+    #[Locked]
     public bool $isKiosk = false;
 
+    #[Locked]
     public ?int $persistedScoreId = null;
 
+    #[Locked]
     public $persistedScoreUserId = null;
 
     abstract protected function gameSlug(): string;
@@ -33,7 +40,11 @@ trait HandlesGameOverScores
 
     public function inputValue(string $name, $value): void
     {
-        if ($name !== 'game_user') {
+        // Only the kiosk can choose for which user the score is saved
+        if ($name !== 'game_user' || ! $this->isKiosk) {
+            return;
+        }
+        if ($value !== null && ! User::where('id', $value)->where('active', true)->exists()) {
             return;
         }
 
@@ -88,6 +99,7 @@ trait HandlesGameOverScores
         if ($this->persistedScoreId !== null) {
             GameScore::where('id', $this->persistedScoreId)
                 ->where('game_id', $game->id)
+                ->where('user_id', $this->persistedScoreUserId)
                 ->where('score', $this->score)
                 ->delete();
 

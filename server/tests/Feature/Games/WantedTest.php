@@ -55,7 +55,7 @@ class WantedTest extends TestCase
         $user = User::factory()->create();
 
         Livewire::test(Wanted::class)
-            ->set('selectedUserId', $user->id)
+            ->dispatch('inputValue', 'game_user', $user->id)
             ->dispatch('gameOver', 12)
             ->dispatch('game-over-play-again')
             ->assertSet('showModal', false)
@@ -78,7 +78,7 @@ class WantedTest extends TestCase
         ]);
 
         Livewire::test(Wanted::class)
-            ->set('selectedUserId', $user->id)
+            ->dispatch('inputValue', 'game_user', $user->id)
             ->dispatch('gameOver', 15);
 
         $this->assertSame(1, GameScore::where('game_id', $game->id)->where('user_id', $user->id)->count());

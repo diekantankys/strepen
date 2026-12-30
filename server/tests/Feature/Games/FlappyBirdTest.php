@@ -33,7 +33,7 @@ class FlappyBirdTest extends TestCase
         $user = User::factory()->create();
 
         Livewire::test(FlappyBird::class)
-            ->set('selectedUserId', $user->id)
+            ->dispatch('inputValue', 'game_user', $user->id)
             ->dispatch('gameOver', 12)
             ->dispatch('game-over-play-again')
             ->assertSet('showModal', false)
@@ -113,7 +113,7 @@ class FlappyBirdTest extends TestCase
         ]);
 
         Livewire::test(FlappyBird::class)
-            ->set('selectedUserId', $user->id)
+            ->dispatch('inputValue', 'game_user', $user->id)
             ->dispatch('gameOver', 15)
             ->call('playAgain');
 

@@ -29,6 +29,13 @@ class ApiPostCommentsController extends ApiController
     // Api post comments store route
     public function store(Request $request, Post $post)
     {
+        // The kiosk user can not comment
+        if ($request->user()->id == 1) {
+            return response(['errors' => [
+                'token' => 'The kiosk user can not comment',
+            ]], 403);
+        }
+
         $request->validate([
             'body' => 'required|min:1|max:1000',
             'parent_id' => [
