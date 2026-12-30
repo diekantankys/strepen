@@ -92,7 +92,7 @@ Route::middleware('auth')->group(function () {
 
 // Can kiosk routes
 Route::middleware('cankiosk')->group(function () {
-    Route::get('/admin/kiosk', [AdminController::class, 'kiosk'])->name('admin.kiosk');
+    Route::post('/admin/kiosk', [AdminController::class, 'kiosk'])->name('admin.kiosk');
 });
 
 // Guest routes

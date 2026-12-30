@@ -12,14 +12,14 @@ class KioskTest extends TestCase
     public function test_open_kiosk_ip_on_whitelist()
     {
         Setting::set('kiosk_ip_whitelist', '127.0.0.1');
-        $this->get(route('admin.kiosk'))->assertRedirect(route('transactions.create'));
+        $this->post(route('admin.kiosk'))->assertRedirect(route('transactions.create'));
     }
 
     // Test to go to kiosk page when ip not whitelisted
     public function test_open_kiosk_ip_not_on_whitelist()
     {
         Setting::set('kiosk_ip_whitelist', '');
-        $this->get(route('admin.kiosk'))->assertStatus(403);
+        $this->post(route('admin.kiosk'))->assertStatus(403);
     }
 
     // Test to go to kiosk page wrong url whitelisted
@@ -44,7 +44,7 @@ class KioskTest extends TestCase
         $user = User::factory()->create();
         $this->actingAs($user);
 
-        $this->get(route('admin.kiosk'))->assertStatus(403);
+        $this->post(route('admin.kiosk'))->assertStatus(403);
     }
 
     // Test to go to kiosk page when authed manager
@@ -55,7 +55,7 @@ class KioskTest extends TestCase
         $user = User::factory()->manager()->create();
         $this->actingAs($user);
 
-        $this->get(route('admin.kiosk'))->assertRedirect(route('transactions.create'));
+        $this->post(route('admin.kiosk'))->assertRedirect(route('transactions.create'));
     }
 
     // Test to go to kiosk page when authed admin
@@ -66,7 +66,15 @@ class KioskTest extends TestCase
         $user = User::factory()->admin()->create();
         $this->actingAs($user);
 
-        $this->get(route('admin.kiosk'))->assertRedirect(route('transactions.create'));
+        $this->post(route('admin.kiosk'))->assertRedirect(route('transactions.create'));
+    }
+
+    // Test that the kiosk login can not be triggered with a GET request
+    public function test_open_kiosk_with_get_is_not_allowed()
+    {
+        Setting::set('kiosk_ip_whitelist', '127.0.0.1');
+        $this->get('/admin/kiosk')->assertStatus(405);
+        $this->assertGuest();
     }
 
     // Test kiosk / stripe page

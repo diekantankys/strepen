@@ -84,7 +84,10 @@
                         <div class="navbar-item">
                             <div class="buttons">
                                 @if (Auth::user()->manager || in_array(Request::ip(), array_map('trim', explode(',', App\Models\Setting::get('kiosk_ip_whitelist')))))
-                                    <a class="button" href="{{ route('admin.kiosk') }}">@lang('layout.navbar.admin_kiosk')</a>
+                                    <form method="POST" action="{{ route('admin.kiosk') }}">
+                                        @csrf
+                                        <button type="submit" class="button">@lang('layout.navbar.admin_kiosk')</button>
+                                    </form>
                                 @endif
                                 <a class="button is-link" href="{{ route('settings') }}" wire:navigate>@lang('layout.navbar.settings')</a>
                                 <form method="POST" action="{{ route('auth.logout') }}">
@@ -107,7 +110,10 @@
                     <div class="navbar-item">
                         <div class="buttons">
                             @if (in_array(Request::ip(), array_map('trim', explode(',', App\Models\Setting::get('kiosk_ip_whitelist')))))
-                                <a class="button" href="{{ route('admin.kiosk') }}">@lang('layout.navbar.admin_kiosk')</a>
+                                <form method="POST" action="{{ route('admin.kiosk') }}">
+                                    @csrf
+                                    <button type="submit" class="button">@lang('layout.navbar.admin_kiosk')</button>
+                                </form>
                             @endif
                             <a class="button is-link" href="{{ route('auth.login') }}" wire:navigate>@lang('layout.navbar.login')</a>
                         </div>
