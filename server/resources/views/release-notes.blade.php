@@ -4,6 +4,19 @@
         <h1 class="title">@lang('release-notes.header')</h1>
 
         <div class="box content">
+            <h2 class="title is-4">Version 1.7.1</h2>
+            <p><i>Released at 2026-12-30 with <a href="https://github.com/diekantankys/strepen/commit/v1.7.1" target="_blank" rel="noreferrer">this commit</a></i></p>
+            <ul>
+                <li>Fix push notifications not arriving</li>
+                <li>Fix the weekly low balance notifications not being sent</li>
+                <li>Fix the balances when saving transactions</li>
+                <li>Fix the start date of the product chart</li>
+                <li>Fix the kiosk page</li>
+                <li>Improve the security of logging in and the admin pages</li>
+            </ul>
+        </div>
+
+        <div class="box content">
             <h2 class="title is-4">Version 1.7.0</h2>
             <p><i>Released at 2026-12-26 with <a href="https://github.com/diekantankys/strepen/commit/4839f25735b8a6d06c731d2dd28666cce909f5f6" target="_blank" rel="noreferrer">this commit</a></i></p>
             <ul>

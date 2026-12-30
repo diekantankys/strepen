@@ -8,10 +8,10 @@ A modern strepen system written in [Laravel](https://laravel.com/) with [Livewir
 
 The easiest way to download the Android app is via the [Google Play Store](https://play.google.com/store/apps/details?id=nl.plaatsoft.strepen).
 
-If you don't want to use the Google Play store, you can always download the latest [`apk` file](https://github.com/diekantankys/strepen/releases/download/android-v2.0.0/strepen-2.0.0.apk) from the [release tab](https://github.com/diekantankys/strepen/releases).
+If you don't want to use the Google Play store, you can always download the latest [`apk` file](https://github.com/diekantankys/strepen/releases/download/android-v2.0.1/strepen-2.0.1.apk) from the [release tab](https://github.com/diekantankys/strepen/releases).
 
 <a href="https://play.google.com/store/apps/details?id=nl.plaatsoft.strepen"><img alt="Get it on Google Play" src="server/public/images/google-play-download.png" width="200"></a>
-<a href="https://github.com/diekantankys/strepen/releases/download/android-v2.0.0/strepen-2.0.0.apk"><img alt="Direct apk download" src="server/public/images/direct-apk-download.png" width="200"></a>
+<a href="https://github.com/diekantankys/strepen/releases/download/android-v2.0.1/strepen-2.0.1.apk"><img alt="Direct apk download" src="server/public/images/direct-apk-download.png" width="200"></a>
 
 See the [Android app README](android/README.md) for more information.
 

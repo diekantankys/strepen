@@ -4,17 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+_Placeholder_
+
+## [2.0.1] - 2026-12-30
+
 ### Fixed
 
-- Amounts of money have a thousands separator and a minus sign before the currency
-- The live biggest spenders only show the products they had
-- The spelling of the most sodas leaderboard
 - Push notifications arrive more reliably and stop after logging out
 - Turning push notifications on again in the notification settings
 - Searching for GIFs could log you out
 - The app now goes back to the login page when you are logged out
 - Clearer messages when logging in doesn't work
 - Choosing some pictures could crash the app
+- Amounts of money have a thousands separator and a minus sign before the currency
+- The live biggest spenders only show the products they had
+- The spelling of the most sodas leaderboard
 
 ## [2.0.0] - 2026-12-26
 
@@ -32,5 +36,6 @@ All notable changes to this project will be documented in this file.
 - Search through the posts
 - Choose whether you also get your notifications as push notifications
 
-[Unreleased]: https://github.com/diekantankys/strepen/compare/android-v2.0.0...HEAD
+[Unreleased]: https://github.com/diekantankys/strepen/compare/android-v2.0.1...HEAD
+[2.0.1]: https://github.com/diekantankys/strepen/releases/tag/android-v2.0.1
 [2.0.0]: https://github.com/diekantankys/strepen/releases/tag/android-v2.0.0
