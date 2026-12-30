@@ -46,7 +46,7 @@ public class Push {
 
     // Send the token of this device to the server, which sends the notifications of the user to it
     public static void register(Context context) {
-        if (isEnabled()) {
+        if (isEnabled() && Api.get(context).isLoggedIn()) {
             FirebaseMessaging.getInstance()
                 .getToken()
                 .addOnSuccessListener(token -> sendToken(context, token))
@@ -54,13 +54,19 @@ public class Push {
         }
     }
 
+    // The token is sent on every resume, so a failed send or a token the server removed is registered again
     public static void sendToken(Context context, String token) {
         var api = Api.get(context);
-        if (api.isLoggedIn()) {
-            api.request("POST", "users/" + api.getUserId() + "/fcm-token", Map.of("fcm_token", token))
-                .then(data -> {}, exception -> {})
-                .fetch();
-        }
+        if (!api.isLoggedIn())
+            return;
+        var settings = new Settings(context.getApplicationContext());
+        var userId = api.getUserId();
+        api.request("POST", "users/" + userId + "/fcm-token", Map.of("fcm_token", token))
+            .then(data -> {
+                if (api.getUserId() == userId)
+                    settings.setPushToken(token);
+            }, exception -> Log.e(context.getPackageName(), "Can't send push token", exception))
+            .fetch();
     }
 
     // Mark a notification as read and remove its push notification, which has its id as tag

@@ -69,9 +69,9 @@ public class NotificationSettingsActivity extends BaseActivity {
                 var field = FIELDS[i];
                 button.setOnClickListener(view -> save(button, notifySwitch, field));
             }
-            // Push notifications need to be allowed on this device before they can be turned on
+            // Push notifications need to be allowed on this device before they can be turned on, turning off always works
             pushButton.setOnClickListener(view -> {
-                if (pushSwitch.isChecked() == arePushNotificationsAllowed())
+                if (pushSwitch.isChecked() || arePushNotificationsAllowed())
                     save(pushButton, pushSwitch, "notify_by_push");
                 else
                     allowPushNotifications();
@@ -89,10 +89,7 @@ public class NotificationSettingsActivity extends BaseActivity {
 
     private void onPushPermissionResult(boolean isGranted) {
         if (isGranted) {
-            if (pushSwitch.isChecked())
-                updatePushBlockedLabel();
-            else
-                save(pushButton, pushSwitch, "notify_by_push");
+            save(pushButton, pushSwitch, "notify_by_push");
         } else if (!shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
             // The permission dialog isn't shown anymore, so the notifications can only be allowed in the system settings
             openNotificationSettings();

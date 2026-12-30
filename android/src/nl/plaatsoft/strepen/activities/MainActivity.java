@@ -121,7 +121,6 @@ public class MainActivity extends BaseActivity {
         });
 
         // Push notifications
-        Push.register(this);
         if (savedInstanceState == null) {
             if (Push.isEnabled() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
@@ -144,6 +143,8 @@ public class MainActivity extends BaseActivity {
             return;
         // The settings page can change the user, like the avatar or name
         profileTab.refresh(false);
+        // Registering on every resume sends the push token again, so a failed send or a token removed by the server is fixed
+        Push.register(this);
     }
 
     @Override

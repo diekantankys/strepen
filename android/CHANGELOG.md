@@ -9,6 +9,8 @@ All notable changes to this project will be documented in this file.
 - Amounts of money have a thousands separator and a minus sign before the currency
 - The live biggest spenders only show the products they had
 - The spelling of the most sodas leaderboard
+- Push notifications arrive more reliably and stop after logging out
+- Turning push notifications on again in the notification settings
 
 ## [2.0.0] - 2026-12-26
 

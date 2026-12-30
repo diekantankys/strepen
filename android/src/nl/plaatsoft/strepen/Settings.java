@@ -100,4 +100,13 @@ public class Settings {
     public void setAuth(@Nullable String token, int userId) {
         prefs.edit().putString("token", token).putInt("user_id", userId).apply();
     }
+
+    // The last push token that was sent to the server, which is removed from the server at logout
+    public @Nullable String getPushToken() {
+        return prefs.getString("push_token", null);
+    }
+
+    public void setPushToken(@Nullable String pushToken) {
+        prefs.edit().putString("push_token", pushToken).apply();
+    }
 }

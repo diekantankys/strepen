@@ -185,13 +185,23 @@ public class Api {
         this.onAuthExpired = onAuthExpired;
     }
 
+    // The push token is removed from the server before the auth token is revoked, because that needs it
     public void logout() {
-        request("auth/logout").then(data -> {}, exception -> {}).fetch();
+        var logoutTask = request("auth/logout").then(data -> {}, exception -> {});
+        var pushToken = settings.getPushToken();
+        if (pushToken != null) {
+            request("DELETE", "users/" + getUserId() + "/fcm-token", Map.of("fcm_token", pushToken))
+                .then(data -> logoutTask.fetch(), exception -> logoutTask.fetch())
+                .fetch();
+        } else {
+            logoutTask.fetch();
+        }
         clearAuth();
     }
 
     private void clearAuth() {
         Push.unregister();
+        settings.setPushToken(null);
         settings.setAuth(null, 0);
         user = null;
         serverSettings = null;
