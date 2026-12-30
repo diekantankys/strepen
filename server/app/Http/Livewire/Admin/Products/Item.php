@@ -39,7 +39,7 @@ class Item extends Component
         if ($firstTransaction != null || $firstInventory != null) {
             $oldestItem = $firstTransaction ?? $firstInventory;
             if ($firstTransaction != null && $firstInventory != null) {
-                $firstTransaction->created_at->getTimestamp() < $firstInventory->created_at->getTimestamp()
+                $oldestItem = $firstTransaction->created_at->getTimestamp() < $firstInventory->created_at->getTimestamp()
                     ? $firstTransaction
                     : $firstInventory;
             }
