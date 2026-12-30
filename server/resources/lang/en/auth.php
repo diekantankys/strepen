@@ -11,6 +11,7 @@ return [
     'login.active_error' => 'The user of this email address is not an active user',
     'login.deleted_error' => 'The user of this email address is deleted',
     'login.login_error' => 'Incorrect email or password',
+    'login.throttle_error' => 'Too many login attempts, please try again in :seconds seconds',
 
     // Auth forgot password page
     'forgot_password.title' => 'Forgot password',

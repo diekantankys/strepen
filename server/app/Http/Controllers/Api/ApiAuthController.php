@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\LoginAttempt;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
-use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
 class ApiAuthController extends Controller
@@ -16,27 +15,17 @@ class ApiAuthController extends Controller
     {
         // Validate input
         $validation = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
             'password' => 'required',
         ]);
         if ($validation->fails()) {
             return response(['errors' => $validation->errors()], 400);
         }
 
-        // Check if user is active and not deleted
-        $user = User::withTrashed()->where('email', request('email'))->first();
-        if ($user->deleted_at != null) {
-            return response(['errors' => [__('auth.login.deleted_error')]], 400);
-        }
-        if (! $user->active) {
-            return response(['errors' => [__('auth.login.active_error')]], 400);
-        }
-
-        // Try to login
-        if (! Hash::check(request('password'), $user->password)) {
-            return response(['errors' => [
-                'email' => [__('auth.login.login_error')],
-            ]], 403);
+        // Check credentials and if user is active and not deleted
+        [$user, $error, $status] = LoginAttempt::attempt($request->input('email'), $request->input('password'), $request->ip());
+        if ($error != null) {
+            return response(['errors' => ['email' => [$error]]], $status);
         }
 
         // Set request user

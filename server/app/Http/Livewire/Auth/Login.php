@@ -2,7 +2,7 @@
 
 namespace App\Http\Livewire\Auth;
 
-use App\Models\User;
+use App\Helpers\LoginAttempt;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -13,7 +13,7 @@ class Login extends Component
     public $password;
 
     public $rules = [
-        'email' => 'required|email|exists:users,email',
+        'email' => 'required|email',
         'password' => 'required',
     ];
 
@@ -21,29 +21,16 @@ class Login extends Component
     {
         $this->validate();
 
-        // Check if user is active and not deleted
-        $user = User::withTrashed()->where('email', $this->email)->first();
-        if ($user->deleted_at != null) {
-            $this->addError('email', __('auth.login.deleted_error'));
-            $this->addError('password', 'null');
-
-            return;
-        }
-        if (! $user->active) {
-            $this->addError('email', __('auth.login.active_error'));
+        [$user, $error] = LoginAttempt::attempt($this->email, $this->password, request()->ip());
+        if ($error != null) {
+            $this->addError('email', $error);
             $this->addError('password', 'null');
 
             return;
         }
 
-        // Try to login user and remember in cookie
-        if (! Auth::attempt(['email' => $this->email, 'password' => $this->password], true)) {
-            $this->addError('email', __('auth.login.login_error'));
-            $this->addError('password', 'null');
-
-            return;
-        }
-
+        // Login user and remember in cookie
+        Auth::login($user, true);
         session()->regenerate();
 
         return $this->redirectIntended(route('home'), navigate: true);

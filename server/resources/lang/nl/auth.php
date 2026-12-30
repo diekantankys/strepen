@@ -11,6 +11,7 @@ return [
     'login.active_error' => 'De gebruiker van dit email adres is niet actief',
     'login.deleted_error' => 'De gebruiker van dit email adres is verwijdered',
     'login.login_error' => 'Incorrecte email of wachtwoord',
+    'login.throttle_error' => 'Te veel inlogpogingen, probeer het over :seconds seconden opnieuw',
 
     // Auth forgot password page
     'forgot_password.title' => 'Wachtwoord vergeten',

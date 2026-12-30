@@ -564,7 +564,13 @@ components:
       content:
         { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
     Unauthorized:
-      description: Missing or invalid bearer token.
+      description: Missing or invalid bearer token, or the token belongs to an inactive user.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [message]
+            properties: { message: { type: string } }
     Forbidden:
       description: The authenticated user is not allowed to access this resource.
       content:
@@ -633,14 +639,21 @@ paths:
                     }
                   user: { $ref: "#/components/schemas/User" }
         "400":
-          description: Invalid API key, validation failure, unknown email or a deleted or inactive user.
+          description: Invalid API key, validation failure or a deleted or inactive user (only after correct credentials).
           content:
             {
               application/json:
                 { schema: { $ref: "#/components/schemas/Error" } },
             }
         "403":
-          description: Wrong password.
+          description: Unknown email or wrong password.
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/Error" } },
+            }
+        "429":
+          description: Too many failed login attempts, 5 per minute for an email and IP address and 20 per minute for an IP address.
           content:
             {
               application/json:
