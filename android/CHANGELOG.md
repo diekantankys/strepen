@@ -11,6 +11,10 @@ All notable changes to this project will be documented in this file.
 - The spelling of the most sodas leaderboard
 - Push notifications arrive more reliably and stop after logging out
 - Turning push notifications on again in the notification settings
+- Searching for GIFs could log you out
+- The app now goes back to the login page when you are logged out
+- Clearer messages when logging in doesn't work
+- Choosing some pictures could crash the app
 
 ## [2.0.0] - 2026-12-26
 

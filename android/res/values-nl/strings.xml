@@ -27,6 +27,7 @@
     <string name="login_submit_button">Inloggen</string>
     <string name="login_forgot_password_button">Wachtwoord vergeten?</string>
     <string name="login_error_invalid">Verkeerd e-mailadres of wachtwoord!</string>
+    <string name="login_error_api_key">De API-sleutel van deze server is verkeerd of niet actief!</string>
     <string name="login_footer_label">Gemaakt door Bastiaan van der Plaat</string>
     <string name="main_posts_title">Nieuwsberichten</string>
     <string name="main_stripe_title">Strepen</string>

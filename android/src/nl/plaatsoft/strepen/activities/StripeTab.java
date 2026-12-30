@@ -236,7 +236,7 @@ public class StripeTab {
     }
 
     private void showCreatedDialog(ServerSettings serverSettings, User user, Transaction transaction) {
-        if (context instanceof Activity activity && activity.isFinishing())
+        if (context instanceof Activity activity && (activity.isFinishing() || activity.isDestroyed()))
             return;
         var builder = new AlertDialog.Builder(context);
         var view = LayoutInflater.from(builder.getContext()).inflate(R.layout.dialog_transaction_created, null);

@@ -126,7 +126,8 @@ public class ImageActivity extends BaseActivity {
                     ? new Api.FilePart(type, "avatar.jpg", "image/jpeg", avatarJpeg(uri))
                     : new Api.FilePart(type, "thanks.gif", "image/gif", readAll(uri));
                 runOnUiThread(() -> upload(part));
-            } catch (IOException exception) {
+            } catch (IOException | RuntimeException | OutOfMemoryError exception) {
+                // A broken or very big picture can also fail while decoding
                 Log.e(getPackageName(), "Can't read picked image", exception);
                 runOnUiThread(this::showError);
             }

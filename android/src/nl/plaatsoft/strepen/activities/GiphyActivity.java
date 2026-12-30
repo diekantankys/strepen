@@ -14,6 +14,7 @@ import java.util.List;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,6 +32,7 @@ import nl.plaatsoft.strepen.util.Json;
 import nl.plaatsoft.strepen.R;
 import nl.plaatsoft.strepen.components.Images;
 
+import org.json.JSONException;
 import org.jspecify.annotations.Nullable;
 
 // Search a thanks gif on GIPHY, returns the url of the chosen gif
@@ -106,18 +108,22 @@ public class GiphyActivity extends BaseActivity {
         var url = query.isEmpty() ? "https://api.giphy.com/v1/gifs/trending?limit=50&api_key=" + Config.GIPHY_API_KEY
                                   : "https://api.giphy.com/v1/gifs/search?limit=50&api_key=" + Config.GIPHY_API_KEY
                                         + "&q=" + URLEncoder.encode(query, StandardCharsets.UTF_8);
-        task = api.fetch(FetchDataTask.with(this).load(url), data -> {
+        // Not with the API, because an error of GIPHY isn't an expired login
+        var emptyPage = findViewById(R.id.giphy_empty_page);
+        task = FetchDataTask.with(this).load(url).then(data -> {
             var gifs = new ArrayList<Gif>();
-            var items = Json.object(data).getJSONArray("data");
-            for (var i = 0; i < items.length(); i++) {
-                var images = items.getJSONObject(i).getJSONObject("images");
-                gifs.add(new Gif(images.getJSONObject("fixed_width_still").getString("url"),
-                    images.getJSONObject("downsized").getString("url")));
+            try {
+                var items = Json.object(data).getJSONArray("data");
+                for (var i = 0; i < items.length(); i++) {
+                    var images = items.getJSONObject(i).getJSONObject("images");
+                    gifs.add(new Gif(images.getJSONObject("fixed_width_still").getString("url"),
+                        images.getJSONObject("downsized").getString("url")));
+                }
+            } catch (JSONException exception) {
+                Log.e(getPackageName(), "Can't parse GIPHY response", exception);
             }
-            return (List<Gif>)gifs;
-        }, gifs -> {
-            findViewById(R.id.giphy_empty_page).setVisibility(gifs.isEmpty() ? View.VISIBLE : View.GONE);
+            emptyPage.setVisibility(gifs.isEmpty() ? View.VISIBLE : View.GONE);
             list.setAdapter(new GifsAdapter(this, gifs));
-        }, exception -> findViewById(R.id.giphy_empty_page).setVisibility(View.VISIBLE));
+        }, exception -> emptyPage.setVisibility(View.VISIBLE)).fetch();
     }
 }

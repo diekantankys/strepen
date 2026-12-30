@@ -144,10 +144,23 @@ public class LoginActivity extends BaseActivity {
                 finish();
             }, exception -> {
                 submitButton.setEnabled(true);
-                errorLabel.setText(exception instanceof FetchException fetchException && (fetchException.getStatus() == 400 || fetchException.getStatus() == 403)
-                        ? R.string.login_error_invalid
-                        : R.string.error_message);
+                errorLabel.setText(loginError(exception));
                 errorLabel.setVisibility(View.VISIBLE);
             });
+    }
+
+    // The server responds with a 400 with an api_key error when the API key is wrong, and with an email error
+    // when the account is deleted or inactive or when there were too many login attempts
+    private String loginError(Exception exception) {
+        if (!(exception instanceof FetchException fetchException))
+            return getString(R.string.error_message);
+        var errors = Json.errors(fetchException.getBody());
+        if (errors.has("api_key"))
+            return getString(R.string.login_error_api_key);
+        return switch (fetchException.getStatus()) {
+            case 400, 429 -> errors.optString("email", getString(R.string.login_error_invalid));
+            case 403 -> getString(R.string.login_error_invalid);
+            default -> getString(R.string.error_message);
+        };
     }
 }

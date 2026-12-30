@@ -28,6 +28,7 @@
     <string name="login_submit_button">Login</string>
     <string name="login_forgot_password_button">Forgot password?</string>
     <string name="login_error_invalid">Wrong email or password!</string>
+    <string name="login_error_api_key">The API key of this server is wrong or not active!</string>
     <string name="login_footer_label">Made by Bastiaan van der Plaat</string>
     <string name="main_posts_title">News posts</string>
     <string name="main_stripe_title">Stripe</string>

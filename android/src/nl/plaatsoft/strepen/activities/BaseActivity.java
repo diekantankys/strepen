@@ -34,8 +34,7 @@ public abstract class BaseActivity extends ComponentActivity {
         settings = new Settings(context);
         api = Api.get(context);
         var applicationContext = context.getApplicationContext();
-        api.setOnAuthExpired(() -> applicationContext.startActivity(new Intent(applicationContext, LoginActivity.class)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)));
+        api.setOnAuthExpired(() -> applicationContext.startActivity(loginIntent(applicationContext)));
         createdLanguage = settings.getLanguage();
         createdTheme = settings.getTheme();
 
@@ -68,6 +67,14 @@ public abstract class BaseActivity extends ComponentActivity {
         super.onCreate(savedInstanceState);
     }
 
+    // The login page can't be opened while the app is in the background, so it is opened when the app comes back
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!api.isLoggedIn() && !(this instanceof LoginActivity))
+            startActivity(loginIntent(this));
+    }
+
     // Activities in the back stack recreate when the language or theme was changed in the settings
     @Override
     protected void onRestart() {
@@ -76,9 +83,13 @@ public abstract class BaseActivity extends ComponentActivity {
             recreate();
     }
 
-    // Go back to the login page, for example when the auth token is expired
     protected void logout() {
         api.logout();
-        startActivity(new Intent(this, LoginActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        startActivity(loginIntent(this));
+    }
+
+    // Go back to the login page, for example when the auth token is expired
+    private static Intent loginIntent(Context context) {
+        return new Intent(context, LoginActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
     }
 }
