@@ -5,13 +5,13 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 env:
-  BRON_REV: b39a96cf8997f2110189747df1e208b038a86cbd
+  BRON_REV: f4648fdc4cd09009869db162937bf11801dfbb29
   GH_TOKEN: ${{ github.token }}
 
 jobs:
@@ -26,7 +26,8 @@ jobs:
         run: |
           version=$(./meta.sh version desktop)
           ./meta.sh release-notes desktop > notes.md
-          gh release create "desktop-v$version" --draft --target "$GITHUB_SHA" --title "Desktop App v$version" --notes-file notes.md
+          gh release view "desktop-v$version" > /dev/null 2>&1 ||
+            gh release create "desktop-v$version" --draft --target "$GITHUB_SHA" --title "Desktop App v$version" --notes-file notes.md
           echo "tag=desktop-v$version" >> "$GITHUB_OUTPUT"
 
   build:
@@ -71,7 +72,7 @@ jobs:
           mv desktop/target/bundle/strepen/Strepen-setup.exe "desktop/target/bundle/strepen/${{ matrix.file }}"
 
       - name: Upload to release
-        run: gh release upload "${{ needs.create-release.outputs.tag }}" "desktop/target/bundle/strepen/${{ matrix.file }}"
+        run: gh release upload "${{ needs.create-release.outputs.tag }}" "desktop/target/bundle/strepen/${{ matrix.file }}" --clobber
 
   publish-release:
     needs: [create-release, build]
