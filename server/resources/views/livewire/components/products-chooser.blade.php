@@ -115,7 +115,7 @@
                         @forelse ($filteredProducts as $product)
                             <a wire:click.prevent="addProduct({{ $product->id }})" class="dropdown-item" wire:key="dropdown-{{ $product->id }}" data-chooser-option data-chooser-value="{{ $product->id }}">
                                 <div class="image is-small is-rounded is-inline" style="background-image: url(/storage/products/{{ $product->image ?? 'default.png' }});"></div>
-                                {!! $productName != '' ? str_replace(' ', '&nbsp;', preg_replace('#(' . preg_quote($productName) . ')#i', '<b>$1</b>', $product->name)) : $product->name !!}
+                                {!! App\Helpers\SearchHighlight::html($product->name, $productName) !!}
                             </a>
                         @empty
                             <div class="dropdown-item"><i>@lang('components.products_chooser.search_empty')</i></div>

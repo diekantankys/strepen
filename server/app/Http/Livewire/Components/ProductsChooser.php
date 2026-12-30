@@ -161,11 +161,9 @@ class ProductsChooser extends InputComponent
 
     public function addProduct($productId)
     {
-        $selectedProduct = [];
-        $selectedProduct['product_id'] = $productId;
-        $selectedProduct['price'] = Product::find($productId)->price;
-        $selectedProduct['amount'] = 0;
-        $this->selectedProducts->push($selectedProduct);
+        if (! $this->pushSelectedProduct($productId, 0)) {
+            return;
+        }
         $this->sortSelectedProducts();
         $this->productName = null;
         $this->emitValue();
@@ -206,13 +204,25 @@ class ProductsChooser extends InputComponent
 
                 return $selectedProduct;
             });
-        } else {
-            $selectedProduct = [];
-            $selectedProduct['product_id'] = $productId;
-            $selectedProduct['price'] = Product::find($productId)->price;
-            $selectedProduct['amount'] = 1;
-            $this->selectedProducts->push($selectedProduct);
+        } elseif (! $this->pushSelectedProduct($productId, 1)) {
+            return;
         }
         $this->emitValue();
+    }
+
+    // Only products that are loaded in the chooser can be selected
+    private function pushSelectedProduct($productId, int $amount): bool
+    {
+        $product = $this->products->find($productId);
+        if ($product == null) {
+            return false;
+        }
+        $this->selectedProducts->push([
+            'product_id' => $product->id,
+            'price' => $product->price,
+            'amount' => $amount,
+        ]);
+
+        return true;
     }
 }
