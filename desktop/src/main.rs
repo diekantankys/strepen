@@ -44,7 +44,6 @@ fn main() {
         .build();
 
     let mut webview = WebviewBuilder::new(&window).load_url(STREPEN_URL).build();
-    webview.evaluate_script(APP_SCRIPT);
     webview.add_user_script(APP_SCRIPT, InjectionTime::DocumentStart);
 
     event_loop.run(move |_| {
