@@ -5,7 +5,7 @@
 
         <div class="box content">
             <h2 class="title is-4">Version 1.7.1</h2>
-            <p><i>Released at 2026-12-30 with <a href="https://github.com/diekantankys/strepen/commit/v1.7.1" target="_blank" rel="noreferrer">this commit</a></i></p>
+            <p><i>Released at 2026-12-30 with <a href="https://github.com/diekantankys/strepen/commit/6b2a10b47e9712c344c082757f45dbb0bdb93dd2" target="_blank" rel="noreferrer">this commit</a></i></p>
             <ul>
                 <li>Fix push notifications not arriving</li>
                 <li>Fix the weekly low balance notifications not being sent</li>
