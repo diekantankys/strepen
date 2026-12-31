@@ -19,6 +19,7 @@ return [
     // Admin vouchers item livewire component
     'item.name_default' => 'Voucher',
     'item.voucher_for' => 'Voucher voor :user.name op :voucher.created_at',
+    'item.won' => 'Gewonnen',
     'item.used_at' => 'Gebruikt bij',
     'item.unused' => 'Nog niet gebruikt',
     'item.remaining' => 'Nog :amount over',

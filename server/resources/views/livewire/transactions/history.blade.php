@@ -42,6 +42,11 @@
                                 <p><i>@lang('transactions.history.payment_on', ['transaction.created_at' => $transaction->created_at->format('Y-m-d H:i')])</i></p>
                                 <p>@lang('transactions.history.amount'): <x-money-format :money="$transaction->price" /></p>
                             @endif
+
+                            @if ($transaction->type == App\Models\Transaction::TYPE_VOUCHER)
+                                <p><i>{{ $transaction->created_at->format('Y-m-d H:i') }}</i></p>
+                                <x-voucher-award :transaction="$transaction" />
+                            @endif
                         </div>
                     </div>
                 </div>

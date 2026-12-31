@@ -9,6 +9,16 @@ use Tests\TestCase;
 
 class GamesTest extends TestCase
 {
+    public function test_only_games_with_settings_are_shown()
+    {
+        $this->actingAs(User::factory()->manager()->create());
+
+        $this->get(route('admin.games.index'))->assertOk()
+            ->assertSee(route('admin.games.wheel'), false)
+            ->assertDontSee('Kateralarm');
+        $this->get('/admin/games/minesweeper')->assertNotFound();
+    }
+
     public function test_removed_wanted_game_is_hidden_but_kept_in_the_database()
     {
         $this->actingAs(User::factory()->manager()->create());

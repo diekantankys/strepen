@@ -5,6 +5,9 @@
             <option value="transaction">@lang('components.transaction_type_chooser_transaction')</option>
             <option value="deposit">@lang('components.transaction_type_chooser_deposit')</option>
             <option value="payment">@lang('components.transaction_type_chooser_payment')</option>
+            @if ($vouchers)
+                <option value="voucher">@lang('wheel.awards')</option>
+            @endif
         </select>
     </div>
 </div>

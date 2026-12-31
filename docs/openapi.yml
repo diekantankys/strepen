@@ -269,7 +269,7 @@ components:
       required: [id, type, name, price, created_at]
       properties:
         id: { type: integer }
-        type: { type: string, enum: [transaction, deposit, food, unknown] }
+        type: { type: string, enum: [transaction, deposit, food, voucher, unknown] }
         name: { type: string }
         price:
           {
@@ -284,6 +284,9 @@ components:
         products:
           type: array
           items: { $ref: "#/components/schemas/Product" }
+        awarded_voucher_id:
+          type: integer
+          description: ID of the voucher won in a zero-price voucher transaction.
         vouchers:
           type: array
           description: Vouchers that paid for a part of the products, they are used automatically.

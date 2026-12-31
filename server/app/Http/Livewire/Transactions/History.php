@@ -34,7 +34,7 @@ class History extends PaginationComponent
             $this->sort_by = null;
         }
 
-        if ($this->type != 'transaction' && $this->type != 'deposit' && $this->type != 'payment') {
+        if (! is_string($this->type) || ! isset(Transaction::FILTER_TYPES[$this->type])) {
             $this->type = null;
         }
 
@@ -52,7 +52,7 @@ class History extends PaginationComponent
 
     public function search()
     {
-        if ($this->type != 'transaction' && $this->type != 'deposit' && $this->type != 'payment') {
+        if (! is_string($this->type) || ! isset(Transaction::FILTER_TYPES[$this->type])) {
             $this->type = null;
         }
 
@@ -63,27 +63,17 @@ class History extends PaginationComponent
     public function render()
     {
         $transactions = Transaction::search(Auth::user()->transactions(), $this->query);
-        if ($this->type != null) {
-            $type = null;
-            if ($this->type == 'transaction') {
-                $type = Transaction::TYPE_TRANSACTION;
-            }
-            if ($this->type == 'deposit') {
-                $type = Transaction::TYPE_DEPOSIT;
-            }
-            if ($this->type == 'payment') {
-                $type = Transaction::TYPE_PAYMENT;
-            }
-            $transactions = $transactions->where('type', $type);
+        if (is_string($this->type) && isset(Transaction::FILTER_TYPES[$this->type])) {
+            $transactions = $transactions->where('type', Transaction::FILTER_TYPES[$this->type]);
         }
         if ($this->product_id != null) {
-            $transactions = $transactions->whereHas('products', function ($query) {
-                return $query->where('product_id', $this->product_id);
-            });
+            $transactions = $transactions->where(fn ($query) => $query
+                ->whereHas('products', fn ($query) => $query->where('product_id', $this->product_id))
+                ->orWhereHas('awardedVoucher', fn ($query) => $query->where('product_id', $this->product_id)));
         }
 
         if ($this->sort_by == null) {
-            $transactions = $transactions->orderBy('created_at', 'DESC');
+            $transactions = $transactions->orderByDesc('created_at')->orderByDesc('id');
         }
         if ($this->sort_by == 'created_at') {
             $transactions = $transactions->orderBy('created_at');

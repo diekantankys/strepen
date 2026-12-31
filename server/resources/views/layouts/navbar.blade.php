@@ -60,6 +60,7 @@
                                     <a @class(['navbar-item', 'is-active' => Route::is('admin.inventories.crud')]) href="{{ route('admin.inventories.crud') }}" wire:navigate>@lang('layout.navbar.admin_inventories')</a>
                                     <a @class(['navbar-item', 'is-active' => Route::is('admin.transactions.crud')]) href="{{ route('admin.transactions.crud') }}" wire:navigate>@lang('layout.navbar.admin_transactions')</a>
                                     <a @class(['navbar-item', 'is-active' => Route::is('admin.vouchers.crud')]) href="{{ route('admin.vouchers.crud') }}" wire:navigate>@lang('layout.navbar.admin_vouchers')</a>
+                                    <a @class(['navbar-item', 'is-active' => Route::is('admin.games.*')]) href="{{ route('admin.games.index') }}" wire:navigate>@lang('layout.navbar.admin_games')</a>
                                 </div>
                             </div>
                         @endif
@@ -75,7 +76,7 @@
 
                         <livewire:components.notifications />
 
-                        <a @class(['navbar-item', 'is-active' => Route::is('balance')]) href="{{ route('balance') }}" style="display: flex; align-items: center;" wire:navigate>
+                        <a @class(['navbar-item', 'is-active' => Route::is('balance')]) data-navbar-balance href="{{ route('balance') }}" style="display: flex; align-items: center;" wire:navigate>
                             <div class="image is-medium is-round" style="background-image: url(/storage/avatars/{{ Auth::user()->avatar ?? App\Models\Setting::get('default_user_avatar') }});"></div>
                             <span class="mr-3">{{ Auth::user()->name }}</span>
                             <x-money-format :money="Auth::user()->balance" />

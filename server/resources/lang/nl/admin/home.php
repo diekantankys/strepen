@@ -13,4 +13,5 @@ return [
     'inventories' => 'Voorraden',
     'transactions' => 'Transacties',
     'vouchers' => 'Vouchers',
+    'games' => 'Spellen',
 ];

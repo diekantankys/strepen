@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
 
@@ -48,6 +49,13 @@ class Voucher extends Model
     public function transactions(): BelongsToMany
     {
         return $this->belongsToMany(Transaction::class, 'transaction_voucher')->using(VoucherPivot::class)->withPivot('amount')->withTimestamps();
+    }
+
+    // A voucher can be won with a game
+    /** @return HasOne<Transaction, $this> */
+    public function award(): HasOne
+    {
+        return $this->hasOne(Transaction::class, 'awarded_voucher_id')->withTrashed();
     }
 
     // Load the used amount together with the vouchers

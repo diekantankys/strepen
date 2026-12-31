@@ -16,14 +16,23 @@ class Transaction extends Model
     use HasFactory;
     use SoftDeletes;
 
-    // A transaction can be a normal transaction, a deposit or a payment
     public const TYPE_TRANSACTION = 0;
 
     public const TYPE_DEPOSIT = 1;
 
     public const TYPE_PAYMENT = 2;
 
+    public const TYPE_VOUCHER = 3;
+
+    public const FILTER_TYPES = [
+        'transaction' => self::TYPE_TRANSACTION,
+        'deposit' => self::TYPE_DEPOSIT,
+        'payment' => self::TYPE_PAYMENT,
+        'voucher' => self::TYPE_VOUCHER,
+    ];
+
     protected $hidden = [
+        'purchase_id',
         'deleted_at',
     ];
 
@@ -50,7 +59,7 @@ class Transaction extends Model
     public function saveWithProducts(iterable $selectedProducts): void
     {
         DB::transaction(function () use ($selectedProducts) {
-            // Prevent that two transactions at the same time use the same voucher
+            // Lock the user before the products, in the same order as a game purchase
             User::withTrashed()->whereKey($this->user_id)->lockForUpdate()->first();
 
             $this->type = self::TYPE_TRANSACTION;
@@ -75,6 +84,20 @@ class Transaction extends Model
                 $this->user->decrement('balance', $this->price);
             }
         });
+    }
+
+    // A transaction can belong to a game
+    /** @return BelongsTo<Game, $this> */
+    public function game(): BelongsTo
+    {
+        return $this->belongsTo(Game::class)->withTrashed();
+    }
+
+    // Issuing a prize must never count as using it.
+    /** @return BelongsTo<Voucher, $this> */
+    public function awardedVoucher(): BelongsTo
+    {
+        return $this->belongsTo(Voucher::class, 'awarded_voucher_id')->withTrashed();
     }
 
     // A transaction can be paid with many vouchers

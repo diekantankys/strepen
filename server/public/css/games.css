@@ -190,3 +190,16 @@
     .points { left: 44% }
     .points #status:not(:empty) { font-size: 12px }
 }
+
+.purchase .modal-card { width: min(92vw, 460px) }
+.purchase .modal-card-body { color: var(--cream); padding: 22px 24px }
+.purchase .field { margin-bottom: 20px }
+.purchase .help.is-danger { color: #ffa3ae; font-size: .85rem }
+.purchase .wheel-prizes { margin-top: 10px }
+.purchase-costs { margin-top: 18px; padding-top: 16px; border-top: 1px dashed #fff3 }
+.purchase-costs > div { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0 }
+.purchase-costs dt { color: #d7cce3 }
+.purchase-costs dd { font-weight: 700; white-space: nowrap }
+.purchase-costs .purchase-price :is(dt, dd) { color: var(--cream); font-size: 1.15rem; font-weight: 800 }
+.purchase-error { margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: #ff566933; border: 1px solid #ff566999; font-weight: 600 }
+.purchase .arcade-button:disabled { opacity: .45; cursor: not-allowed }

@@ -23,6 +23,10 @@ class TransactionResource extends JsonResource
             $type = 'food'; // For backwards compatability
         }
 
+        if ($this->type == Transaction::TYPE_VOUCHER) {
+            $type = 'voucher';
+        }
+
         return [
             'id' => $this->id,
             'type' => $type,
@@ -32,6 +36,7 @@ class TransactionResource extends JsonResource
             'updated_at' => $this->when($request->user()->manager, $this->updated_at),
             'user' => new UserResource($this->whenLoaded('user')),
             'products' => ProductResource::collection($this->whenLoaded('products')),
+            'awarded_voucher_id' => $this->when($type === 'voucher', $this->awarded_voucher_id),
             'vouchers' => $this->whenLoaded('vouchers', fn () => $this->vouchers->map(fn ($voucher) => [
                 'id' => $voucher->id,
                 'product_id' => $voucher->product_id,

@@ -18,7 +18,7 @@
         </x-slot>
 
         <x-slot name="filters">
-            <x-transaction-type-chooser />
+            <x-transaction-type-chooser :vouchers="false" />
 
             <livewire:components.user-chooser name="user_filter" :userId="$user_id" includeInactive="true" inline="true" relationship="true" wire:key="admin-transactions-filter-user-chooser" />
 

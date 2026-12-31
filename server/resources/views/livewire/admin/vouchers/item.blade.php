@@ -3,6 +3,9 @@
         <div class="card-content content">
             <h4>{{ $voucher->name ?? __('admin/vouchers.item.name_default') }}</h4>
             <p><i>{{ __('admin/vouchers.item.voucher_for', ['user.name' => $voucher->user->name, 'voucher.created_at' => $voucher->created_at->format('Y-m-d H:i')]) }}</i></p>
+            @if ($voucher->award !== null)
+                <p><span class="tag is-warning">@lang('admin/vouchers.item.won')</span></p>
+            @endif
 
             <div class="media" style="align-items: center;">
                 <div class="media-left">

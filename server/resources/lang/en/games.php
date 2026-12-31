@@ -2,6 +2,7 @@
 
 return [
     'title' => 'Games',
+    'gambling' => 'Game of chance',
 
     'play' => 'Play',
     'pause' => 'Pause',

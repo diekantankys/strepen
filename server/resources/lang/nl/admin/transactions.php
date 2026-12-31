@@ -44,4 +44,5 @@ return [
     'item.cancel' => 'Annuleren',
     'item.delete_transaction' => 'Verwijder transactie',
     'item.delete_description' => 'Weet u zeker dat u deze transactie en al zijn geschiedenis wilt verwijderen?',
+    'item.delete_game' => 'De inleg wordt teruggegeven en een gewonnen voucher wordt ingetrokken. Wat al gebruikt is blijft gratis.',
 ];

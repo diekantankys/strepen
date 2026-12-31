@@ -20,7 +20,9 @@
         </div>
 
         <div class="card-footer">
-            <a class="card-footer-item" wire:click.prevent="$set('isEditing', true)">@lang('admin/transactions.item.edit')</a>
+            @if ($transaction->game_id === null)
+                <a class="card-footer-item" wire:click.prevent="$set('isEditing', true)">@lang('admin/transactions.item.edit')</a>
+            @endif
             <a class="card-footer-item has-text-danger" wire:click.prevent="$set('isDeleting', true)">@lang('admin/transactions.item.delete')</a>
         </div>
     </div>
@@ -129,6 +131,9 @@
 
                 <div class="modal-card-body">
                     <p>@lang('admin/transactions.item.delete_description')</p>
+                    @if ($transaction->game_id !== null)
+                        <p class="mt-3">@lang('admin/transactions.item.delete_game')</p>
+                    @endif
                 </div>
 
                 <div class="modal-card-foot">

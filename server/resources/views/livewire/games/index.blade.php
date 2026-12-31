@@ -69,5 +69,24 @@
                 </div>
             </a>
         </div>
+
+        @if ($wheel)
+            <div class="column is-one-third-desktop is-half-tablet">
+                <a href="{{ route('games.spin-the-wheel') }}">
+                    <div class="card">
+                        <div class="card-image">
+                            <img src="/images/games/spin-the-wheel-preview.svg" alt="@lang('wheel.title')" style="height: 220px; width: 100%; object-fit: contain; background: #362246; display: block;">
+                            @unless ($wheel->free_only)
+                                <div class="card-image-tags"><span class="tag is-warning">@lang('games.gambling')</span></div>
+                            @endunless
+                        </div>
+                        <div class="card-content">
+                            <p class="title is-4 mb-1">@lang('wheel.title')</p>
+                            <p class="subtitle is-6 has-text-grey">@lang($wheel->free_only ? 'wheel.description_free' : 'wheel.description')</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        @endif
     </div>
 </div>

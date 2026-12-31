@@ -2,6 +2,7 @@
 
 return [
     'title' => 'Spellen',
+    'gambling' => 'Kansspel',
 
     'play' => 'Spelen',
     'pause' => 'Pauzeren',

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="228" viewBox="0 0 360 228">
+    <defs>
+        <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff5a2"/><stop offset="1" stop-color="#f58625"/></linearGradient>
+        <g id="quarter" stroke="#291933" stroke-width="2.5">
+            <path fill="#24ceac" d="M0 0L-32-77A83 83 0 0 1 32-77Z"/>
+            <path fill="#774799" d="M0 0L32-77A83 83 0 0 1 77-32Z"/>
+            <path fill="#ffe38a" d="M-17-68H17V-62Q10-58 17-54V-48H-17V-54Q-10-58-17-62Z"/>
+            <path fill="#ff7049" stroke="none" d="M0-66 3-61 8-61 4-56 5-51 0-54-5-51-4-56-8-61-3-61Z"/>
+            <path stroke="#ebbfec" stroke-width="6" d="M32-41h18m-9-9v18"/>
+            <g stroke="none" fill="#fff9cd">
+                <circle cy="-92" r="3.6"/><circle cx="35" cy="-85" r="3.6"/><circle cx="65" cy="-65" r="3.6"/><circle cx="85" cy="-35" r="3.6"/>
+            </g>
+        </g>
+        <path id="star" d="M0-15Q3-2 14 0Q3 2 0 15Q-3 2-14 0Q-3-2 0-15" fill="#ffe888"/>
+    </defs>
+    <g transform="translate(180 117)">
+        <circle cy="3" r="104" fill="url(#gold)" stroke="#191027" stroke-width="5"/>
+        <circle r="96" fill="#c93850"/>
+        <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/><use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+        <g stroke="#28162e" stroke-width="4" stroke-linejoin="round">
+            <circle r="29" fill="url(#gold)"/>
+            <path fill="#e84e55" d="M0-20 6-7 20-6 10 5 12 18 0 12-12 18-10 5-20-6-6-7Z"/>
+            <path fill="#ff5669" d="M-14-104Q0-116 14-104L0-74Z"/>
+        </g>
+    </g>
+    <use href="#star" x="48" y="146"/><use href="#star" x="65" y="48"/><use href="#star" x="301" y="86"/><use href="#star" x="295" y="177"/>
+    <path stroke="#66efc4" stroke-width="6" d="M73 174l-15 17M41 92l17 6m242 32 19 6M276 42l14-17"/>
+</svg>

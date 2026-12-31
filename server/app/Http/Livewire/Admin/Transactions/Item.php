@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Voucher;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Item extends Component
@@ -129,6 +130,8 @@ class Item extends Component
 
     public function editTransaction()
     {
+        abort_if($this->transaction->game_id !== null, 403);
+
         // Validate same input
         $this->requireInput('item_user', $this->transaction->user_id);
         $this->dispatch('inputValidate', 'item_user')->to(UserChooser::class);
@@ -219,12 +222,36 @@ class Item extends Component
         $this->dispatch('refresh')->to(Crud::class);
     }
 
+    // A deleted game payment also takes back the won voucher, but what is already used stays free
+    private function revokePrize(): void
+    {
+        if ($this->transaction->purchase_id === null) {
+            return;
+        }
+
+        $award = Transaction::where('purchase_id', $this->transaction->purchase_id)
+            ->where('type', Transaction::TYPE_VOUCHER)
+            ->first();
+        if ($award === null) {
+            return;
+        }
+
+        $voucher = $award->awardedVoucher;
+        if ($voucher !== null && ! $voucher->trashed() && $voucher->remaining > 0) {
+            $voucher->delete();
+        }
+        $award->delete();
+    }
+
     public function deleteTransaction()
     {
         $this->isDeleting = false;
 
         // Delete and recalculate user balance
-        $this->transaction->delete();
+        DB::transaction(function () {
+            $this->revokePrize();
+            $this->transaction->delete();
+        });
 
         $user = $this->transaction->user;
         $user->recalculateBalance();

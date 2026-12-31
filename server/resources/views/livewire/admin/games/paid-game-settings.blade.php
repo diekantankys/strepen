@@ -1,0 +1,176 @@
+<div class="container">
+    <link rel="stylesheet" href="/css/wheel.css?v={{ filemtime(public_path('css/wheel.css')) }}">
+    <div class="level">
+        <h1 class="title mb-0">{{ $text('title') }} <span class="tag {{ $game->enabled ? 'is-success' : '' }}">{{ $text($game->enabled ? ($game->free_only ? 'enabled_free' : 'enabled') : 'disabled') }}</span></h1>
+        <a href="{{ route('admin.games.index') }}">@lang('admin/games.index.title')</a>
+    </div>
+
+    <div class="columns">
+        <div class="column">
+            <form wire:submit="save" class="box">
+                <div class="field">
+                    <label class="checkbox"><input type="checkbox" wire:model="enabled"> {{ $text('activate') }}</label>
+                </div>
+                <div class="field mb-5">
+                    <label class="checkbox"><input type="checkbox" wire:model.live="freeOnly"> {{ $text('free_only') }}</label>
+                    <p class="help">{{ $text('free_only_help') }}</p>
+                </div>
+                <div class="field mb-5">
+                    <label class="label">{{ $text('prizes') }}</label>
+                    @foreach ($prizes as $index => $prize)
+                        <div class="columns is-mobile is-multiline is-variable is-1 mb-0" wire:key="prize-{{ $index }}">
+                            <div class="column is-12-mobile">
+                                <div class="select is-fullwidth @error('prizes.'.$index.'.product') is-danger @enderror">
+                                    <select aria-label="{{ $text('product') }}" wire:model.live="prizes.{{ $index }}.product">
+                                        <option value="">{{ $text('choose') }}</option>
+                                        @foreach ($products as $item)
+                                            <option value="{{ $item->id }}">{{ $item->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="column is-narrow prize-icon" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+                                <button type="button" class="prize-tile" style="background: {{ $colors[$index % count($colors)] }}" x-on:click="open = ! open" x-bind:aria-expanded="open"
+                                    aria-label="{{ $text('icon') }}: @lang('wheel.icons.'.$prize['icon'])" title="{{ $text('icon') }}">
+                                    <img src="/images/games/prizes/{{ $prize['icon'] }}.svg" alt="">
+                                </button>
+                                <div class="prize-icons" x-show="open" style="display: none;">
+                                    @foreach ($icons as $icon)
+                                        <button type="button" @class(['prize-tile', 'is-selected' => $icon === $prize['icon']]) aria-label="@lang('wheel.icons.'.$icon)" title="@lang('wheel.icons.'.$icon)"
+                                            wire:click="$set('prizes.{{ $index }}.icon', '{{ $icon }}')" x-on:click="open = false">
+                                            <img src="/images/games/prizes/{{ $icon }}.svg" alt="">
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </div>
+                            <div class="column is-narrow">
+                                <input class="input @error('prizes.'.$index.'.amount') is-danger @enderror" type="number" style="width: 5rem;" aria-label="{{ $text('quantity') }}" title="{{ $text('quantity') }}"
+                                    wire:model.live.debounce.300ms="prizes.{{ $index }}.amount" min="1" max="1000" required>
+                            </div>
+                            <div class="column is-narrow">
+                                @if ($maxSegments < 100)
+                                    <div class="select @error('prizes.'.$index.'.segments') is-danger @enderror">
+                                        <select aria-label="{{ $text('odds') }}" title="{{ $text('odds') }}" wire:model.live="prizes.{{ $index }}.segments">
+                                            @for ($n = 1; $n <= max((int) $prize['segments'], $maxSegments - $segments + (int) $prize['segments']); $n++)
+                                                <option value="{{ $n }}">{{ $percent($n) }}%</option>
+                                            @endfor
+                                        </select>
+                                    </div>
+                                @else
+                                    <div class="control has-icons-right">
+                                        <input class="input @error('prizes.'.$index.'.segments') is-danger @enderror" type="number" style="width: 5.5rem;" aria-label="{{ $text('odds') }}" title="{{ $text('odds') }}"
+                                            wire:model.live.debounce.300ms="prizes.{{ $index }}.segments" min="1" max="100" required>
+                                        <span class="icon is-right">%</span>
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="column is-narrow is-flex is-align-items-center">
+                                <button type="button" class="delete" aria-label="{{ $text('remove_prize') }}" title="{{ $text('remove_prize') }}" wire:click="removePrize({{ $index }})"></button>
+                            </div>
+                        </div>
+                        @foreach (['product', 'icon', 'amount', 'segments'] as $field)
+                            @error('prizes.'.$index.'.'.$field) <p class="help is-danger mb-3">{{ $message }}</p> @enderror
+                        @endforeach
+                    @endforeach
+                    @error('prizes') <p class="help is-danger">{{ $message }}</p> @enderror
+                    <div class="is-flex is-align-items-center is-justify-content-space-between is-flex-wrap-wrap mt-3" style="gap: .5rem;">
+                        <button type="button" class="button is-small" wire:click="addPrize" @disabled(! $canAddPrize)>{{ $text('add_prize') }}</button>
+                        <span>{{ $text('total_odds') }} · <b @class(['has-text-danger' => $maxSegments == 100 && $segments != 100])>{{ $percent($segments) }}%</b> @if ($maxSegments < 100)({{ $text('segments', ['wins' => $segments]) }})@endif</span>
+                    </div>
+                    @if ($products->isEmpty())
+                        <p class="help">{{ $text('no_products') }} <a href="{{ route('admin.products.crud') }}">{{ $text('products') }}</a></p>
+                    @endif
+                </div>
+                @unless ($freeOnly)
+                    @foreach (['price' => 'price', 'maxDeficit' => 'deficit'] as $field => $label)
+                        <div class="field">
+                            <label class="label" for="{{ $field }}">{{ $text($label) }} ({{ App\Models\Setting::get('currency_symbol') }})</label>
+                            <input class="input" type="number" id="{{ $field }}" step="0.01" min="{{ $field === 'price' ? '0.01' : '0' }}"
+                                wire:model.live.debounce.300ms="{{ $field }}" required>
+                            @error($field) <p class="help is-danger">{{ $message }}</p> @enderror
+                        </div>
+                    @endforeach
+                    <p class="help mb-4">{{ $text('limit_help') }}</p>
+                @endunless
+                <button class="button is-link" wire:loading.attr="disabled">{{ $text('save') }}</button>
+                @if (session('game-saved'))
+                    <span class="has-text-success ml-2" role="status">{{ session('game-saved') }}</span>
+                @endif
+            </form>
+        </div>
+        <div class="column">
+            <div class="box not-fullheight" wire:poll.15s.visible>
+                <p class="heading">{{ $text('pot') }}</p>
+                <p class="title is-2 mb-2"><x-money-format :money="$totals['pot'] / 100" /></p>
+                <p class="mb-4">{{ $text('rounds', $totals) }}</p>
+                <table class="table is-fullwidth">
+                    @foreach (['revenue', 'costs'] as $metric)
+                        <tr>
+                            <td>{{ $text($metric) }}</td>
+                            <td class="has-text-right"><x-money-format :money="$totals[$metric] / 100" /></td>
+                        </tr>
+                    @endforeach
+                </table>
+                <p>{{ $text('accounting') }}</p>
+                @if (! $freeOnly && $costs->isNotEmpty() && is_numeric($price) && is_numeric($maxDeficit))
+                    @php($cost = $costs->max('cost'))
+                    @php($after = $totals['pot'] + round($price * 100) - $cost)
+                    <hr>
+                    <table class="table is-fullwidth">
+                        @foreach ($costs as $prize)
+                            <tr>
+                                <td>{{ $prize['name'] }}</td>
+                                <td class="has-text-right">{{ $prize['percent'] }}%</td>
+                                <td class="has-text-right"><x-money-format :money="$prize['cost'] / 100" /></td>
+                            </tr>
+                        @endforeach
+                    </table>
+                    <p>{{ $text('after_win') }} · <x-money-format :money="$after / 100" /></p>
+                    @if ($after < -round($maxDeficit * 100))
+                        <p class="notification is-warning is-light mt-3">
+                            {{ $text('blocked') }}
+                            {{ $text('required_deficit') }} <x-money-format :money="-$after / 100" />
+                        </p>
+                    @endif
+                @endif
+            </div>
+        </div>
+    </div>
+
+    <div class="box">
+        <h2 class="title is-4">{{ $text('transactions') }}</h2>
+        @if ($rounds->isNotEmpty())
+            <div class="table-container">
+                <table class="table is-fullwidth">
+                    <thead>
+                        <tr>
+                            <th>{{ $text('date') }}</th>
+                            <th>{{ $text('player') }}</th>
+                            <th>{{ $text('result') }}</th>
+                            <th class="has-text-right">{{ $text('paid') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($rounds as $round)
+                            <tr wire:key="round-{{ $round->id }}">
+                                <td><a href="{{ route('admin.transactions.crud', ['query' => $round->created_at->format('Y-m-d H:i:s'), 'user_id' => $round->user_id]) }}" wire:navigate>{{ $round->created_at->format('Y-m-d H:i') }}</a></td>
+                                <td>{{ $round->user->name }}</td>
+                                <td>
+                                    @if ($awards->has($round->purchase_id))
+                                        <span class="has-text-success">{{ $awards[$round->purchase_id]->name }}</span>
+                                    @else
+                                        <span class="has-text-grey">{{ $text('no_prize') }}</span>
+                                    @endif
+                                </td>
+                                <td class="has-text-right"><x-money-format :money="$round->price" /></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            {{ $rounds->links() }}
+        @else
+            <p><i>{{ $text('no_transactions') }}</i></p>
+        @endif
+    </div>
+</div>
