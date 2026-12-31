@@ -21,6 +21,7 @@ import android.util.Log;
 import nl.plaatsoft.android.fetch.FetchDataTask;
 import nl.plaatsoft.android.fetch.FetchException;
 import nl.plaatsoft.strepen.models.Product;
+import nl.plaatsoft.strepen.models.ProductAmount;
 import nl.plaatsoft.strepen.models.Server;
 import nl.plaatsoft.strepen.models.ServerSettings;
 import nl.plaatsoft.strepen.models.User;
@@ -258,6 +259,13 @@ public class Api {
                 onLoad.accept(loaded);
             },
             onError);
+    }
+
+    // The amounts of products the user can still get for free with vouchers by product id, none when the server
+    // has no vouchers
+    public void loadVouchers(Consumer<Map<Integer, Integer>> onLoad) {
+        fetch(request("users/" + getUserId() + "/vouchers"),
+            data -> ProductAmount.voucherAmounts(Json.object(data)), onLoad, exception -> onLoad.accept(Map.of()));
     }
 
     // Update the cached user with the response of an edit

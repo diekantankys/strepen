@@ -376,4 +376,26 @@ class VouchersTest extends TestCase
             ->assertOk()->assertJsonPath('vouchers.0.amount', 2);
         $this->assertSame(-1.5, $this->user->fresh()->balance);
     }
+
+    public function test_api_lists_the_available_vouchers_of_the_user()
+    {
+        $this->giveVoucher(2);
+        $this->giveVoucher(3);
+        $this->giveVoucher(1, product: $this->cola);
+        $this->giveVoucher(5, User::factory()->create());
+        $this->stripe(1);
+        $headers = [
+            'X-Api-Key' => ApiKey::firstOrFail()->key,
+            'Authorization' => 'Bearer '.$this->user->createToken('test')->plainTextToken,
+        ];
+
+        $this->withHeaders($headers)->getJson(route('api.users.show_vouchers', $this->user))
+            ->assertOk()
+            ->assertExactJson(['data' => [
+                ['product_id' => $this->beer->id, 'amount' => 4],
+                ['product_id' => $this->cola->id, 'amount' => 1],
+            ]]);
+        $this->withHeaders($headers)->getJson(route('api.users.show_vouchers', User::factory()->create()))
+            ->assertForbidden();
+    }
 }

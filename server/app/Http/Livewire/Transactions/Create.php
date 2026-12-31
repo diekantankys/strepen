@@ -139,10 +139,9 @@ class Create extends Component
     public function render()
     {
         $userId = Auth::id() == 1 ? $this->transaction->user_id : Auth::id();
-        $vouchers = $userId != null ? Voucher::available($userId) : collect();
 
         return view('livewire.transactions.create', [
-            'vouchers' => $vouchers->groupBy('product_id')->map(fn ($vouchers) => $vouchers->sum('remaining'))->all(),
+            'vouchers' => $userId != null ? Voucher::availableAmounts($userId)->all() : [],
         ])
             ->layout('layouts.app', ['title' => __('transactions.create.title')]);
     }

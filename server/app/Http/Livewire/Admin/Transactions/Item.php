@@ -84,9 +84,7 @@ class Item extends Component
             return [];
         }
 
-        $available = Voucher::available($this->transaction->user_id)
-            ->groupBy('product_id')
-            ->map(fn ($vouchers) => $vouchers->sum('remaining'));
+        $available = Voucher::availableAmounts($this->transaction->user_id);
         $used = $this->transaction->user_id == $this->oldUserId ? $this->transaction->voucherAmounts() : collect();
 
         return collect($this->selectedProducts)

@@ -4,7 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-_Placeholder_
+### Added
+
+- See how many products you can still get for free with your vouchers when you stripe
+
+### Fixed
+
+- The total when you stripe now leaves out the products that your vouchers pay for
+- The history shows which products were paid with vouchers and the vouchers you won
 
 ## [2.1.0] - 2026-12-31
 

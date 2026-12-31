@@ -53,6 +53,7 @@
     <string name="stripe_minor_label">There are less products available because you are a minor</string>
     <string name="stripe_stripe_button">Stripe</string>
     <string name="stripe_stripe_total_button">Stripe · %s</string>
+    <string name="stripe_stripe_free_button">Stripe · Free</string>
     <string name="stripe_create_error">An error has occurred while creating the transaction!</string>
     <string name="stripe_created_title">Transaction saved</string>
     <string name="stripe_total_label">Total</string>
@@ -65,6 +66,8 @@
     <string name="history_transaction">Transaction</string>
     <string name="history_deposit">Deposit</string>
     <string name="history_payment">Payment</string>
+    <string name="history_voucher_label">Voucher</string>
+    <string name="voucher_free_label">%d free</string>
     <string name="profile_notification_history_button">Notification history</string>
     <string name="profile_balance_button">Balance history</string>
     <string name="profile_leaderboards_button">Leaderboards</string>

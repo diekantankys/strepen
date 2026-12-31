@@ -52,6 +52,7 @@
     <string name="stripe_minor_label">Er zijn minder producten beschikbaar omdat je minderjarig bent</string>
     <string name="stripe_stripe_button">Strepen</string>
     <string name="stripe_stripe_total_button">Strepen · %s</string>
+    <string name="stripe_stripe_free_button">Strepen · Gratis</string>
     <string name="stripe_create_error">Er is een fout opgetreden bij het maken van de transactie!</string>
     <string name="stripe_created_title">Transactie opgeslagen</string>
     <string name="stripe_total_label">Totaal</string>
@@ -64,6 +65,8 @@
     <string name="history_transaction">Transactie</string>
     <string name="history_deposit">Storting</string>
     <string name="history_payment">Betaling</string>
+    <string name="history_voucher_label">Voucher</string>
+    <string name="voucher_free_label">%d gratis</string>
     <string name="profile_notification_history_button">Meldingsgeschiedenis</string>
     <string name="profile_balance_button">Saldoverloop</string>
     <string name="profile_leaderboards_button">Ranglijsten</string>

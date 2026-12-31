@@ -271,6 +271,37 @@
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
+    <!-- A price with the voucher tag beside it -->
+    <style name="PriceRow" parent="Row">
+        <item name="android:layout_marginTop">2dp</item>
+    </style>
+
+    <style name="PriceRowLabel" parent="Subtitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_marginTop">0dp</item>
+    </style>
+
+    <!-- A Material 3 label tag that shows what vouchers pay for -->
+    <style name="VoucherTag">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginLeft">8dp</item>
+        <item name="android:paddingLeft">6dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:background">@drawable/tag_background</item>
+        <item name="android:drawableLeft">@drawable/ic_ticket</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:drawableTint">?attr/colorOnSecondaryContainer</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/colorOnSecondaryContainer</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
     <!-- Stripe -->
     <style name="ProductItem" parent="Row">
         <item name="android:paddingLeft">16dp</item>

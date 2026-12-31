@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -48,6 +49,7 @@ public class StripeTab {
             private final ImageView image;
             private final TextView name;
             private final TextView price;
+            private final TextView voucher;
             private final View decrementButton;
             private final TextView amount;
             private final View incrementButton;
@@ -57,6 +59,7 @@ public class StripeTab {
                 image = itemView.findViewById(R.id.product_image);
                 name = itemView.findViewById(R.id.product_name_label);
                 price = itemView.findViewById(R.id.product_price_label);
+                voucher = itemView.findViewById(R.id.product_voucher_label);
                 decrementButton = itemView.findViewById(R.id.product_decrement_button);
                 amount = itemView.findViewById(R.id.product_amount_label);
                 incrementButton = itemView.findViewById(R.id.product_increment_button);
@@ -66,12 +69,15 @@ public class StripeTab {
         private final List<Product> products;
         private final int[] amounts;
         private final ServerSettings serverSettings;
+        private final Map<Integer, Integer> vouchers;
         private final Runnable onChange;
 
-        private ProductsAdapter(List<Product> products, ServerSettings serverSettings, Runnable onChange) {
+        private ProductsAdapter(
+            List<Product> products, ServerSettings serverSettings, Map<Integer, Integer> vouchers, Runnable onChange) {
             this.products = products;
             amounts = new int[products.size()];
             this.serverSettings = serverSettings;
+            this.vouchers = vouchers;
             this.onChange = onChange;
         }
 
@@ -92,6 +98,7 @@ public class StripeTab {
             Images.load(holder.image, product.image);
             holder.name.setText(product.name);
             holder.price.setText(Formatters.money(serverSettings.currencySymbol, product.price));
+            ProductAmountRows.showVoucherTag(holder.voucher, vouchers.getOrDefault(product.id, 0));
             var amount = amounts[position];
             holder.amount.setText(String.valueOf(amount));
             holder.amount.setTextColor(holder.itemView.getContext().getColor(
@@ -116,10 +123,13 @@ public class StripeTab {
             button.setAlpha(isEnabled ? 1f : 0.38f);
         }
 
+        // The total without the products that the vouchers pay for, like the server does
         private double total() {
             var total = 0.0;
-            for (var i = 0; i < products.size(); i++)
-                total += products.get(i).price * amounts[i];
+            for (var i = 0; i < products.size(); i++) {
+                var product = products.get(i);
+                total += product.price * Math.max(0, amounts[i] - vouchers.getOrDefault(product.id, 0));
+            }
             return total;
         }
 
@@ -171,10 +181,12 @@ public class StripeTab {
     private void load(boolean force) {
         swipeRefresh.setRefreshing(true);
         api.loadServerSettings(serverSettings -> api.loadUser(force, user -> api.loadProducts(force, products -> {
-            swipeRefresh.setRefreshing(false);
-            page.setVisibility(View.VISIBLE);
-            errorPage.setVisibility(View.GONE);
-            show(serverSettings, user, products);
+            api.loadVouchers(vouchers -> {
+                swipeRefresh.setRefreshing(false);
+                page.setVisibility(View.VISIBLE);
+                errorPage.setVisibility(View.GONE);
+                show(serverSettings, user, products, vouchers);
+            });
         }, this::onError), this::onError), this::onError);
     }
 
@@ -184,14 +196,15 @@ public class StripeTab {
         errorPage.setVisibility(View.VISIBLE);
     }
 
-    private void show(ServerSettings serverSettings, User user, List<Product> allProducts) {
+    private void show(
+        ServerSettings serverSettings, User user, List<Product> allProducts, Map<Integer, Integer> vouchers) {
         var products = new ArrayList<Product>();
         for (var product : allProducts) {
             if (!user.minor || !product.alcoholic)
                 products.add(product);
         }
         root.findViewById(R.id.stripe_minor_label).setVisibility(user.minor ? View.VISIBLE : View.GONE);
-        var newAdapter = new ProductsAdapter(products, serverSettings, this::updateStripeButton);
+        var newAdapter = new ProductsAdapter(products, serverSettings, vouchers, this::updateStripeButton);
         adapter = newAdapter;
         list.setAdapter(newAdapter);
         updateStripeButton();
@@ -201,10 +214,14 @@ public class StripeTab {
         var currentAdapter = adapter;
         var isEmpty = currentAdapter == null || currentAdapter.isEmpty();
         stripeButton.setEnabled(!isEmpty);
-        stripeButton.setText(isEmpty || currentAdapter == null
-                ? context.getString(R.string.stripe_stripe_button)
-                : context.getString(R.string.stripe_stripe_total_button,
-                      Formatters.money(currentAdapter.serverSettings.currencySymbol, currentAdapter.total())));
+        if (isEmpty || currentAdapter == null) {
+            stripeButton.setText(R.string.stripe_stripe_button);
+            return;
+        }
+        var total = currentAdapter.total();
+        stripeButton.setText(total > 0 ? context.getString(R.string.stripe_stripe_total_button,
+                                             Formatters.money(currentAdapter.serverSettings.currencySymbol, total))
+                                       : context.getString(R.string.stripe_stripe_free_button));
     }
 
     private void stripe() {
@@ -230,6 +247,7 @@ public class StripeTab {
             -> {
                 currentAdapter.reset();
                 api.loadUser(true, user -> {
+                    load(false); // Show the vouchers that are left
                     onTransactionCreated.run();
                     showCreatedDialog(currentAdapter.serverSettings, user, transaction);
                 }, exception -> onTransactionCreated.run());

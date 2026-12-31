@@ -12,6 +12,7 @@ use App\Models\Inventory;
 use App\Models\Post;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Models\Voucher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -87,6 +88,14 @@ class ApiUsersController extends ApiController
             ->paginate($this->getLimit($request))->withQueryString();
 
         return TransactionResource::collection($transactions);
+    }
+
+    // Api users show vouchers route
+    public function showVouchers(User $user)
+    {
+        return ['data' => Voucher::availableAmounts($user->id)
+            ->map(fn ($amount, $productId) => ['product_id' => $productId, 'amount' => $amount])
+            ->values()];
     }
 
     // Api users show balance chart route

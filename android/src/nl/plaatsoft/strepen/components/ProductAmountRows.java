@@ -37,10 +37,17 @@ public class ProductAmountRows {
                 Images.load(image, productAmount.product().image);
             ((TextView) row.findViewById(R.id.product_amount_name_label)).setText(productAmount.product().name);
             ((TextView) row.findViewById(R.id.product_amount_price_label))
-                .setText(Formatters.money(currencySymbol, productAmount.product().price * productAmount.amount()));
+                .setText(Formatters.money(currencySymbol, productAmount.paidPrice()));
+            showVoucherTag(row.findViewById(R.id.product_amount_voucher_label), productAmount.freeAmount());
             ((TextView) row.findViewById(R.id.product_amount_amount_label))
                 .setText(Formatters.amount(productAmount.amount()));
             container.addView(row);
         }
+    }
+
+    // Show how many products vouchers pay for in a voucher tag, hidden when none
+    public static void showVoucherTag(TextView tag, int freeAmount) {
+        tag.setVisibility(freeAmount > 0 ? View.VISIBLE : View.GONE);
+        tag.setText(tag.getContext().getString(R.string.voucher_free_label, freeAmount));
     }
 }

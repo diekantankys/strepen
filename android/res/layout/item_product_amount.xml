@@ -13,8 +13,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
-        <TextView android:id="@+id/product_amount_price_label"
-            style="@style/Subtitle" />
+        <LinearLayout style="@style/PriceRow">
+            <TextView android:id="@+id/product_amount_price_label"
+                style="@style/PriceRowLabel" />
+
+            <TextView android:id="@+id/product_amount_voucher_label"
+                style="@style/VoucherTag" />
+        </LinearLayout>
     </LinearLayout>
 
     <TextView android:id="@+id/product_amount_amount_label"

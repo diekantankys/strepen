@@ -87,6 +87,15 @@ class Voucher extends Model
             ->values();
     }
 
+    // Get the amount of products a user can still get for free, by product id
+    /** @return Collection<int, int> */
+    public static function availableAmounts(int $userId): Collection
+    {
+        return static::available($userId)
+            ->groupBy('product_id')
+            ->map(fn ($vouchers) => $vouchers->sum('remaining'));
+    }
+
     // Search by a query
     public static function search($query, $searchQuery)
     {

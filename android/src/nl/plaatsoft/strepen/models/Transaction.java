@@ -19,6 +19,7 @@ public class Transaction {
     public static final String TYPE_TRANSACTION = "transaction";
     public static final String TYPE_DEPOSIT = "deposit";
     public static final String TYPE_PAYMENT = "payment";
+    public static final String TYPE_VOUCHER = "voucher";
 
     public final int id;
     public final String type;
@@ -34,11 +35,15 @@ public class Transaction {
         type = rawType.equals("food") ? TYPE_PAYMENT : rawType;
         name = json.getString("name");
         price = json.getDouble("price");
+        var voucherAmounts = ProductAmount.voucherAmounts(json.opt("vouchers"));
         var productsJson = json.optJSONArray("products");
         if (productsJson != null) {
             for (var i = 0; i < productsJson.length(); i++) {
                 var productJson = productsJson.getJSONObject(i);
-                products.add(new ProductAmount(new Product(productJson), productJson.getInt("amount")));
+                var product = new Product(productJson);
+                var amount = productJson.getInt("amount");
+                products.add(
+                    new ProductAmount(product, amount, Math.min(amount, voucherAmounts.getOrDefault(product.id, 0))));
             }
         }
         createdAt = Instant.parse(json.getString("created_at"));

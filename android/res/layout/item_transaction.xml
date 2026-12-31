@@ -14,6 +14,10 @@
             <TextView android:id="@+id/transaction_price_label"
                 android:textSize="18sp"
                 style="@style/RowValue" />
+
+            <TextView android:id="@+id/transaction_voucher_label"
+                android:text="@string/history_voucher_label"
+                style="@style/VoucherTag" />
         </LinearLayout>
 
         <LinearLayout android:id="@+id/transaction_products"

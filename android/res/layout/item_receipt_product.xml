@@ -7,6 +7,9 @@
     <TextView android:id="@+id/product_amount_name_label"
         style="@style/ReceiptLabel" />
 
+    <TextView android:id="@+id/product_amount_voucher_label"
+        style="@style/VoucherTag" />
+
     <TextView android:id="@+id/product_amount_price_label"
         style="@style/ReceiptValue" />
 </LinearLayout>

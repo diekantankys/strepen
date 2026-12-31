@@ -1243,6 +1243,47 @@ paths:
           "403": { $ref: "#/components/responses/Forbidden" },
           "404": { $ref: "#/components/responses/NotFound" },
         }
+  /users/{user}/vouchers:
+    get:
+      tags: [Users]
+      operationId: listUserVouchers
+      summary: List the amount of products the user can still get for free with vouchers, by product.
+      security: [{ ApiKey: [], TokenAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/UserId" }]
+      responses:
+        {
+          "200":
+            {
+              description: Available voucher amounts.,
+              content:
+                {
+                  application/json:
+                    {
+                      schema:
+                        {
+                          type: object,
+                          required: [data],
+                          properties:
+                            {
+                              data:
+                                {
+                                  type: array,
+                                  items:
+                                    {
+                                      type: object,
+                                      required: [product_id, amount],
+                                      properties: { product_id: { type: integer }, amount: { type: integer } },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+          "401": { $ref: "#/components/responses/Unauthorized" },
+          "403": { $ref: "#/components/responses/Forbidden" },
+          "404": { $ref: "#/components/responses/NotFound" },
+        }
   /users/{user}/balance_chart:
     get:
       tags: [Users]
