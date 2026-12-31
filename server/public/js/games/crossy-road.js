@@ -22,6 +22,10 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
 
     const limit = 5;
     const hopTime = .175;
+    // After the tutorial rows each section has one crossing between grass banks
+    const tutorial = { 3: 'road', 5: 'road', 6: 'road', 8: 'river', 11: 'rail' };
+    const firstSection = 13;
+    const sectionRows = 7;
     const asphalt = 0x41415c;
     const dark = 0x22243f;
     const gold = 0xffc539;
@@ -33,7 +37,7 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
         ArrowLeft: [-1, 0], KeyA: [-1, 0],
         ArrowRight: [1, 0], KeyD: [1, 0],
     };
-    let lanes, player, hop, queued, score, idle, clock, cameraRow, cameraX, halfWidth, halfHeight;
+    let lanes, sections, player, hop, queued, score, idle, clock, cameraRow, cameraX, halfWidth, halfHeight;
     let deathTime, drowned, heading, facing, landed;
 
     function box(x, y, z, w, h, d, color, angle = 0) {
@@ -47,6 +51,7 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
 
     function reset() {
         lanes = new Map();
+        sections = new Map();
         player = { x: 0, row: 0, y: 0 };
         hop = queued = null;
         clock = idle = score = cameraRow = cameraX = deathTime = 0;
@@ -57,41 +62,61 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
         for (let row = -13; row < 22; row++) generate(row);
     }
 
+    function section(index) {
+        if (!sections.has(index)) {
+            const r = Math.random();
+            const type = index > 1 && r < .15 ? 'rail' : r < .42 ? 'river' : 'road';
+            const width = type === 'rail' ? 1 : type === 'river' ? Math.min(1 + (index >> 1), 3)
+                : Math.min(1 + Math.ceil(index / 2) + (Math.random() < .5), 5);
+            // A river flows one way, so its rafts can be staggered into a route across
+            sections.set(index, {
+                type, width, start: 1 + Math.floor(Math.random() * (sectionRows - 1 - width)),
+                dir: Math.random() < .5 ? 1 : -1, offset: Math.random() * 6,
+                speed: 1 + Math.min(1, (firstSection + index * sectionRows) / 60) * .8,
+            });
+        }
+        return sections.get(index);
+    }
+
     function generate(row) {
         const diff = Math.min(1, row / 60);
-        let type = 'safe';
-        // Introduce each hazard on its own before mixing them.
-        if (row === 3 || row === 5 || row === 6) type = 'road';
-        if (row === 8) type = 'river';
-        if (row === 11) type = 'rail';
-        if (row > 12) {
-            const previous = lanes.get(row - 1);
-            const maxRun = diff < .55 ? 2 : 3;
-            if (previous.run < maxRun && Math.random() > .36 - diff * .22) {
-                const r = Math.random();
-                type = r < .24 ? 'river' : r < .34 && !previous.run ? 'rail' : 'road';
-            }
+        let type = tutorial[row] || 'safe';
+        let crossing, index = 0;
+        if (row >= firstSection) {
+            crossing = section(Math.floor((row - firstSection) / sectionRows));
+            const offset = (row - firstSection) % sectionRows;
+            index = offset - crossing.start;
+            if (index >= 0 && index < crossing.width) type = crossing.type;
         }
-        const lane = {
-            type, row, run: type === 'safe' ? 0 : lanes.get(row - 1).run + 1,
-            seed: Math.random(), items: [],
-        };
+        const lane = { type, row, seed: Math.random(), items: [], trees: new Set() };
         lanes.set(row, lane);
-        if (type === 'safe') return;
+        if (type === 'safe') {
+            // Trees block hops, but never the middle column, so there is always a way forward
+            if (row >= firstSection) {
+                for (let x = -limit; x <= limit; x++) {
+                    if (x && Math.random() < (row < 40 ? .08 : .14)) lane.trees.add(x);
+                }
+            }
+            return;
+        }
 
-        const dir = Math.random() < .5 ? 1 : -1;
-        const truck = type === 'road' && Math.random() < .25;
         const raft = type === 'river';
         const tram = type === 'rail';
-        const speed = tram ? 9 + diff * 6 : raft ? 1 + diff * .8 : 1.65 + diff * 3.2 + Math.random();
+        const flow = raft && crossing;
+        const truck = type === 'road' && Math.random() < .25;
+        const dir = flow ? crossing.dir : Math.random() < .5 ? 1 : -1;
+        const speed = tram ? 9 + diff * 6 : flow ? crossing.speed : raft ? 1 + diff * .8
+            : 1.65 + diff * 3.2 + Math.random();
         const length = tram ? 7 : raft ? 3.15 : truck ? 2.85 : 1.7;
-        const count = tram ? 1 : raft ? 6 : (truck ? 4 : 5) + Math.floor(diff * 3);
+        // Few enough cars that every gap can be crossed in time
+        const count = tram ? 1 : raft ? 6 : (truck ? 3 : 4) + Math.floor(diff * 2);
         const period = tram ? 54 : 36;
         const spacing = period / count;
-        const offset = Math.random() * spacing;
+        // The rafts of the next river lane zigzag by at most 2, so they overlap by more than a crate
+        const offset = flow ? crossing.offset + (index % 2) * 1.4 + Math.random() * .6 : Math.random() * spacing;
         for (let i = 0; i < count; i++) {
             lane.items.push({
-                x: -period / 2 + i * spacing + offset, length, truck, period, speed: dir * speed,
+                x: -period / 2 + (i * spacing + offset) % period, length, truck, period, speed: dir * speed,
                 color: cars[Math.floor(Math.random() * cars.length)],
             });
         }
@@ -104,8 +129,10 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
         }
         facing = Math.atan2(dx, -forward);
         const row = player.row + forward;
-        const x = Math.round(player.x) + dx;
-        if (row < Math.max(0, score - 3) || Math.abs(x) > limit) return;
+        const lane = lanes.get(row);
+        // Hops between rafts keep their place, on land the crate lines up with the tiles
+        const x = lane?.type === 'river' ? player.x + dx : Math.round(player.x) + dx;
+        if (!lane || row < Math.max(0, score - 3) || Math.abs(x) > limit || lane.trees.has(x)) return;
         hop = { from: { ...player }, x, row, progress: 0 };
         effect(185, 415, .1);
     }
@@ -156,7 +183,12 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
         } else {
             const lane = lanes.get(player.row);
             if (lane.type === 'river') {
-                player.x = THREE.MathUtils.clamp(player.x + dt * lane.items[0].speed, -limit, limit);
+                player.x += dt * lane.items[0].speed;
+                // Swept away past the edge
+                if (Math.abs(player.x) > limit + .5) {
+                    drowned = true;
+                    return finish();
+                }
             }
         }
         collide();
@@ -274,6 +306,7 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
             if (lane.row === -3) {
                 for (const x of [-4, -1.35, 1.35, 4]) terrace(x, z);
             }
+            for (const x of lane.trees) tree(x, z, (x + z) % 2 ? 0x2f9a5a : 0x3aa852);
             for (const side of [-1, 1]) {
                 tree(6.23 * side, z, z % 2 ? 0x218463 : 0x3aa852);
                 if (z % 3 === 0) house(8.7 * side, z, [0xed7766, 0xf49b53, 0xb47caa][Math.abs(z / 3) % 3]);
