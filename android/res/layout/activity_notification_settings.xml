@@ -102,8 +102,7 @@
                             android:layout_width="match_parent"
                             style="@style/Widget.Material3.ListItem.Label" />
 
-                        <TextView android:id="@+id/notification_settings_by_push_blocked_label"
-                            android:text="@string/settings_notify_by_push_blocked"
+                        <TextView android:id="@+id/notification_settings_by_push_status_label"
                             android:visibility="gone"
                             style="@style/Subtitle" />
                     </LinearLayout>

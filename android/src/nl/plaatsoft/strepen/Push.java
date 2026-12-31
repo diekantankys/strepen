@@ -13,6 +13,8 @@ import android.app.NotificationManager;
 import android.content.Context;
 import android.util.Log;
 
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
 import com.google.firebase.messaging.FirebaseMessaging;
@@ -42,6 +44,11 @@ public class Push {
         context.getSystemService(NotificationManager.class)
             .createNotificationChannel(new NotificationChannel(
                 CHANNEL_ID, context.getString(R.string.push_channel_name), NotificationManager.IMPORTANCE_DEFAULT));
+    }
+
+    // Push notifications need Google Play services or microG, which presents itself as Google Play services
+    public static boolean isAvailable(Context context) {
+        return GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS;
     }
 
     // Send the token of this device to the server, which sends the notifications of the user to it

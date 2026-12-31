@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - The app lets you know when an update is available and can install it for you from Google Play
+- The notification settings tell you when push notifications aren't possible on your phone
 
 ## [2.0.1] - 2026-12-30
 

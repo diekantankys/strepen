@@ -17,6 +17,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
 import android.widget.Switch;
+import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 
@@ -45,7 +46,8 @@ public class NotificationSettingsActivity extends BaseActivity {
         registerForActivityResult(new ActivityResultContracts.RequestPermission(), this::onPushPermissionResult);
     private View pushButton;
     private Switch pushSwitch;
-    private View pushBlockedLabel;
+    private TextView pushStatusLabel;
+    private boolean isPushUnavailable;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -55,9 +57,10 @@ public class NotificationSettingsActivity extends BaseActivity {
         findViewById(R.id.notification_settings_back_button).setOnClickListener(view -> finish());
         pushButton = findViewById(R.id.notification_settings_by_push_button);
         pushSwitch = findViewById(R.id.notification_settings_by_push_switch);
-        pushBlockedLabel = findViewById(R.id.notification_settings_by_push_blocked_label);
+        pushStatusLabel = findViewById(R.id.notification_settings_by_push_status_label);
         // Push notifications only work when the app is built with a Firebase project
         pushButton.setVisibility(Push.isEnabled() ? View.VISIBLE : View.GONE);
+        isPushUnavailable = Push.isEnabled() && !Push.isAvailable(this);
 
         api.loadUser(false,
             user
@@ -78,7 +81,7 @@ public class NotificationSettingsActivity extends BaseActivity {
                     else
                         allowPushNotifications();
                 });
-                updatePushBlockedLabel();
+                updatePushStatus();
             },
             exception -> {});
     }
@@ -87,7 +90,7 @@ public class NotificationSettingsActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         // The notifications can be allowed in the system settings while this page is in the background
-        updatePushBlockedLabel();
+        updatePushStatus();
     }
 
     private void onPushPermissionResult(boolean isGranted) {
@@ -105,7 +108,7 @@ public class NotificationSettingsActivity extends BaseActivity {
             api.request("POST", UserEdit.path(api), Map.of(field, String.valueOf(!notifySwitch.isChecked()))), Map.of(),
             (User user) -> {
                 notifySwitch.toggle();
-                updatePushBlockedLabel();
+                updatePushStatus();
                 Snackbar.make(button, R.string.saved_message, Snackbar.LENGTH_SHORT).show();
             });
     }
@@ -127,8 +130,18 @@ public class NotificationSettingsActivity extends BaseActivity {
                 .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
     }
 
-    private void updatePushBlockedLabel() {
-        pushBlockedLabel.setVisibility(
-            pushSwitch.isChecked() && !arePushNotificationsAllowed() ? View.VISIBLE : View.GONE);
+    // An unavailable push row is disabled like a Material 3 list item, with the reason as supporting text
+    private void updatePushStatus() {
+        pushButton.setEnabled(!isPushUnavailable);
+        pushButton.setAlpha(isPushUnavailable ? 0.38f : 1f);
+        if (isPushUnavailable) {
+            pushSwitch.setChecked(false);
+            pushStatusLabel.setText(R.string.settings_notify_by_push_unavailable);
+            pushStatusLabel.setVisibility(View.VISIBLE);
+        } else {
+            pushStatusLabel.setText(R.string.settings_notify_by_push_blocked);
+            pushStatusLabel.setVisibility(
+                pushSwitch.isChecked() && !arePushNotificationsAllowed() ? View.VISIBLE : View.GONE);
+        }
     }
 }

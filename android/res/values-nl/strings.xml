@@ -134,6 +134,7 @@
     <string name="settings_notify_on_website">Op de website</string>
     <string name="settings_notify_by_push">Als pushmelding versturen</string>
     <string name="settings_notify_by_push_blocked">Geblokkeerd in systeeminstellingen, tik om toe te staan</string>
+    <string name="settings_notify_by_push_unavailable">Vereist Google Play-services of microG op deze telefoon</string>
     <string name="settings_notify_by_email">Per e-mail versturen</string>
     <string name="settings_display_label">Weergave</string>
     <string name="settings_language_button">Taal</string>

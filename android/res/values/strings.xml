@@ -135,6 +135,7 @@
     <string name="settings_notify_on_website">On the website</string>
     <string name="settings_notify_by_push">Send by push notification</string>
     <string name="settings_notify_by_push_blocked">Blocked in system settings, tap to allow</string>
+    <string name="settings_notify_by_push_unavailable">Needs Google Play services or microG on this phone</string>
     <string name="settings_notify_by_email">Send by email</string>
     <string name="settings_display_label">Display</string>
     <string name="settings_language_button">Language</string>
