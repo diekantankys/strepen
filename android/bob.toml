@@ -5,10 +5,11 @@ version = "2.0.1"
 
 [dependencies]
 activity = { maven = "androidx.activity:activity:1.13.1" }
+alerts = { git = "https://github.com/bplaat/bron", rev = "dbbb3f195348202cadedd3ab214a6f29cd3acd76", path = "lib/android/alerts" }
 firebase-messaging = { maven = "com.google.firebase:firebase-messaging:26.0.3" }
-fetch = { git = "https://github.com/bplaat/bron", rev = "b39a96cf8997f2110189747df1e208b038a86cbd", path = "lib/android/fetch" }
+fetch = { git = "https://github.com/bplaat/bron", rev = "dbbb3f195348202cadedd3ab214a6f29cd3acd76", path = "lib/android/fetch" }
 jspecify = { maven = "org.jspecify:jspecify:1.0.0" }
-material = { git = "https://github.com/bplaat/bron", rev = "b39a96cf8997f2110189747df1e208b038a86cbd", path = "lib/android/material" }
+material = { git = "https://github.com/bplaat/bron", rev = "dbbb3f195348202cadedd3ab214a6f29cd3acd76", path = "lib/android/material" }
 recyclerview = { maven = "androidx.recyclerview:recyclerview:1.4.0" }
 swiperefreshlayout = { maven = "androidx.swiperefreshlayout:swiperefreshlayout:1.2.0" }
 

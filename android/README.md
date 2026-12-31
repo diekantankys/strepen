@@ -12,6 +12,7 @@ A native Android app for the Strepen system, written in Java with the Material 3
 - Change your details, password, avatar and thanks GIF, with a Giphy search when a Giphy API key is configured
 - Choose between the configured servers or enter the website address and API key of any other Strepen server
 - English and Dutch translations and a light and dark theme
+- In-app updates when installed from Google Play, otherwise an update alert for new GitHub releases
 
 ## Building
 
@@ -24,7 +25,7 @@ Push notifications use Firebase Cloud Messaging and are optional: fill in the `F
 
 ```sh
 cp .env.example .env
-bob build    # Build target/debug/strepen-2.0.0.apk
+bob build    # Build target/debug/strepen-2.0.1.apk
 bob run      # Build and run on a connected device or emulator
 ```
 

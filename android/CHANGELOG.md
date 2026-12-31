@@ -4,7 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-_Placeholder_
+### Added
+
+- The app lets you know when an update is available and can install it for you from Google Play
 
 ## [2.0.1] - 2026-12-30
 

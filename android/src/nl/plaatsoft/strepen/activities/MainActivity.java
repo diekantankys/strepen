@@ -23,6 +23,7 @@ import android.widget.TextView;
 import android.widget.ViewFlipper;
 import androidx.activity.OnBackPressedCallback;
 
+import nl.plaatsoft.android.alerts.UpdateAlert;
 import nl.plaatsoft.android.material.BottomNavigationView;
 import nl.plaatsoft.android.material.EdgeToEdgeUtils;
 import nl.plaatsoft.strepen.Push;
@@ -125,6 +126,9 @@ public class MainActivity extends BaseActivity {
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
                 requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 0);
             openPushNotification(getIntent());
+            UpdateAlert.checkAndShow(this, bottomNavigation,
+                "https://raw.githubusercontent.com/diekantankys/strepen/refs/heads/master/android/bob.toml",
+                "https://github.com/diekantankys/strepen/releases/tag/android-v%s");
         }
     }
 

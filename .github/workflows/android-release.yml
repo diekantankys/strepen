@@ -2,6 +2,12 @@ name: android-release
 
 on:
   workflow_dispatch:
+    inputs:
+      update_priority:
+        description: Google Play update priority, 4 or higher makes the app install the update before it can be used
+        type: choice
+        options: ['0', '1', '2', '3', '4', '5']
+        default: '0'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -49,6 +55,7 @@ jobs:
       - name: Publish to Google Play
         env:
           PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+          UPDATE_PRIORITY: ${{ inputs.update_priority }}
         run: |
           set -euo pipefail
           package=$(sed -n 's/^id = "\(.*\)"/\1/p' android/bob.toml | head -1)
@@ -73,8 +80,8 @@ jobs:
           version_code=$(play -X POST -H 'Content-Type: application/octet-stream' \
             --data-binary @"android/target/release/strepen-$version.aab" \
             "https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/$package/edits/$edit/bundles?uploadType=media" | jq -r .versionCode)
-          jq -n --arg name "$version" --arg code "$version_code" --arg notes "$notes" \
-            '{releases: [{name: $name, versionCodes: [$code], status: "completed", releaseNotes: [{language: "en-US", text: $notes}]}]}' |
+          jq -n --arg name "$version" --arg code "$version_code" --arg notes "$notes" --argjson priority "$UPDATE_PRIORITY" \
+            '{releases: [{name: $name, versionCodes: [$code], status: "completed", inAppUpdatePriority: $priority, releaseNotes: [{language: "en-US", text: $notes}]}]}' |
             play -X PUT --json @- "$edits/$edit/tracks/production" > /dev/null
           play -X POST -H 'Content-Length: 0' "$edits/$edit:commit" > /dev/null
           echo "Released $package $version ($version_code) on Google Play"
