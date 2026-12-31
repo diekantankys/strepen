@@ -11,6 +11,8 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
     // All scenery, traffic and characters use one batch of coloured blocks.
     const blocks = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshLambertMaterial(), 6000);
     const transform = new THREE.Object3D();
+    const body = new THREE.Object3D();
+    body.rotation.order = 'YXZ';
     const tint = new THREE.Color();
     blocks.frustumCulled = false;
     blocks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -32,7 +34,7 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
         ArrowRight: [1, 0], KeyD: [1, 0],
     };
     let lanes, player, hop, queued, score, idle, clock, cameraRow, cameraX, halfWidth, halfHeight;
-    let deathTime, drowned;
+    let deathTime, drowned, heading, facing, landed;
 
     function box(x, y, z, w, h, d, color, angle = 0) {
         transform.position.set(x, y, z);
@@ -49,6 +51,9 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
         hop = queued = null;
         clock = idle = score = cameraRow = cameraX = deathTime = 0;
         drowned = false;
+        // Look at the player until the first hop, 0 is towards the camera
+        heading = facing = 0;
+        landed = -1;
         for (let row = -13; row < 22; row++) generate(row);
     }
 
@@ -97,6 +102,7 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
             queued = [dx, forward];
             return;
         }
+        facing = Math.atan2(dx, -forward);
         const row = player.row + forward;
         const x = Math.round(player.x) + dx;
         if (row < Math.max(0, score - 3) || Math.abs(x) > limit) return;
@@ -145,6 +151,7 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
                 player = { x: hop.x, row: hop.row, y: 0 };
                 if (hop.row > hop.from.row) idle = 0;
                 hop = null;
+                landed = clock;
             }
         } else {
             const lane = lanes.get(player.row);
@@ -176,6 +183,9 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
         }
         const steps = Math.ceil(dt * 90);
         for (let i = 0; i < steps; i++) step(dt / steps);
+        // Turn the shortest way around
+        const turn = facing - heading;
+        heading += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 20);
         cameraRow += (player.row - cameraRow) * Math.min(1, dt * 8);
         cameraX += (player.x - cameraX) * Math.min(1, dt * 9);
         const warning = idle > 2 ? '↑ ' + Math.ceil(7 - idle) + 's' : '';
@@ -303,26 +313,63 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
         }
     }
 
+    // A block of the crate, the front is on the positive z side
+    function part(x, y, z, w, h, d, color, angle = 0) {
+        box(x, y, z, w, h, d, color, angle);
+        blocks.setMatrixAt(blocks.count - 1, transform.matrix.premultiply(body.matrix));
+    }
+
     function drawPlayer() {
-        const { x, row } = player;
+        const { x, row, y } = player;
         const z = -row;
-        const y = player.y + .05 - (drowned ? deathTime * 2.8 : 0);
-        const stretch = drowned ? 1 : Math.max(.15, 1 - deathTime * 4);
-        box(x, y - player.y, z, .95, .04, .88, 0x754054);
-        box(x, y + .33 * stretch, z, .89, .6 * stretch, .82, 0xf43e36);
-        box(x, y + .57 * stretch, z, .98, .14 * stretch, .91, 0xfb6a33);
+        const air = hop ? Math.sin(hop.progress * Math.PI) : 0;
+        const flat = drowned ? 0 : Math.min(.85, deathTime * 4);
+        // Stretch in the air, and bounce after the landing
+        const bounce = Math.max(0, 1 - (clock - landed) / .16);
+        const tall = (1 + air * .16 - bounce * .2 + (hop ? 0 : .015 * Math.sin(clock * 5))) * (1 - flat);
+        const wide = 1 - air * .07 + bounce * .1 + flat * .3;
+        const shadow = 1 - air * .25;
+        box(x, .05, z, .92 * shadow, .04, .84 * shadow, 0x754054);
+
+        body.position.set(x, y + .05 - (drowned ? deathTime * 2.8 : 0), z);
+        body.rotation.set(hop ? Math.sin(hop.progress * Math.PI * 2) * .24 : 0, heading, 0);
+        body.scale.set(wide * 1.12, tall * 1.12, wide * 1.12);
+        body.updateMatrix();
+
+        // The crate
+        part(0, .25, 0, .84, .1, .74, 0xb92435);
+        part(0, .46, 0, .8, .4, .7, 0xf43e36);
+        part(0, .69, 0, .9, .12, .8, 0xfb6a33);
+        for (const side of [-1, 1]) part(side * .405, .52, 0, .02, .11, .3, dark);
+        part(0, .54, -.355, .3, .11, .02, dark);
+        part(0, .37, -.355, .17, .17, .03, gold, Math.PI / 4);
+
+        // The face, the eyes are above the edge so they are also visible from behind
+        const blink = clock % 3.4 < .13 || flat ? .15 : 1;
         for (const side of [-1, 1]) {
-            box(x + side * .21, y + .34 * stretch, z + .42, .094, .14 * stretch, .05, dark);
-            box(x + side * .15, y + .11 * stretch, z + .43, .14, .08 * stretch, .04, gold);
-            for (const dx of [-.29, 0, .29]) {
-                box(x + dx, y + .71 * stretch, z + .19 * side, .205, .32 * stretch, .205, 0x076643);
-                box(x + dx, y + .93 * stretch, z + .19 * side, .145, .15 * stretch, .145, 0x02995d);
-                box(x + dx, y + 1.04 * stretch, z + .19 * side, .18, .07 * stretch, .18, gold);
-            }
+            part(side * .19, .78, .4, .27, .3, .16, 0xfffdf5);
+            part(side * .19, .78, .484, .27, .3 * (1 - blink), .02, 0xfb6a33);
+            part(side * .165, .77, .49, .13, .17 * blink, .03, dark);
+            part(side * .135, .81, .508, .045, .05 * blink, .01, 0xffffff);
+            part(side * .29, .5, .355, .13, .08, .02, 0xff9d8f);
         }
-        if (state() === 'playing') {
-            const marker = y + 1.76 + .04 * Math.sin(clock * 6);
-            for (const s of [-1, 1]) box(x + s * .12, marker, z, .4, .115, .16, gold, s * .65);
+        part(0, .47, .355, .26, .1 + air * .08, .03, dark);
+        part(0, .44 - air * .03, .365, .14, .04, .03, 0xff8fa0);
+
+        for (const side of [-1, 1]) {
+            // The arms go up and the legs swing during a hop
+            part(side * (.47 + air * .05), .44 + air * .16, .04, .13, .3, .15, 0xd92f38, side * (.2 + air * 2.1));
+            part(side * (.51 + air * .13), .28 + air * .43, .04, .16, .14, .17, white);
+            part(side * .2, .16, side * air * .12, .14, .14, .14, 0x7a2036);
+            part(side * .2, .06, .05 + side * air * .2, .24, .12, .36, white);
+            for (const dx of [-.26, 0, .26]) {
+                // Loose bottles jump a bit later than the crate
+                const lift = hop ? .07 * Math.max(0, Math.sin(hop.progress * Math.PI * 1.6 + dx * 3)) : 0;
+                const depth = -.06 + .17 * side;
+                part(dx, .82 + lift, depth, .19, .3, .19, 0x076643);
+                part(dx, 1.03 + lift, depth, .12, .16, .12, 0x02995d);
+                part(dx, 1.13 + lift, depth, .16, .06, .16, gold);
+            }
         }
     }
 
