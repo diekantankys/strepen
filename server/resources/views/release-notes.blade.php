@@ -4,6 +4,18 @@
         <h1 class="title">@lang('release-notes.header')</h1>
 
         <div class="box content">
+            <h2 class="title is-4">Version 1.8.1</h2>
+            <p><i>Released at 2026-12-31 with <a href="https://github.com/diekantankys/strepen/commit/6835bb27d32c99aac50f6f2e47164e98f43abc44" target="_blank" rel="noreferrer">this commit</a></i></p>
+            <ul>
+                <li>Add the Biertje vs Wijntje game</li>
+                <li>Add a games menu to the navbar to quickly start a game</li>
+                <li>Show product photos, a winner screen and clearly if you win or lose in Spin the Wheel and Kratrace</li>
+                <li>Make the levels of Kratje Hop fairer and redraw its character</li>
+                <li>The apps can show your vouchers and play the games</li>
+            </ul>
+        </div>
+
+        <div class="box content">
             <h2 class="title is-4">Version 1.8.0</h2>
             <p><i>Released at 2026-12-31 with <a href="https://github.com/diekantankys/strepen/commit/9714c5a2c57dec7f618b3c92ef9fe3e65c47bfa4" target="_blank" rel="noreferrer">this commit</a></i></p>
             <ul>
