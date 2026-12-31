@@ -21,7 +21,7 @@ class GameOverModalTest extends TestCase
             'score' => 42,
         ])->load('user');
 
-        foreach (['flappy_bird', 'crossy_road', 'wanted'] as $translationPrefix) {
+        foreach (['flappy_bird', 'crossy_road'] as $translationPrefix) {
             Livewire::test(GameOverModal::class, [
                 'showModal' => true,
                 'score' => 42,
@@ -32,7 +32,7 @@ class GameOverModalTest extends TestCase
             ])
                 ->assertSee(__("games.{$translationPrefix}_game_over"))
                 ->assertSee(__("games.{$translationPrefix}_monthly_leaderboard"))
-                ->assertSee(__($translationPrefix === 'wanted' ? 'games.wanted_score_column' : "games.{$translationPrefix}_score_label"))
+                ->assertSee(__("games.{$translationPrefix}_score_label"))
                 ->assertSee('42')
                 ->assertSee($user->name);
         }
@@ -55,7 +55,7 @@ class GameOverModalTest extends TestCase
     {
         Livewire::test(GameOverModal::class, [
             'leaderboard' => collect(),
-            'translationPrefix' => 'wanted',
+            'translationPrefix' => 'crossy_road',
         ])
             ->call('playAgain')
             ->assertDispatched('game-over-play-again');

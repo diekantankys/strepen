@@ -3,7 +3,6 @@
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Livewire\Admin\ApiKeys\Crud as ApiKeysCrud;
-use App\Http\Livewire\Admin\Games\Index as AdminGamesIndex;
 use App\Http\Livewire\Admin\Inventories\Crud as InventoriesCrud;
 use App\Http\Livewire\Admin\PostComments\Crud as PostCommentsCrud;
 use App\Http\Livewire\Admin\Posts\Crud as PostsCrud;
@@ -17,7 +16,6 @@ use App\Http\Livewire\Balance;
 use App\Http\Livewire\Games\CrossyRoad;
 use App\Http\Livewire\Games\FlappyBird;
 use App\Http\Livewire\Games\Index as GamesIndex;
-use App\Http\Livewire\Games\Wanted;
 use App\Http\Livewire\Home;
 use App\Http\Livewire\Leaderboards;
 use App\Http\Livewire\Notifications;
@@ -39,7 +37,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/games', GamesIndex::class)->name('games.index');
     Route::get('/games/flappy-bird', FlappyBird::class)->name('games.flappy-bird');
     Route::get('/games/crossy-road', CrossyRoad::class)->name('games.crossy-road');
-    Route::get('/games/wanted', Wanted::class)->name('games.wanted');
 
     Route::get('/posts/{post}', Show::class)->name('posts.show');
 
@@ -77,9 +74,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/inventories', InventoriesCrud::class)->name('admin.inventories.crud');
 
         Route::get('/admin/transactions', TransactionsCrud::class)->name('admin.transactions.crud');
-
-        Route::view('/admin/games', 'admin.games')->name('admin.games.index');
-        Route::get('/admin/games/wanted', AdminGamesIndex::class)->name('admin.games.wanted');
     });
 
     // Admin routes

@@ -35,7 +35,7 @@
                                 <tr>
                                     <th class="medal-column">#</th>
                                     <th>@lang("games.{$translationPrefix}_player")</th>
-                                    <th class="has-text-right">@lang($translationPrefix === 'wanted' ? 'games.wanted_score_column' : "games.{$translationPrefix}_score_label")</th>
+                                    <th class="has-text-right">@lang("games.{$translationPrefix}_score_label")</th>
                                 </tr>
                             </thead>
                             <tbody>

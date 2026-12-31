@@ -14,7 +14,6 @@ return [
     'navbar.admin_products' => 'Products',
     'navbar.admin_inventories' => 'Inventories',
     'navbar.admin_transactions' => 'Transactions',
-    'navbar.admin_games' => 'Games',
     'navbar.games' => 'Games',
     'navbar.apps' => 'Download apps',
     'navbar.admin_kiosk' => 'Kiosk',
