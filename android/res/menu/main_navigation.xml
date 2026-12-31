@@ -9,6 +9,9 @@
     <item android:id="@+id/main_history_button"
         android:icon="@drawable/ic_history"
         android:title="@string/main_history_button" />
+    <item android:id="@+id/main_games_button"
+        android:icon="@drawable/ic_gamepad_variant"
+        android:title="@string/main_games_button" />
     <item android:id="@+id/main_profile_button"
         android:icon="@drawable/ic_account"
         android:title="@string/main_profile_button" />

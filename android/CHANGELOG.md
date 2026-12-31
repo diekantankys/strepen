@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - See how many products you can still get for free with your vouchers when you stripe
+- A new Games tab where you can play the games of the website, fullscreen in the app
 
 ### Fixed
 

@@ -32,10 +32,12 @@
     <string name="main_posts_title">Nieuwsberichten</string>
     <string name="main_stripe_title">Strepen</string>
     <string name="main_history_title">Jouw streepgeschiedenis</string>
+    <string name="main_games_title">Spellen</string>
     <string name="main_profile_title">Jouw profiel</string>
     <string name="main_posts_button">Berichten</string>
     <string name="main_stripe_button">Strepen</string>
     <string name="main_history_button">Geschiedenis</string>
+    <string name="main_games_button">Spellen</string>
     <string name="main_profile_button">Profiel</string>
     <string name="main_search_button">Zoeken</string>
     <string name="main_search_input">Berichten zoeken…</string>
@@ -67,6 +69,7 @@
     <string name="history_payment">Betaling</string>
     <string name="history_voucher_label">Voucher</string>
     <string name="voucher_free_label">%d gratis</string>
+    <string name="games_gambling_label">Kansspel</string>
     <string name="profile_notification_history_button">Meldingsgeschiedenis</string>
     <string name="profile_balance_button">Saldoverloop</string>
     <string name="profile_leaderboards_button">Ranglijsten</string>

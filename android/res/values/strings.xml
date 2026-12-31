@@ -33,10 +33,12 @@
     <string name="main_posts_title">News posts</string>
     <string name="main_stripe_title">Stripe</string>
     <string name="main_history_title">Your stripe history</string>
+    <string name="main_games_title">Games</string>
     <string name="main_profile_title">Your profile</string>
     <string name="main_posts_button">Posts</string>
     <string name="main_stripe_button">Stripe</string>
     <string name="main_history_button">History</string>
+    <string name="main_games_button">Games</string>
     <string name="main_profile_button">Profile</string>
     <string name="main_search_button">Search</string>
     <string name="main_search_input">Search posts…</string>
@@ -68,6 +70,7 @@
     <string name="history_payment">Payment</string>
     <string name="history_voucher_label">Voucher</string>
     <string name="voucher_free_label">%d free</string>
+    <string name="games_gambling_label">Game of chance</string>
     <string name="profile_notification_history_button">Notification history</string>
     <string name="profile_balance_button">Balance history</string>
     <string name="profile_leaderboards_button">Leaderboards</string>

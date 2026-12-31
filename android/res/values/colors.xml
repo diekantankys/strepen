@@ -16,6 +16,10 @@
     <color name="on_primary_container_color">#001257</color>
     <color name="secondary_container_color">#dfe1f9</color>
     <color name="on_secondary_container_color">#181a2c</color>
+    <color name="tertiary_container_color">#ffdcc2</color>
+    <color name="on_tertiary_container_color">#2e1500</color>
+    <!-- The colors of the arcade games of the website -->
+    <color name="game_background_color">#171328</color>
     <color name="outline_variant_color">#c7c8cd</color>
     <color name="outline_color">#767680</color>
     <color name="positive_color">#2e7d32</color>

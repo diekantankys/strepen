@@ -35,6 +35,12 @@
             android:windowSoftInputMode="adjustResize"
             android:exported="false" />
 
+        <!-- A game keeps playing when the screen rotates, a theme change restarts it with the new colors -->
+        <activity android:name=".activities.GameActivity"
+            android:parentActivityName=".activities.MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden"
+            android:exported="false" />
+
         <activity android:name=".activities.NotificationHistoryActivity"
             android:parentActivityName=".activities.MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden"

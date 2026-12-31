@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:background="@color/game_background_color"
+    style="@style/Fill">
+    <FrameLayout android:id="@+id/game_content"
+        style="@style/Fill">
+        <WebView android:id="@+id/game_webview"
+            android:background="@color/game_background_color"
+            style="@style/Fill" />
+
+        <ProgressBar android:id="@+id/game_progress_bar"
+            android:layout_gravity="top"
+            android:max="100"
+            style="@style/Widget.Material3.LinearProgressIndicator" />
+    </FrameLayout>
+
+    <!-- The error page is a normal page of the app, with the system bars and an app bar to go back -->
+    <LinearLayout android:id="@+id/game_error_page"
+        android:background="?android:attr/windowBackground"
+        android:clickable="true"
+        android:visibility="gone"
+        style="@style/Fill">
+        <nl.plaatsoft.android.material.AppBarLayout
+            style="@style/Widget.Material3.AppBarLayout">
+            <ImageButton android:id="@+id/game_back_button"
+                android:src="@drawable/ic_arrow_left"
+                android:contentDescription="@string/app_bar_back_button"
+                style="@style/Widget.Material3.Button.IconButton" />
+
+            <TextView android:id="@+id/game_title_label"
+                style="@style/Widget.Material3.Toolbar.Title" />
+        </nl.plaatsoft.android.material.AppBarLayout>
+
+        <FrameLayout style="@style/Flex">
+            <include layout="@layout/view_error"
+                android:visibility="visible" />
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

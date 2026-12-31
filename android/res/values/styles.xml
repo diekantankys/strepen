@@ -281,25 +281,51 @@
         <item name="android:layout_marginTop">0dp</item>
     </style>
 
-    <!-- A Material 3 label tag that shows what vouchers pay for -->
-    <style name="VoucherTag">
+    <!-- A Material 3 label tag -->
+    <style name="Tag">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginLeft">8dp</item>
-        <item name="android:paddingLeft">6dp</item>
+        <item name="android:paddingLeft">8dp</item>
         <item name="android:paddingRight">8dp</item>
         <item name="android:paddingTop">2dp</item>
         <item name="android:paddingBottom">2dp</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:background">@drawable/tag_background</item>
-        <item name="android:drawableLeft">@drawable/ic_ticket</item>
-        <item name="android:drawablePadding">4dp</item>
-        <item name="android:drawableTint">?attr/colorOnSecondaryContainer</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textColor">?attr/colorOnSecondaryContainer</item>
         <item name="android:maxLines">1</item>
         <item name="android:visibility">gone</item>
+    </style>
+
+    <!-- A tag that shows what vouchers pay for -->
+    <style name="VoucherTag" parent="Tag">
+        <item name="android:layout_marginLeft">8dp</item>
+        <item name="android:paddingLeft">6dp</item>
+        <item name="android:drawableLeft">@drawable/ic_ticket</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:drawableTint">?attr/colorOnSecondaryContainer</item>
+    </style>
+
+    <!-- Games -->
+    <style name="GameCard" parent="Card">
+        <item name="android:foreground">?android:attr/selectableItemBackground</item>
+    </style>
+
+    <style name="GameImage">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:scaleType">centerCrop</item>
+        <item name="android:background">?attr/colorSurfaceContainerHighest</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="GameGamblingTag" parent="Tag">
+        <item name="android:layout_gravity">top|right</item>
+        <item name="android:layout_margin">12dp</item>
+        <item name="android:background">@drawable/tag_background</item>
+        <item name="android:backgroundTint">@color/tertiary_container_color</item>
+        <item name="android:textColor">@color/on_tertiary_container_color</item>
     </style>
 
     <!-- Stripe -->

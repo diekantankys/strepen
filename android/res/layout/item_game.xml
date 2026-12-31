@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/GameCard">
+    <FrameLayout android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <nl.plaatsoft.strepen.components.AspectRatioImageView android:id="@+id/game_image"
+            style="@style/GameImage" />
+
+        <TextView android:id="@+id/game_gambling_label"
+            android:text="@string/games_gambling_label"
+            style="@style/GameGamblingTag" />
+    </FrameLayout>
+
+    <LinearLayout style="@style/CardContent">
+        <TextView android:id="@+id/game_name_label"
+            style="@style/Title" />
+
+        <TextView android:id="@+id/game_description_label"
+            style="@style/Subtitle" />
+    </LinearLayout>
+</LinearLayout>

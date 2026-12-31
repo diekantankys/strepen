@@ -17,6 +17,7 @@ import java.util.function.Consumer;
 
 import android.content.Context;
 import android.util.Log;
+import android.webkit.CookieManager;
 
 import nl.plaatsoft.android.fetch.FetchDataTask;
 import nl.plaatsoft.android.fetch.FetchException;
@@ -208,6 +209,8 @@ public class Api {
         user = null;
         serverSettings = null;
         products = null;
+        // The games log in on the website in a webview, the next user must not get that session
+        CookieManager.getInstance().removeAllCookies(null);
     }
 
     // MARK: Cached data

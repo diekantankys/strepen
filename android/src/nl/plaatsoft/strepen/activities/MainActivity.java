@@ -37,11 +37,12 @@ public class MainActivity extends BaseActivity {
     private static final int TAB_POSTS = 0;
     private static final int TAB_STRIPE = 1;
     private static final int TAB_HISTORY = 2;
-    private static final int TAB_PROFILE = 3;
+    private static final int TAB_GAMES = 3;
+    private static final int TAB_PROFILE = 4;
     private static final int[] TAB_TITLES = {R.string.main_posts_title, R.string.main_stripe_title,
-        R.string.main_history_title, R.string.main_profile_title};
-    private static final int[] TAB_BUTTONS = {
-        R.id.main_posts_button, R.id.main_stripe_button, R.id.main_history_button, R.id.main_profile_button};
+        R.string.main_history_title, R.string.main_games_title, R.string.main_profile_title};
+    private static final int[] TAB_BUTTONS = {R.id.main_posts_button, R.id.main_stripe_button, R.id.main_history_button,
+        R.id.main_games_button, R.id.main_profile_button};
 
     private final OnBackPressedCallback backCallback = new OnBackPressedCallback(true) {
         @Override
@@ -85,6 +86,7 @@ public class MainActivity extends BaseActivity {
             profileTab.refresh(false);
         });
         historyTab = new HistoryTab(viewFlipper.getChildAt(TAB_HISTORY));
+        new GamesTab(viewFlipper.getChildAt(TAB_GAMES));
         profileTab = new ProfileTab(viewFlipper.getChildAt(TAB_PROFILE));
         bottomNavigation.setOnItemSelectedListener(item -> {
             for (var i = 0; i < TAB_BUTTONS.length; i++) {
