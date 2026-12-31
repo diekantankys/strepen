@@ -17,7 +17,7 @@
                         @if (App\Models\Setting::get('leaderboards_enabled') == 'true')
                             <a @class(['navbar-item', 'is-active' => Route::is('leaderboards')]) href="{{ route('leaderboards') }}" wire:navigate>@lang('layout.navbar.leaderboards')</a>
                         @endif
-                        <a @class(['navbar-item', 'is-active' => Route::is('games.*')]) href="{{ route('games.index') }}">@lang('layout.navbar.games')</a>
+                        @include('layouts.navbar-games')
                     </div>
 
                     <div class="navbar-end">
@@ -42,7 +42,7 @@
                         @if (App\Models\Setting::get('leaderboards_enabled') == 'true' || Auth::user()->manager)
                             <a @class(['navbar-item', 'is-active' => Route::is('leaderboards')]) href="{{ route('leaderboards') }}" wire:navigate>@lang('layout.navbar.leaderboards')</a>
                         @endif
-                        <a @class(['navbar-item', 'is-active' => Route::is('games.*')]) href="{{ route('games.index') }}">@lang('layout.navbar.games')</a>
+                        @include('layouts.navbar-games')
 
                         @if (Auth::user()->manager)
                             <div class="navbar-item has-dropdown is-hoverable">
