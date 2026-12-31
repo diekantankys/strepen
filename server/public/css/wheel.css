@@ -24,7 +24,7 @@
 #wheel-pointer { transform-origin: 240px 24px }
 .landed #wheel-disc > g:not(.hit) { filter: brightness(.55) }
 #wheel-disc > g { transition: filter .3s }
-.hit image { animation: prize-pop .5s ease-in-out infinite alternate }
+.hit .prize-photo { animation: prize-pop .5s ease-in-out infinite alternate }
 @keyframes prize-pop { from { scale: 1 } to { scale: 1.28 } }
 .won .wheel-machine { animation: wheel-cheer .6s ease-out }
 @keyframes wheel-cheer { 30% { transform: scale(1.05) rotate(1.5deg) } 60% { transform: scale(.99) rotate(-1deg) } }
@@ -73,16 +73,36 @@
     .wheel-details { margin: 14px 0; padding: 12px 0; font-size: .78rem }
     .wheel-details strong { font-size: 1.08rem }
 }
+/* The winner in large over the whole game */
+.winner { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: #120a22c9; overflow: hidden; animation: winner-fade .25s }
+.winner[hidden] { display: none }
+@keyframes winner-fade { from { opacity: 0 } }
+.winner-rays {
+    position: absolute; width: 220vmax; height: 220vmax; opacity: .3; animation: winner-turn 40s linear infinite;
+    background: repeating-conic-gradient(var(--color) 0 9deg, transparent 9deg 18deg); -webkit-mask: radial-gradient(#000, transparent 55%); mask: radial-gradient(#000, transparent 55%);
+}
+@keyframes winner-turn { to { transform: rotate(1turn) } }
+.winner-card { position: relative; width: min(100%, 760px); text-align: center; animation: message-pop .5s cubic-bezier(.2, 1.6, .4, 1) }
+.winner-photo { display: block; width: min(52vw, 40dvh, 340px); aspect-ratio: 1; margin: 0 auto; object-fit: cover; border: 6px solid #1d1230; border-radius: 34px; background: #fff4d6; box-shadow: 0 0 0 6px var(--color), 0 20px 50px #0009 }
+.winner-photo + .winner-name { margin: 26px 0 }
+.winner-text { margin-bottom: 24px; font-size: clamp(18px, 2.4vw, 28px); font-weight: 800; color: #6aefcc; text-shadow: 0 2px 8px #120a22; overflow-wrap: anywhere }
+.winner-text:empty { display: none }
+.winner-title { font-size: clamp(20px, 3vw, 34px); font-weight: 800; color: #6aefcc; text-shadow: 0 2px 8px #120a22; overflow-wrap: anywhere }
+.winner-name {
+    margin: 12px 0 34px; padding: .24em .4em .3em; border: 5px solid #1d1230; border-radius: 26px; background: var(--color); transform: rotate(-2deg);
+    font: italic 1000 var(--size, 80px)/1.08 'Arial Black', system-ui, sans-serif; letter-spacing: -.04em; overflow-wrap: anywhere;
+    color: #fff; paint-order: stroke fill; -webkit-text-stroke: .13em #1d1230; box-shadow: inset 0 -.1em #0003, inset 0 .07em #fff5, 0 14px 0 #1d1230, 0 30px 60px #0009; animation: winner-sway 1.6s ease-in-out infinite alternate;
+}
+@keyframes winner-sway { to { transform: rotate(2deg) scale(1.025) } }
+.winner-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px }
+.winner-actions .arcade-button { margin: 0 }
+.winner-actions button:not(.arcade-button) { padding: 11px 20px; border: 2px solid #fff5; border-radius: 12px; background: #251b39; color: var(--cream); font-weight: 750; cursor: pointer }
+.winner-actions button:not(.arcade-button):hover { background: #473354 }
+.winner-actions button[hidden] { display: none }
+.winner button:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
 @media (prefers-reduced-motion: reduce) {
     .wheel-page *, .wheel-page *::after { animation: none !important }
 }
-.prize-tile { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 3px; border: 2px solid #281732; border-radius: 9px; background: #45275f; flex-shrink: 0; cursor: pointer }
-.prize-tile img { display: block; width: 100%; height: 100% }
-.wheel-prizes .prize-tile { width: 36px; height: 36px; cursor: inherit }
-button.prize-tile:is(:hover, :focus-visible, .is-selected) { outline: 3px solid var(--bulma-link) }
-.prize-icon { position: relative }
-.prize-icons {
-    position: absolute; z-index: 20; top: calc(100% + 4px); left: 0;
-    display: grid; grid-template-columns: repeat(4, 2.5rem); gap: 9px; padding: 12px;
-    background: var(--bulma-scheme-main); border-radius: 12px; box-shadow: 0 6px 24px #0006;
-}
+.prize-tile { display: grid; grid-template: 100% / 100%; width: 2.5rem; height: 2.5rem; padding: 3px; border: 2px solid #281732; border-radius: 9px; background: #45275f; flex-shrink: 0 }
+.prize-tile img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 5px; background: #fff4d6 }
+.wheel-prizes .prize-tile { width: 36px; height: 36px }

@@ -7,6 +7,7 @@ window.strepenConfetti = function (owner, { icon, big, x, y }) {
     const height = window.innerHeight;
     const colors = ['#ffdc65', '#ff5669', '#23c9a1', '#3a9df0', '#f0569a', '#c7a6ff', '#fff4d6'];
     const between = (min, max) => min + Math.random() * (max - min);
+    // The middle of the image, photos do not have to be square
     const image = new Image();
     image.src = icon;
     canvas.className = 'wheel-confetti';
@@ -63,7 +64,10 @@ window.strepenConfetti = function (owner, { icon, big, x, y }) {
             context.translate(piece.x, piece.y);
             context.rotate(piece.turn);
             if (piece.prize) {
-                if (image.complete && image.naturalWidth) context.drawImage(image, -piece.size / 2, -piece.size / 2, piece.size, piece.size);
+                if (image.complete && image.naturalWidth) {
+                    const side = Math.min(image.naturalWidth, image.naturalHeight);
+                    context.drawImage(image, (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2, side, side, -piece.size / 2, -piece.size / 2, piece.size, piece.size);
+                }
             } else {
                 context.scale(1, Math.cos(time * piece.wobble));
                 context.fillStyle = piece.color;
@@ -75,4 +79,44 @@ window.strepenConfetti = function (owner, { icon, big, x, y }) {
         else canvas.remove();
     };
     requestAnimationFrame(frame);
+};
+
+// Long names get smaller letters
+window.strepenWinnerSize = function (name, largest) {
+    const length = Math.max(5, [...name].length);
+    return `clamp(30px, ${Math.min(15, 100 / length).toFixed(1)}vw, ${Math.max(46, Math.min(largest, 1050 / length)).toFixed()}px)`;
+};
+
+// Show what has won in large over the whole game, until it is closed or nobody does something
+window.strepenWinner = function (game, { image, color, title, text }) {
+    const dialog = game.querySelector('.winner');
+    const button = dialog.querySelector('button');
+    const name = dialog.querySelector('.winner-name');
+    dialog.querySelector('.winner-photo').src = image;
+    dialog.style.setProperty('--color', color);
+    name.style.setProperty('--size', window.strepenWinnerSize(title, 88));
+    name.textContent = title;
+    dialog.querySelector('.winner-text').textContent = text;
+    dialog.hidden = false;
+    button.focus({ preventScroll: true });
+
+    return new Promise(resolve => {
+        const close = () => {
+            clearTimeout(timer);
+            document.removeEventListener('keydown', key);
+            dialog.onclick = null;
+            dialog.hidden = true;
+            resolve();
+        };
+        const key = event => {
+            if (event.key === 'Escape') close();
+            // The button is the only thing to focus
+            if (event.key === 'Tab') event.preventDefault();
+        };
+        const timer = setTimeout(close, 8000);
+        document.addEventListener('keydown', key);
+        dialog.onclick = event => {
+            if (event.target === button || !event.target.closest('.winner-card')) close();
+        };
+    });
 };

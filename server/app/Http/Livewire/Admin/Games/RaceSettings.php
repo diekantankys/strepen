@@ -2,6 +2,8 @@
 
 namespace App\Http\Livewire\Admin\Games;
 
+use Illuminate\Support\Collection;
+
 class RaceSettings extends PaidGameSettings
 {
     private const MIN_RACERS = 2;
@@ -57,6 +59,25 @@ class RaceSettings extends PaidGameSettings
         if ($this->segments() == count($this->prizes)) {
             $this->shareEvenly();
         }
+    }
+
+    // The player picks the racer, so the best racer counts
+    protected function averagePayout(Collection $costs): float
+    {
+        return $costs->max('average');
+    }
+
+    // The more expensive the prize, the smaller the chance, so that every racer is worth picking
+    protected function balancedSegments(array $costs, float $budget): array
+    {
+        $segments = array_map(fn () => 1, $costs);
+        while (array_sum($segments) < 100) {
+            // Give the next percent to the racer that stays the least valuable with it
+            $values = array_map(fn ($count, $cost) => ($count + 1) * $cost, $segments, $costs);
+            $segments[array_keys($costs)[array_search(min($values), $values)]]++;
+        }
+
+        return $segments;
     }
 
     // Give every racer the same chance

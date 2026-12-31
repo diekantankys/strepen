@@ -24,24 +24,18 @@
                                     <select aria-label="{{ $text('product') }}" wire:model.live="prizes.{{ $index }}.product">
                                         <option value="">{{ $text('choose') }}</option>
                                         @foreach ($products as $item)
-                                            <option value="{{ $item->id }}">{{ $item->name }}</option>
+                                            <option value="{{ $item->id }}">{{ $item->name }} · {{ $money($item->price) }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                             </div>
-                            <div class="column is-narrow prize-icon" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
-                                <button type="button" class="prize-tile" style="background: {{ $colors[$index % count($colors)] }}" x-on:click="open = ! open" x-bind:aria-expanded="open"
-                                    aria-label="{{ $text('icon') }}: @lang('wheel.icons.'.$prize['icon'])" title="{{ $text('icon') }}">
-                                    <img src="/images/games/prizes/{{ $prize['icon'] }}.svg" alt="">
-                                </button>
-                                <div class="prize-icons" x-show="open" style="display: none;">
-                                    @foreach ($icons as $icon)
-                                        <button type="button" @class(['prize-tile', 'is-selected' => $icon === $prize['icon']]) aria-label="@lang('wheel.icons.'.$icon)" title="@lang('wheel.icons.'.$icon)"
-                                            wire:click="$set('prizes.{{ $index }}.icon', '{{ $icon }}')" x-on:click="open = false">
-                                            <img src="/images/games/prizes/{{ $icon }}.svg" alt="">
-                                        </button>
-                                    @endforeach
-                                </div>
+                            <div class="column is-narrow">
+                                @php($product = $products->firstWhere('id', $prize['product']))
+                                <span class="prize-tile" style="background: {{ $colors[$index % count($colors)] }}">
+                                    @if ($product)
+                                        <img src="/storage/products/{{ $product->image ?? App\Models\Setting::get('default_product_image') }}" alt="">
+                                    @endif
+                                </span>
                             </div>
                             <div class="column is-narrow">
                                 <input class="input @error('prizes.'.$index.'.amount') is-danger @enderror" type="number" style="width: 5rem;" aria-label="{{ $text('quantity') }}" title="{{ $text('quantity') }}"
@@ -68,7 +62,7 @@
                                 <button type="button" class="delete" aria-label="{{ $text('remove_prize') }}" title="{{ $text('remove_prize') }}" wire:click="removePrize({{ $index }})"></button>
                             </div>
                         </div>
-                        @foreach (['product', 'icon', 'amount', 'segments'] as $field)
+                        @foreach (['product', 'amount', 'segments'] as $field)
                             @error('prizes.'.$index.'.'.$field) <p class="help is-danger mb-3">{{ $message }}</p> @enderror
                         @endforeach
                     @endforeach
@@ -85,6 +79,37 @@
                     @endif
                 </div>
                 @unless ($freeOnly)
+                    <div class="notification mb-5">
+                        <p class="has-text-weight-bold">{{ $text('balance_title') }}</p>
+                        <p class="help mb-3">{{ $text('balance_help') }}</p>
+                        <label class="label is-small" for="payout">{{ $text('payout') }}</label>
+                        <div class="field has-addons mb-0">
+                            <div class="control has-icons-right">
+                                <input class="input @error('payout') is-danger @enderror" type="number" id="payout" style="width: 6rem;" min="10" max="100"
+                                    wire:model.live.debounce.300ms="payout">
+                                <span class="icon is-right">%</span>
+                            </div>
+                            <div class="control">
+                                <button type="button" class="button is-link" wire:click="balance" wire:loading.attr="disabled">{{ $text('balance_chances') }}</button>
+                            </div>
+                        </div>
+                        @error('payout') <p class="help is-danger">{{ $message }}</p> @enderror
+                        @if ($costs->isNotEmpty() && is_numeric($price) && $price > 0)
+                            @php($share = round($average / $price))
+                            <p class="mt-3">{{ $text('average_payout') }} · <b>{{ $money($average / 100) }}</b> (<b @class(['has-text-danger' => $share > 100])>{{ $share }}%</b>)</p>
+                            @if ($share > 100)
+                                <p class="has-text-danger">{{ $text('pot_loses') }}</p>
+                            @endif
+                        @endif
+                        @if ($suggestedPrice)
+                            <div class="is-flex is-align-items-center is-flex-wrap-wrap mt-2" style="gap: .5rem;">
+                                <span>{{ $text('suggested_price', ['percent' => (int) $payout]) }} · <b>{{ $money($suggestedPrice / 100) }}</b></span>
+                                @if (! is_numeric($price) || (int) round($price * 100) != $suggestedPrice)
+                                    <button type="button" class="button is-small" wire:click="useSuggestedPrice">{{ $text('use_price') }}</button>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
                     @foreach (['price' => 'price', 'maxDeficit' => 'deficit'] as $field => $label)
                         <div class="field">
                             <label class="label" for="{{ $field }}">{{ $text($label) }} ({{ App\Models\Setting::get('currency_symbol') }})</label>
@@ -120,11 +145,18 @@
                     @php($after = $totals['pot'] + round($price * 100) - $cost)
                     <hr>
                     <table class="table is-fullwidth">
+                        <tr>
+                            <th>{{ $text('prizes') }}</th>
+                            <th class="has-text-right">{{ $text('odds') }}</th>
+                            <th class="has-text-right">{{ $text('value') }}</th>
+                            <th class="has-text-right">{{ $text('average') }}</th>
+                        </tr>
                         @foreach ($costs as $prize)
                             <tr>
                                 <td>{{ $prize['name'] }}</td>
                                 <td class="has-text-right">{{ $prize['percent'] }}%</td>
                                 <td class="has-text-right"><x-money-format :money="$prize['cost'] / 100" /></td>
+                                <td class="has-text-right"><x-money-format :money="$prize['average'] / 100" /></td>
                             </tr>
                         @endforeach
                     </table>

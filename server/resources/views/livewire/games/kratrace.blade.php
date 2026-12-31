@@ -3,7 +3,7 @@
         <link rel="stylesheet" href="/css/{{ $style }}.css?v={{ filemtime(public_path('css/'.$style.'.css')) }}">
     @endforeach
     <div class="stage race-stage" wire:ignore.self data-race="idle"
-        data-texts="{{ json_encode(collect(['you', 'go', 'you_lead', 'leads', 'close', 'last', 'wins', 'practice_win', 'practice_loss'])->mapWithKeys(fn ($key) => [$key => __('race.'.$key)])) }}">
+        data-texts="{{ json_encode(collect(['you', 'go', 'you_lead', 'leads', 'close', 'last', 'wins', 'practice_win', 'practice_loss', 'your_racer'])->mapWithKeys(fn ($key) => [$key => __('race.'.$key)])->put('practice_result', __('wheel.practice_result'))) }}">
         <div wire:ignore>
             <canvas aria-hidden="true"></canvas>
             <div class="game-hud">
@@ -27,7 +27,7 @@
                 @foreach ($racers as $index => $racer)
                     <label @class(['race-card', 'is-locked' => ! $game->free_only && ! $racer['open']]) style="--color: {{ $racer['color'] }}" wire:key="racer-{{ $index }}">
                         <input type="radio" name="racer" value="{{ $index }}" @checked($index === 0)>
-                        <img src="/images/games/prizes/{{ $racer['icon'] }}.svg" alt="">
+                        <img src="{{ $racer['image'] }}" alt="">
                         <span>{{ $racer['amount'] }} × {{ $racer['name'] }}</span>
                         <strong>{{ $racer['chance'] }}%</strong>
                         @if (! $game->free_only && ! $racer['open'])
@@ -60,13 +60,15 @@
         </section>
     </div>
 
+    <x-game-winner />
+
     @if ($quote)
         @php($pick = $quote['prizes'][$quote['pick']])
         <x-game-purchase :item="__('race.payment', ['racer' => $pick['productName']])" :price="$quote['price'] / 100" :balance="$balance" :reason="$reason" :isKiosk="$isKiosk">
             <p class="wheel-caption">@lang('race.your_racer')</p>
             <ul class="wheel-prizes">
                 <li>
-                    <span class="prize-tile" style="background: {{ $colors[$quote['pick']] }}"><img src="/images/games/prizes/{{ $pick['icon'] }}.svg" alt=""></span>
+                    <span class="prize-tile" style="background: {{ $colors[$quote['pick']] }}"><img src="{{ $pick['image'] }}" alt=""></span>
                     <span class="wheel-prize">{{ $pick['amount'] }} × {{ $pick['productName'] }}</span>
                     <strong>{{ $racers[$quote['pick']]['chance'] ?? '?' }}%</strong>
                 </li>

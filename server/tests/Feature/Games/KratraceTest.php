@@ -6,6 +6,7 @@ use App\Http\Livewire\Admin\Games\RaceSettings;
 use App\Http\Livewire\Games\Kratrace;
 use App\Models\Game;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Voucher;
@@ -39,8 +40,8 @@ class KratraceTest extends TestCase
         $this->race->enabled = true;
         $this->race->max_deficit_cents = $deficit;
         $this->race->save();
-        $this->race->prizes()->create(['product_id' => $this->beer->id, 'amount' => 1, 'segments' => $beer, 'icon' => 'beer']);
-        $this->race->prizes()->create(['product_id' => $this->cola->id, 'amount' => 2, 'segments' => $cola, 'icon' => 'cola']);
+        $this->race->prizes()->create(['product_id' => $this->beer->id, 'amount' => 1, 'segments' => $beer]);
+        $this->race->prizes()->create(['product_id' => $this->cola->id, 'amount' => 2, 'segments' => $cola]);
     }
 
     private function race(int $pick, int $seed): Transaction
@@ -85,6 +86,27 @@ class KratraceTest extends TestCase
             ->call('shareEvenly')
             ->assertSet('prizes.0.segments', 17)->assertSet('prizes.5.segments', 16)
             ->assertSee('100%');
+    }
+
+    public function test_chances_are_balanced_with_the_current_product_prices(): void
+    {
+        $this->actingAs(User::factory()->manager()->create());
+        $beer = Product::factory()->create(['price' => 1]);
+        $wine = Product::factory()->create(['price' => 3]);
+        $settings = Livewire::test(RaceSettings::class)
+            ->call('balance')->assertHasErrors('prizes')
+            ->call('removePrize', 3)->call('removePrize', 2)
+            ->set('prizes.0.product', $beer->id)->set('prizes.1.product', $wine->id)
+            ->call('balance')->assertHasNoErrors()
+            ->assertSet('prizes.0.segments', 75)->assertSet('prizes.1.segments', 25);
+
+        // Both racers are worth 75 cents, which is 90% of 83 cents
+        $settings->call('useSuggestedPrice')->assertSet('price', '0.85');
+
+        $wine->price = 1;
+        $wine->save();
+        $settings->call('balance')->assertSet('prizes.0.segments', 50)->assertSet('prizes.1.segments', 50)
+            ->set('payout', 101)->call('balance')->assertHasErrors('payout');
     }
 
     public function test_only_the_chosen_racer_wins_a_voucher_and_the_odds_are_right(): void
@@ -145,11 +167,25 @@ class KratraceTest extends TestCase
         $this->enable();
         $this->race->free_only = true;
         $this->race->save();
-        Livewire::test(Kratrace::class)->assertSee(__('race.free_only_note'))->assertSee(__('race.practice'))
+        Livewire::test(Kratrace::class)->assertSee(__('wheel.free_only_note'))->assertSee(__('race.practice'))
             ->call('openPurchase', 0)->assertSet('quote', null)
             ->call('confirmPurchase');
         $this->assertDatabaseCount('transactions', 0);
         $this->get(route('games.index'))->assertSee(__('race.description_free'));
+    }
+
+    public function test_racers_are_the_photos_of_the_products(): void
+    {
+        $this->enable();
+        $this->beer->image = 'beer-photo.jpg';
+        $this->beer->save();
+
+        $component = Livewire::test(Kratrace::class);
+        $component->assertViewHas('racers', fn ($racers) => array_column($racers, 'image') === ['/storage/products/beer-photo.jpg', '/storage/products/'.Setting::get('default_product_image')]);
+        $component->assertSeeHtml('<img src="/storage/products/beer-photo.jpg"')
+            ->assertDontSeeHtml('/images/games/prizes/')
+            ->assertSeeHtml('class="winner-photo"')
+            ->call('openPurchase', 0)->assertSet('quote.prizes.0.image', '/storage/products/beer-photo.jpg');
     }
 
     public function test_kiosk_lets_a_chosen_user_pay(): void

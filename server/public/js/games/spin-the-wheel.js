@@ -54,7 +54,7 @@
         result.textContent = message;
         result.classList.toggle('won', won && !practice);
         hint.hidden = !won || practice;
-        actions.inert = false;
+        actions.inert = won;
         layout.classList.remove('spinning');
         layout.classList.add('landed');
         layout.classList.toggle('won', won);
@@ -69,6 +69,16 @@
                 x: wheel.left + wheel.width / 2,
                 y: Math.max(20, wheel.top + wheel.height * .1),
             });
+            // First show the prize on the wheel itself
+            await new Promise(resolve => setTimeout(resolve, reduced ? 0 : 1100));
+            if (!layout.isConnected) return;
+            await window.strepenWinner(layout.parentElement, {
+                image: slice.querySelector('image').getAttribute('href'),
+                color: slice.dataset.color,
+                title: slice.dataset.title,
+                text: practice ? layout.dataset.practice : message,
+            });
+            actions.inert = false;
         }
     }
 

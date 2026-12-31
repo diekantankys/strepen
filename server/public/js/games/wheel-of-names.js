@@ -14,7 +14,7 @@
     const options = find('#names-options');
     const auto = find('#names-auto');
     const note = find('.names-note');
-    const dialog = find('.names-winner');
+    const dialog = find('.winner');
     const sound = find('#sound');
     const texts = JSON.parse(layout.dataset.texts);
     const recent = JSON.parse(layout.dataset.recent);
@@ -209,7 +209,7 @@
         const name = names[landed.winner];
         dialog.style.setProperty('--color', colorOf(landed.winner));
         find('#winner-name').textContent = name;
-        find('#winner-name').style.setProperty('--size', `clamp(30px, ${min(15, 100 / max(5, [...name].length)).toFixed(1)}vw, ${max(46, min(120, 1050 / [...name].length)).toFixed()}px)`);
+        find('#winner-name').style.setProperty('--size', window.strepenWinnerSize(name, 120));
         find('#winner-remove').hidden = auto.checked;
         find('#winner-again').hidden = names.length - auto.checked < 2;
         dialog.hidden = false;
@@ -569,7 +569,7 @@
     find('#winner-remove').onclick = () => closeWinner(true);
     find('#winner-close').onclick = () => closeWinner();
     dialog.onclick = event => {
-        if (!event.target.closest('.names-winner-card')) closeWinner();
+        if (!event.target.closest('.winner-card')) closeWinner();
     };
     document.addEventListener('keydown', escape);
 
