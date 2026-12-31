@@ -16,7 +16,7 @@
             <p class="mb-5 has-text-centered">@lang('components.transaction_created_modal_new_balance'): <x-money-format :money="$transaction->user->balance"/></p>
 
             <div class="mb-5" style="max-width: 24rem; margin-left: auto; margin-right: auto;">
-                <x-products-amounts :products="$transaction->products()->orderByRaw('LOWER(name)')->get()" :totalPrice="$transaction->price" :createdAt="$transaction->created_at" />
+                <x-products-amounts :products="$transaction->products()->orderByRaw('LOWER(name)')->get()" :totalPrice="$transaction->price" :createdAt="$transaction->created_at" :vouchers="$transaction->voucherAmounts()" />
             </div>
         </div>
 

@@ -10,10 +10,13 @@ class ProductsAmounts extends Component
 
     public $totalPrice;
 
-    public function __construct($products, $totalPrice)
+    public $vouchers;
+
+    public function __construct($products, $totalPrice, $vouchers = [])
     {
         $this->products = $products;
         $this->totalPrice = $totalPrice;
+        $this->vouchers = $vouchers;
 
         // If product pivot prices are null and current prices are correct use them
         $firstProduct = $this->products->first();

@@ -14,6 +14,7 @@
             <a class="button" href="{{ route('admin.products.crud') }}" wire:navigate>@lang('admin/home.products')</a>
             <a class="button" href="{{ route('admin.inventories.crud') }}" wire:navigate>@lang('admin/home.inventories')</a>
             <a class="button" href="{{ route('admin.transactions.crud') }}" wire:navigate>@lang('admin/home.transactions')</a>
+            <a class="button" href="{{ route('admin.vouchers.crud') }}" wire:navigate>@lang('admin/home.vouchers')</a>
         </div>
     </div>
 @endcomponent

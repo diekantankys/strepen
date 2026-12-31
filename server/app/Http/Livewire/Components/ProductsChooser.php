@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Components;
 
 use App\Models\Product;
 use App\Models\Setting;
+use Livewire\Attributes\Reactive;
 
 class ProductsChooser extends InputComponent
 {
@@ -19,6 +20,10 @@ class ProductsChooser extends InputComponent
     public $includeInactive = false;
 
     public $sortBy = 'transactions_count';
+
+    // The amount of vouchers for each product id
+    #[Reactive]
+    public $vouchers = [];
 
     // State
     public $htmlInputId;

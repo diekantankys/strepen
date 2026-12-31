@@ -8,6 +8,7 @@ use App\Http\Livewire\Concerns\ManagesChooserValidation;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Models\Voucher;
 use Livewire\Component;
 
 class Item extends Component
@@ -23,6 +24,9 @@ class Item extends Component
     public $createdAtTime;
 
     public $selectedProducts = [];
+
+    // The amount of vouchers that is used for each product id
+    public $voucherAmounts = [];
 
     public $isEditing = false;
 
@@ -48,6 +52,7 @@ class Item extends Component
         $this->createdAtDate = $this->transaction->created_at->format('Y-m-d');
         $this->createdAtTime = $this->transaction->created_at->format('H:i:s');
 
+        $this->selectedProducts = [];
         foreach ($this->transaction->products as $product) {
             $selectedProduct = [];
             $selectedProduct['product_id'] = $product->id;
@@ -55,18 +60,70 @@ class Item extends Component
             $selectedProduct['amount'] = $product->pivot->amount;
             $this->selectedProducts[] = $selectedProduct;
         }
+
+        $this->voucherAmounts = $this->transaction->voucherAmounts()->all();
+    }
+
+    // Always start with the saved transaction when the edit modal opens
+    public function updatedIsEditing($isEditing)
+    {
+        if ($isEditing) {
+            $this->resetErrorBag();
+            $this->invalidInputs = [];
+            $this->transaction->refresh();
+            $this->mount();
+            $this->fitVoucherAmounts();
+        }
+    }
+
+    // Get the most vouchers that can be used for each selected product id
+    private function maxVoucherAmounts(): array
+    {
+        if ($this->transaction->type != Transaction::TYPE_TRANSACTION || $this->transaction->user_id == null) {
+            return [];
+        }
+
+        $available = Voucher::available($this->transaction->user_id)
+            ->groupBy('product_id')
+            ->map(fn ($vouchers) => $vouchers->sum('remaining'));
+        $used = $this->transaction->user_id == $this->oldUserId ? $this->transaction->voucherAmounts() : collect();
+
+        return collect($this->selectedProducts)
+            ->mapWithKeys(fn ($selectedProduct) => [$selectedProduct['product_id'] => min(
+                (int) $selectedProduct['amount'],
+                $available->get($selectedProduct['product_id'], 0) + $used->get($selectedProduct['product_id'], 0)
+            )])
+            ->filter(fn ($max) => $max > 0)
+            ->all();
+    }
+
+    private function fitVoucherAmounts(): void
+    {
+        foreach ($this->maxVoucherAmounts() as $productId => $max) {
+            $this->voucherAmounts[$productId] = min((int) ($this->voucherAmounts[$productId] ?? 0), $max);
+        }
     }
 
     public function inputValue($name, $value)
     {
+        // The choosers send their values to all transactions on the page
+        if (! $this->isEditing) {
+            return;
+        }
+
         if ($name == 'item_user') {
             $this->setInputInvalid('item_user', false);
-            $this->transaction->user_id = $value;
+            if ($this->transaction->user_id != $value) {
+                $this->transaction->user_id = $value;
+                $this->voucherAmounts = $value == $this->oldUserId ? $this->transaction->voucherAmounts()->all() : [];
+                $this->fitVoucherAmounts();
+            }
         }
 
         if ($name == 'item_products') {
             $this->setInputInvalid('item_products', false);
             $this->selectedProducts = $value;
+            $this->fitVoucherAmounts();
         }
     }
 
@@ -92,6 +149,13 @@ class Item extends Component
             $this->validateOnly('selectedProducts.*.product_id');
             $this->validateOnly('selectedProducts.*.price');
             $this->validateOnly('selectedProducts.*.amount');
+            $maxVoucherAmounts = $this->maxVoucherAmounts();
+            foreach ($maxVoucherAmounts as $productId => $max) {
+                $this->validate(
+                    ['voucherAmounts.'.$productId => 'nullable|integer|min:0|max:'.$max],
+                    attributes: ['voucherAmounts.'.$productId => __('admin/transactions.item.vouchers')]
+                );
+            }
 
             $selectedProducts = collect($this->selectedProducts)->map(function ($selectedProduct) {
                 $product = Product::findOrFail($selectedProduct['product_id']);
@@ -119,6 +183,7 @@ class Item extends Component
                     'amount' => $product->selectedAmount,
                 ]);
             }
+            $this->transaction->setVouchers(array_map('intval', array_intersect_key($this->voucherAmounts, $maxVoucherAmounts)));
 
             // Recalculate amounts of all products (Very slow)
             Product::chunk(50, function ($products) {
@@ -179,6 +244,13 @@ class Item extends Component
         unset($this->transaction->user);
         unset($this->transaction->products);
 
-        return view('livewire.admin.transactions.item');
+        $maxVoucherAmounts = $this->isEditing ? $this->maxVoucherAmounts() : [];
+
+        return view('livewire.admin.transactions.item', [
+            'maxVoucherAmounts' => $maxVoucherAmounts,
+            'voucherProducts' => count($maxVoucherAmounts) > 0
+                ? Product::withTrashed()->whereKey(array_keys($maxVoucherAmounts))->orderByRaw('LOWER(name)')->get()
+                : collect(),
+        ]);
     }
 }

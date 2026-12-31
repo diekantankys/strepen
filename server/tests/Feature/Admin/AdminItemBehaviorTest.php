@@ -88,6 +88,7 @@ class AdminItemBehaviorTest extends TestCase
         $this->actingAs($manager);
 
         Livewire::test(TransactionItem::class, ['transaction' => $transaction])
+            ->set('isEditing', true)
             ->dispatch('inputValue', 'item_user', $newUser->id)
             ->dispatch('inputValue', 'item_products', [
                 ['product_id' => $product->id, 'price' => 3.0, 'amount' => 3],

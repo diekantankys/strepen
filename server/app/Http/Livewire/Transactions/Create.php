@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Models\Voucher;
 use App\Notifications\NewTransaction;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
@@ -137,7 +138,12 @@ class Create extends Component
 
     public function render()
     {
-        return view('livewire.transactions.create')
+        $userId = Auth::id() == 1 ? $this->transaction->user_id : Auth::id();
+        $vouchers = $userId != null ? Voucher::available($userId) : collect();
+
+        return view('livewire.transactions.create', [
+            'vouchers' => $vouchers->groupBy('product_id')->map(fn ($vouchers) => $vouchers->sum('remaining'))->all(),
+        ])
             ->layout('layouts.app', ['title' => __('transactions.create.title')]);
     }
 }

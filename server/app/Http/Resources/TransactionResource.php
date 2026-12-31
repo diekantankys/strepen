@@ -32,6 +32,11 @@ class TransactionResource extends JsonResource
             'updated_at' => $this->when($request->user()->manager, $this->updated_at),
             'user' => new UserResource($this->whenLoaded('user')),
             'products' => ProductResource::collection($this->whenLoaded('products')),
+            'vouchers' => $this->whenLoaded('vouchers', fn () => $this->vouchers->map(fn ($voucher) => [
+                'id' => $voucher->id,
+                'product_id' => $voucher->product_id,
+                'amount' => $voucher->pivot->amount,
+            ])),
         ];
     }
 }

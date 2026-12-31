@@ -19,6 +19,7 @@ class AdminAccessTest extends TestCase
             'admin.products.crud',
             'admin.inventories.crud',
             'admin.transactions.crud',
+            'admin.vouchers.crud',
         ];
 
         foreach ($managerRoutes as $route) {

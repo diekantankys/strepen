@@ -9,6 +9,7 @@ use App\Http\Livewire\Admin\Posts\Crud as PostsCrud;
 use App\Http\Livewire\Admin\Products\Crud as ProductsCrud;
 use App\Http\Livewire\Admin\Transactions\Crud as TransactionsCrud;
 use App\Http\Livewire\Admin\Users\Crud;
+use App\Http\Livewire\Admin\Vouchers\Crud as VouchersCrud;
 use App\Http\Livewire\Auth\ForgotPassword;
 use App\Http\Livewire\Auth\Login;
 use App\Http\Livewire\Auth\ResetPassword;
@@ -78,6 +79,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/inventories', InventoriesCrud::class)->name('admin.inventories.crud');
 
         Route::get('/admin/transactions', TransactionsCrud::class)->name('admin.transactions.crud');
+
+        Route::get('/admin/vouchers', VouchersCrud::class)->name('admin.vouchers.crud');
     });
 
     // Admin routes

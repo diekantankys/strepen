@@ -271,7 +271,12 @@ components:
         id: { type: integer }
         type: { type: string, enum: [transaction, deposit, food, unknown] }
         name: { type: string }
-        price: { type: number, format: double }
+        price:
+          {
+            type: number,
+            format: double,
+            description: Total price without the products that are paid with vouchers.,
+          }
         created_at: { type: string, format: date-time }
         updated_at:
           { type: string, format: date-time, description: Manager-only. }
@@ -279,6 +284,16 @@ components:
         products:
           type: array
           items: { $ref: "#/components/schemas/Product" }
+        vouchers:
+          type: array
+          description: Vouchers that paid for a part of the products, they are used automatically.
+          items:
+            type: object
+            required: [id, product_id, amount]
+            properties:
+              id: { type: integer }
+              product_id: { type: integer }
+              amount: { type: integer }
     Notification:
       type: object
       required: [id, type, data, created_at]

@@ -14,6 +14,7 @@ return [
     'navbar.admin_products' => 'Producten',
     'navbar.admin_inventories' => 'Voorraden',
     'navbar.admin_transactions' => 'Transacties',
+    'navbar.admin_vouchers' => 'Vouchers',
     'navbar.admin_kiosk' => 'Kiosk',
     'navbar.games' => 'Spellen',
     'navbar.apps' => 'Download apps',

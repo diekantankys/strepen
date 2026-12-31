@@ -12,4 +12,5 @@ return [
     'products' => 'Producten',
     'inventories' => 'Voorraden',
     'transactions' => 'Transacties',
+    'vouchers' => 'Vouchers',
 ];

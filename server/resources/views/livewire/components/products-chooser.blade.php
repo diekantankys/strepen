@@ -26,9 +26,14 @@
                         <div class="card-image">
                             <div class="image is-square" style="background-image: url(/storage/products/{{ $product->image ?? App\Models\Setting::get('default_product_image') }});"></div>
 
-                            @if ($product->alcoholic)
+                            @if ($product->alcoholic || isset($vouchers[$product->id]))
                                 <div class="card-image-tags">
-                                    <span class="tag is-danger">{{ Str::upper(__('admin/products.item.alcoholic')) }}</span>
+                                    @if (isset($vouchers[$product->id]))
+                                        <span class="tag is-success">{{ Str::upper(__('components.products_chooser.vouchers', ['amount' => $vouchers[$product->id]])) }}</span>
+                                    @endif
+                                    @if ($product->alcoholic)
+                                        <span class="tag is-danger">{{ Str::upper(__('admin/products.item.alcoholic')) }}</span>
+                                    @endif
                                 </div>
                             @endif
                         </div>

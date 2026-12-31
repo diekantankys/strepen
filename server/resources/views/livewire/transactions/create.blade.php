@@ -19,7 +19,7 @@
             @error('transaction.name') <p class="help is-danger">{{ $message }}</p> @enderror
         </div>
 
-        <livewire:components.products-chooser name="products" :minor="Auth::user()->minor" bigMode="true" :invalid="$this->isInputInvalid('products')" wire:key="transactions-create-products-chooser" />
+        <livewire:components.products-chooser name="products" :minor="Auth::user()->minor" bigMode="true" :vouchers="$vouchers" :invalid="$this->isInputInvalid('products')" wire:key="transactions-create-products-chooser" />
 
         <div class="field">
             <div class="control">

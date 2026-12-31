@@ -16,7 +16,7 @@ class ApiTransactionsController extends ApiController
     // The relations of the transaction resource, with the product transaction counts to prevent N+1 queries
     private function resourceRelations(): array
     {
-        return ['user', 'products' => fn ($query) => $query->withCount('transactions')];
+        return ['user', 'products' => fn ($query) => $query->withCount('transactions'), 'vouchers'];
     }
 
     // Api transactions index route

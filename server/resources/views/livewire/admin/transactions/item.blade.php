@@ -5,7 +5,7 @@
 
             @if ($transaction->type == App\Models\Transaction::TYPE_TRANSACTION)
                 <p><i>@lang('admin/transactions.item.transaction_from', ['user.name' => $transaction->user != null ? $transaction->user->name : '?', 'transaction.created_at' => $transaction->created_at->format('Y-m-d H:i')])</i></p>
-                <x-products-amounts :products="$transaction->products()->orderByRaw('LOWER(name)')->get()" :totalPrice="$transaction->price" :createdAt="$transaction->created_at" />
+                <x-products-amounts :products="$transaction->products()->orderByRaw('LOWER(name)')->get()" :totalPrice="$transaction->price" :createdAt="$transaction->created_at" :vouchers="$transaction->voucherAmounts()" />
             @endif
 
             @if ($transaction->type == App\Models\Transaction::TYPE_DEPOSIT)
@@ -73,6 +73,27 @@
 
                     @if ($transaction->type == App\Models\Transaction::TYPE_TRANSACTION)
                         <livewire:components.products-chooser name="item_products" :initialProducts="$transaction->products" noMax="true" includeInactive="true" :invalid="$this->isInputInvalid('item_products')" wire:key="admin-transaction-{{ $transaction->id }}-products-chooser" />
+
+                        @if ($voucherProducts->isNotEmpty())
+                            <div class="field">
+                                <label class="label">@lang('admin/transactions.item.vouchers')</label>
+                                @foreach ($voucherProducts as $product)
+                                    <div class="media" style="align-items: center;" wire:key="admin-transaction-{{ $transaction->id }}-voucher-{{ $product->id }}">
+                                        <div class="media-content">
+                                            <label for="voucher_amount_{{ $product->id }}">{{ $product->name }}</label>
+                                            <p class="help mt-0">@lang('admin/transactions.item.vouchers_max', ['amount' => $maxVoucherAmounts[$product->id]])</p>
+                                            @error('voucherAmounts.'.$product->id) <p class="help is-danger">{{ $message }}</p> @enderror
+                                        </div>
+                                        <div class="media-right">
+                                            <input class="input @error('voucherAmounts.'.$product->id) is-danger @enderror" type="number" style="width: 6rem;"
+                                                min="0" max="{{ $maxVoucherAmounts[$product->id] }}" step="1" id="voucher_amount_{{ $product->id }}"
+                                                wire:model="voucherAmounts.{{ $product->id }}">
+                                        </div>
+                                    </div>
+                                @endforeach
+                                <p class="help">@lang('admin/transactions.item.vouchers_help')</p>
+                            </div>
+                        @endif
                     @endif
 
                     @if ($transaction->type == App\Models\Transaction::TYPE_DEPOSIT || $transaction->type == App\Models\Transaction::TYPE_PAYMENT)

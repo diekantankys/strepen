@@ -47,7 +47,11 @@ return [
     'products_chooser.minor' => 'There are less products available because you are a minor',
     'products_chooser.price' => 'Price',
     'products_chooser.amount' => 'Amount',
+    'products_chooser.vouchers' => ':amount× voucher',
     'products_chooser.empty_error' => 'You must select at least one product',
+
+    // Products Amounts blade component
+    'products_amounts.vouchers' => ':amount× voucher',
 
     // Transaction Type Chooser blade component
     'transaction_type_chooser_all' => 'All transactions',

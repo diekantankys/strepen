@@ -230,6 +230,13 @@ class User extends Authenticatable implements HasLocalePreference
         return $this->hasMany(Transaction::class);
     }
 
+    // A user has many vouchers
+    /** @return HasMany<Voucher, $this> */
+    public function vouchers(): HasMany
+    {
+        return $this->hasMany(Voucher::class);
+    }
+
     // A user has many notifications
     public function notifications()
     {

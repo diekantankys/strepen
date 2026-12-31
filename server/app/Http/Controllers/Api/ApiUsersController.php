@@ -82,7 +82,7 @@ class ApiUsersController extends ApiController
     public function showTransactions(Request $request, User $user)
     {
         $transactions = $this->getItems(Transaction::class, $user->transactions(), $request)
-            ->with(['user', 'products']) // For backwards compatability
+            ->with(['user', 'products', 'vouchers']) // For backwards compatability
             ->orderBy('created_at', 'DESC')
             ->paginate($this->getLimit($request))->withQueryString();
 

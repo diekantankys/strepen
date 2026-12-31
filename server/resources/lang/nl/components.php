@@ -47,7 +47,11 @@ return [
     'products_chooser.minor' => 'Er zijn minder producten beschikbaar omdat je minderjarig bent',
     'products_chooser.price' => 'Prijs',
     'products_chooser.amount' => 'Hoeveelheid',
+    'products_chooser.vouchers' => ':amount× voucher',
     'products_chooser.empty_error' => 'U moet minstens een product selecteren',
+
+    // Products Amounts blade component
+    'products_amounts.vouchers' => ':amount× voucher',
 
     // Transaction Type Chooser blade component
     'transaction_type_chooser_all' => 'Alle transacties',
