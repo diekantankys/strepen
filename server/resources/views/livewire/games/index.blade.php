@@ -6,7 +6,7 @@
             <a href="{{ route('games.flappy-bird') }}">
                 <div class="card">
                     <div class="card-image">
-                        <img src="/images/games/flappy-bird-preview.svg" alt="@lang('games.flappy_bird')" style="height: 220px; width: 100%; object-fit: cover; background: #1a1a2e; border-top-left-radius: 0.25rem; border-top-right-radius: 0.25rem; display: block;">
+                        <img src="/images/games/flappy-bird-preview.svg" alt="@lang('games.flappy_bird')" style="height: 220px; width: 100%; object-fit: contain; background: #1a1a2e url(/images/games/flappy-bird-scene.svg) center/cover; border-top-left-radius: 0.25rem; border-top-right-radius: 0.25rem; display: block;">
                     </div>
                     <div class="card-content">
                         <div class="media is-align-items-center">
@@ -24,13 +24,31 @@
             <a href="{{ route('games.crossy-road') }}">
                 <div class="card">
                     <div class="card-image">
-                        <img src="/images/games/crossy-road-preview.svg" alt="Kratje Hop" style="height: 220px; width: 100%; object-fit: cover; background: #8B5E3C; border-top-left-radius: 0.25rem; border-top-right-radius: 0.25rem; display: block;">
+                        <img src="/images/games/crossy-road-preview.svg" alt="Kratje Hop" style="height: 220px; width: 100%; object-fit: contain; background: #8B5E3C url(/images/games/crossy-road-scene.svg) center/cover; border-top-left-radius: 0.25rem; border-top-right-radius: 0.25rem; display: block;">
                     </div>
                     <div class="card-content">
                         <div class="media is-align-items-center">
                             <div class="media-content">
                                 <p class="title is-4 mb-1">Kratje Hop</p>
                                 <p class="subtitle is-6 has-text-grey">@lang('games.crossy_road_description')</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="column is-one-third-desktop is-half-tablet">
+            <a href="{{ route('games.minesweeper') }}">
+                <div class="card">
+                    <div class="card-image">
+                        <img src="/images/games/minesweeper-preview.svg" alt="@lang('games.minesweeper')" style="height: 220px; width: 100%; object-fit: contain; background: #674047 url(/images/games/minesweeper-scene.svg) center/cover; border-top-left-radius: 0.25rem; border-top-right-radius: 0.25rem; display: block;">
+                    </div>
+                    <div class="card-content">
+                        <div class="media is-align-items-center">
+                            <div class="media-content">
+                                <p class="title is-4 mb-1">@lang('games.minesweeper')</p>
+                                <p class="subtitle is-6 has-text-grey">@lang('games.minesweeper_description')</p>
                             </div>
                         </div>
                     </div>

@@ -16,6 +16,7 @@ use App\Http\Livewire\Balance;
 use App\Http\Livewire\Games\CrossyRoad;
 use App\Http\Livewire\Games\FlappyBird;
 use App\Http\Livewire\Games\Index as GamesIndex;
+use App\Http\Livewire\Games\Minesweeper;
 use App\Http\Livewire\Home;
 use App\Http\Livewire\Leaderboards;
 use App\Http\Livewire\Notifications;
@@ -37,6 +38,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/games', GamesIndex::class)->name('games.index');
     Route::get('/games/flappy-bird', FlappyBird::class)->name('games.flappy-bird');
     Route::get('/games/crossy-road', CrossyRoad::class)->name('games.crossy-road');
+    Route::get('/games/minesweeper', Minesweeper::class)->name('games.minesweeper');
 
     Route::get('/posts/{post}', Show::class)->name('posts.show');
 

@@ -1,0 +1,192 @@
+/* The arcade occupies the area below the fixed app navigation. */
+.section:has(> .arcade) { padding: 0 }
+.arcade {
+    --ink: #171328;
+    --cream: #fff5dc;
+    --accent: #ffce4d;
+    --depth: #d98627;
+    color: var(--cream);
+    background: var(--ink);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.arcade.flappy-bird { --accent: #ff89bc; --depth: #bc467c }
+.arcade.crossy-road { --accent: #62edc0; --depth: #239e89 }
+.arcade.minesweeper { --accent: #7cc8ff; --depth: #3577b8 }
+/* The clock stops during a pause, so the board may not be studied. */
+.minesweeper .stage[data-state=paused] canvas { visibility: hidden }
+.arcade-title {
+    text-align: center;
+    font: italic 1000 clamp(32px, 6vw, 82px)/1.1 'Arial Black', system-ui, sans-serif;
+    text-transform: uppercase;
+    color: var(--cream);
+    letter-spacing: -.055em;
+    paint-order: stroke fill;
+    -webkit-text-stroke: .095em var(--ink);
+    text-shadow: 0 .065em #e75573, 0 .13em var(--ink);
+}
+.arcade-button {
+    background: var(--accent);
+    box-shadow: 0 5px var(--depth), 0 8px #120e21;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px 26px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    line-height: 1.2;
+    font-weight: 900;
+    cursor: pointer;
+}
+.arcade-button::before {
+    content: '';
+    border-left: 13px solid;
+    border-block: 8px solid transparent;
+}
+.arcade-button:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px var(--depth), 0 4px #120e21;
+}
+.stage {
+    position: relative;
+    height: calc(100vh - 3.25rem);
+    height: calc(100dvh - var(--bulma-navbar-height, 3.25rem));
+    overflow: hidden;
+    touch-action: none;
+    isolation: isolate;
+}
+.stage canvas { width: 100%; height: 100%; display: block; cursor: pointer }
+.game-hud {
+    position: absolute;
+    z-index: 1;
+    inset: 14px 14px auto;
+    pointer-events: none;
+    display: flex;
+    gap: 8px;
+}
+.tool, .points {
+    border: 2px solid #ffffff42;
+    background: #171328eb;
+    color: var(--cream);
+    border-radius: 13px;
+    box-shadow: 0 3px #100d1c80;
+    padding: 10px;
+}
+.tool { display: grid; place-items: center; pointer-events: auto; width: 46px; height: 46px }
+.tool:hover { background: #473354 }
+.tool svg { width: 22px }
+#sound { margin-left: auto }
+#sound[aria-pressed=true] .off, #sound[aria-pressed=false] .on { display: none }
+.points {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    line-height: 42px;
+    font-weight: 800;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+#score { font-size: 1.7rem; font-weight: 950; color: white }
+#status:not(:empty) { color: #ffcf52; margin-left: 12px }
+#status.urgent { color: #ff8697 }
+#feedback {
+    pointer-events: none;
+    position: absolute;
+    top: 21%;
+    width: 100%;
+    text-align: center;
+    font-size: clamp(24px, 4vw, 52px);
+    font-weight: 950;
+    text-shadow: 0 3px #171328, 0 0 10px #171328;
+}
+.curtain {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse at center, #171328d9, #17132888 60%, #17132855);
+    text-align: center;
+    cursor: pointer;
+    padding: 12px;
+}
+.curtain img {
+    height: min(35dvh, 48vw, 320px);
+    animation: bob 3s ease-in-out infinite;
+    filter: drop-shadow(0 10px 2px #17132866);
+}
+@keyframes bob { 50% { transform: translateY(-6px) rotate(2deg) } }
+.curtain .arcade-title { font-size: clamp(32px, min(9vw, 9vh), 86px); color: var(--accent); text-shadow: 0 .065em var(--depth), 0 .13em var(--ink) }
+.curtain p { margin: 24px auto 0; max-width: 29em; font-weight: 650; color: white; text-shadow: 0 2px 6px var(--ink); text-wrap: balance }
+.curtain .arcade-button { min-width: 200px; margin-top: 26px }
+.stage:not([data-state=playing]) #pause,
+.stage:not([data-state=idle]) .intro,
+.stage:not([data-state=paused]) .break,
+.stage:is([data-state=playing], [data-state=ended]) .curtain,
+.stage[data-state=idle] .points { display: none }
+@media (max-width: 540px) {
+    .game-hud { inset: 9px 8px auto; gap: 5px }
+    .points { padding: 0 9px }
+    #score { font-size: 1.35rem }
+    #status:not(:empty) { margin-left: 7px; font-size: 14px }
+}
+@media (max-height: 570px) {
+    .curtain img { display: none }
+    .curtain p { font-size: 14px; margin-top: 14px }
+    .curtain .arcade-button { margin-top: 15px }
+    .curtain { padding-top: 53px }
+}
+@media (prefers-reduced-motion: reduce) {
+    .curtain img { animation: none }
+}
+.arcade .results .modal-card {
+    border: 2px solid #ffffff36;
+    border-radius: 22px;
+    box-shadow: 0 8px 0 var(--ink);
+}
+.results .modal-card-head, .results .modal-card-foot {
+    background: #211a34;
+    box-shadow: none;
+    padding: 18px 24px;
+}
+.results .modal-card-title {
+    font-style: italic;
+    font-weight: 1000;
+    color: var(--accent);
+    text-transform: uppercase;
+}
+.results .modal-card-body { background: #302643 }
+.final-score {
+    color: var(--cream);
+    font-weight: 800;
+    text-align: center;
+    margin: 14px 0;
+}
+.final-score strong {
+    display: block;
+    font-size: clamp(60px, 11vh, 90px);
+    font-weight: 950;
+    line-height: 1.1;
+    color: var(--accent);
+    text-shadow: 0 4px var(--depth), 0 8px var(--ink);
+}
+.results .title, .results .label, .results .modal-card-foot a,
+.results .table td, .results .table th, .results .table strong { color: var(--cream) }
+.results .table { background: transparent }
+.results .table td, .results .table th { border-color: #ffffff29 }
+.results .modal-card-foot { justify-content: space-between }
+.results .modal-card-foot a { font-weight: 700 }
+.results .modal-card-foot a:hover { text-decoration: underline }
+@media (max-width: 440px) {
+    .results .modal-card-foot { padding: 14px }
+    .results .arcade-button { font-size: .95rem; padding: 12px }
+}
+@media (max-width: 360px) {
+    .points { left: 44% }
+    .points #status:not(:empty) { font-size: 12px }
+}

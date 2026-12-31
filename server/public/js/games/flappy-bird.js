@@ -1,329 +1,294 @@
-(function () {
-    if (window._flappyBirdRunning) return;
-    window._flappyBirdRunning = true;
-
-    const canvas = document.getElementById('flappy-bird-canvas');
-    if (!canvas) return;
-
+strepenGame(({ canvas, stage, status, points, effect, flash, finish, state }) => {
     const ctx = canvas.getContext('2d');
-    const textStart = canvas.dataset.textStart || 'Press SPACE or tap to start';
-
-    let W = 0;
-    let H = 0;
-    let GROUND_Y = 0;
-
-    // Physics constants expressed as per-second rates, scaled to canvas dimensions.
-    // Converted from original per-frame values (60fps):
-    //   GRAVITY   = H * 0.00078 / frame  ->  H * 0.00078 * 60^2 = H * 2.808 px/s^2
-    //   FLAP_VY   = H * -0.0194 / frame  ->  H * -0.0194 * 60   = H * -1.164 px/s (impulse)
-    //   PIPE_SPEED = W * 0.005 / frame   ->  W * 0.005 * 60      = W * 0.30 px/s
-    let GRAVITY, FLAP_VY, PIPE_W, PIPE_GAP, PIPE_SPEED, PIPE_INTERVAL;
-
-    let state = 'idle';
-    let score = 0;
-    let pipeTimer = 0;
-    let groundOffset = 0;
-    let bird, pipes, deathTimer;
-    let lastTime = null;
-
-    function updateScales() {
-        GROUND_Y = H * 0.87;
-
-        GRAVITY       = H * 2.808;   // px/s^2
-        FLAP_VY       = H * -1.164;  // px/s (instantaneous velocity impulse)
-        PIPE_W        = W * 0.081;
-        PIPE_GAP      = H * 0.333;
-        PIPE_SPEED    = W * 0.30;    // px/s
-        PIPE_INTERVAL = 1.5;         // seconds between pipe spawns
-    }
+    // Keep vertical physics constant on rotation. Gate positions are relative to the player.
+    const height = 720;
+    const floor = 654;
+    const radius = 19;
+    const gateWidth = 68;
+    let width, playerX, sky, skyline;
+    let y, velocity, gates, scroll, score, caps, clock, flapTime, particles;
 
     function reset() {
-        state = 'idle';
-        score = 0;
-        pipeTimer = 0;
-        groundOffset = 0;
-        lastTime = null;
-        bird = { x: W * 0.15, y: H / 2, vy: 0 };
-        pipes = [];
-        clearTimeout(deathTimer);
+        y = 340;
+        velocity = score = caps = clock = scroll = flapTime = 0;
+        gates = [];
+        particles = [];
     }
 
     function flap() {
-        if (state === 'dead') return;
-        if (state === 'idle') state = 'playing';
-        bird.vy = FLAP_VY;
+        velocity = -418;
+        flapTime = clock;
+        effect(220, 570);
+        burst(5, '#ffb2da');
     }
 
-    document.addEventListener('keydown', function (e) {
-        if (e.code === 'Space' || e.code === 'ArrowUp') {
-            e.preventDefault();
+    function start() {
+        y = 340;
+        flap();
+        addGate(312);
+        showCaps();
+    }
+
+    function showCaps() {
+        status.textContent = caps === 3 ? stage.dataset.shield : '●'.repeat(caps) + '○'.repeat(3 - caps);
+    }
+
+    function addGate(distance) {
+        const last = gates.at(-1);
+        const difficulty = Math.min(1, score / 30);
+        const delta = (Math.random() * 2 - 1) * (125 + 55 * difficulty);
+        const center = last ? Math.max(204, Math.min(465, last.center + delta)) : 325;
+        gates.push({ distance, center, gap: 226 - difficulty * 66 });
+    }
+
+    function burst(count, color) {
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x: playerX - 10, y, color, life: .45,
+                vx: Math.random() * 280 - 220, vy: Math.random() * 320 - 190,
+            });
+        }
+    }
+
+    function step(dt) {
+        velocity = Math.min(670, velocity + 1350 * dt);
+        y += velocity * dt;
+        if (y < radius) { y = radius; velocity = 0; }
+        if (y >= floor - radius) {
+            y = floor - radius;
+            if (caps < 3) return finish();
+            useShield();
             flap();
         }
-    });
-    canvas.addEventListener('click', flap);
-    canvas.addEventListener('touchstart', function (e) {
-        e.preventDefault();
-        flap();
-    }, { passive: false });
-    canvas.addEventListener('touchmove', function (e) {
-        e.preventDefault();
-    }, { passive: false });
 
-    function spawnPipe() {
-        const minTop = H * 0.13;
-        const maxTop = GROUND_Y - PIPE_GAP - (H * 0.13);
-        const topH = Math.floor(Math.random() * (maxTop - minTop) + minTop);
-        pipes.push({ x: W + PIPE_W, topH: topH, passed: false });
+        const speed = 208 + Math.min(score, 30) * 2.8;
+        scroll += speed * dt;
+        for (const gate of gates) {
+            gate.distance -= speed * dt;
+            const dx = Math.abs(gate.distance);
+            const dy = Math.abs(y - gate.center);
+            if (!gate.collected && caps < 3 && dx * dx + dy * dy < 39 * 39) {
+                gate.collected = true;
+                caps++;
+                burst(16, '#ffda59');
+                effect(650, 1400);
+                if (caps === 3) flash(stage.dataset.shield);
+                showCaps();
+            }
+
+            // The bottle necks narrow towards the opening.
+            const inset = gate.gap / 2 - dy;
+            const halfWidth = inset > -66 ? 21 : gateWidth / 2;
+            if (!gate.broken && dx < halfWidth + radius && inset < radius) {
+                if (caps < 3) {
+                    burst(25, '#ff6999');
+                    return finish();
+                }
+                gate.broken = true;
+                useShield();
+            }
+            if (!gate.passed && gate.distance < -halfWidth - radius) {
+                gate.passed = true;
+                points(++score);
+                effect(380, 720);
+            }
+        }
+        if (gates[0].distance < -playerX - gateWidth) gates.shift();
+        const last = gates.at(-1);
+        if (last.distance < width - playerX + gateWidth) addGate(last.distance + 304);
     }
 
-    function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
-        return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
-    }
-
-    function hitsPipe(pipe) {
-        const size = H * 0.066;
-        const bx = bird.x - size / 2, by = bird.y - size / 2;
-        const safeW = PIPE_W - (W * 0.012);
-
-        return rectsOverlap(bx, by, size, size, pipe.x + (W * 0.006), 0, safeW, pipe.topH)
-            || rectsOverlap(bx, by, size, size, pipe.x + (W * 0.006), pipe.topH + PIPE_GAP, safeW, H);
-    }
-
-    function die() {
-        if (state === 'dead') return;
-
-        state = 'dead';
-        const finalScore = score;
-        deathTimer = setTimeout(function () {
-            Livewire.dispatch('gameOver', [finalScore]);
-        }, 700);
+    function useShield() {
+        caps = 0;
+        showCaps();
+        burst(25, '#89fff0');
+        flash(stage.dataset.hit);
+        effect(1400, 360, .25);
     }
 
     function update(dt) {
-        if (state === 'playing') {
-            bird.vy += GRAVITY * dt;
-            bird.y  += bird.vy * dt;
-
-            const radius = H * 0.033;
-            if (bird.y + radius >= GROUND_Y) { bird.y = GROUND_Y - radius; die(); return; }
-            if (bird.y - radius <= 0) { bird.y = radius; bird.vy = 0; }
-
-            for (let i = pipes.length - 1; i >= 0; i--) {
-                const p = pipes[i];
-                p.x -= PIPE_SPEED * dt;
-                if (!p.passed && bird.x > p.x + PIPE_W / 2) { p.passed = true; score++; }
-                if (hitsPipe(p)) { die(); return; }
-                if (p.x + PIPE_W < 0) pipes.splice(i, 1);
-            }
-
-            pipeTimer += dt;
-            if (pipeTimer >= PIPE_INTERVAL) {
-                pipeTimer -= PIPE_INTERVAL;
-                spawnPipe();
-            }
-            groundOffset = (groundOffset + PIPE_SPEED * dt) % (W * 0.037);
-
-        } else if (state === 'idle') {
-            bird.y = H / 2 + Math.sin(Date.now() / 350) * (H * 0.033);
+        clock += dt;
+        particles = particles.filter(p => {
+            p.life -= dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy += 480 * dt;
+            return p.life > 0;
+        });
+        if (state() === 'idle') {
+            scroll += dt * 48;
+            y = 350 + Math.sin(clock * 3) * 15;
+        }
+        // Substeps keep taps, collisions and scoring consistent at lower frame rates.
+        while (state() === 'playing' && dt > 0) {
+            const slice = Math.min(dt, 1 / 120);
+            step(slice);
+            dt -= slice;
         }
     }
 
-    function drawPipe(pipe) {
-        const CAP_H = H * 0.05, CAP_EXTRA = W * 0.01;
-        ctx.fillStyle = '#5ea832';
-        ctx.fillRect(pipe.x, 0, PIPE_W, pipe.topH - CAP_H);
-        ctx.fillStyle = '#4c8c27';
-        ctx.fillRect(pipe.x - CAP_EXTRA, pipe.topH - CAP_H, PIPE_W + CAP_EXTRA * 2, CAP_H);
-        ctx.fillStyle = '#4c8c27';
-        ctx.fillRect(pipe.x - CAP_EXTRA, pipe.topH + PIPE_GAP, PIPE_W + CAP_EXTRA * 2, CAP_H);
-        ctx.fillStyle = '#5ea832';
-        ctx.fillRect(pipe.x, pipe.topH + PIPE_GAP + CAP_H, PIPE_W, H);
+    function rect(c, color, x, y, w, h) {
+        c.fillStyle = color;
+        c.fillRect(x, y, w, h);
     }
 
-    function drawBird() {
-        // Tilt angle based on vertical speed, normalized to canvas height so it
-        // feels consistent across portrait/landscape. Factor 0.54/H is derived
-        // from the original per-frame constant (0.09 * 360/H) divided by 60fps.
-        const angle = state === 'dead'
-            ? Math.PI / 3
-            : Math.max(-Math.PI / 6, Math.min(Math.PI / 2.5, bird.vy * (0.54 / H)));
+    function circle(x, y, r, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+    }
 
-        const rBase = H * 0.038;
+    function resize(w, h) {
+        width = height * w / h;
+        playerX = Math.min(width * .26, 370);
+        ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+        sky = ctx.createLinearGradient(0, 0, 0, floor);
+        sky.addColorStop(0, '#30235d');
+        sky.addColorStop(.46, '#a64c96');
+        sky.addColorStop(.8, '#ff9067');
+        sky.addColorStop(1, '#ffc868');
 
+        // Cache a seamless row of gabled student houses and their lit windows.
+        skyline = document.createElement('canvas');
+        skyline.width = 1200;
+        skyline.height = 260;
+        const c = skyline.getContext('2d');
+        for (let i = 0; i < 15; i++) {
+            const x = i * 80;
+            const top = 65 + i * 71 % 115;
+            const wall = ['#382654', '#4b326c', '#392b60', '#54326b'][i % 4];
+            rect(c, wall, x, top, 80, 260);
+            for (let j = 0; j < 4; j++) rect(c, wall, x + 8 + j * 8, top - 12 * (j + 1), 64 - j * 16, 13);
+            rect(c, '#f58676', x + 36, top - 27, 8, 15);
+            for (let row = top + 8; row < 245; row += 32) {
+                for (let col = 10; col < 76; col += 23) {
+                    rect(c, (row + col) % 7 < 3 ? '#ffb775' : '#2d204d', x + col, row, 12, 19);
+                    rect(c, wall, x + col, row + 6, 12, 2);
+                }
+            }
+        }
+    }
+
+    function backdrop() {
+        rect(ctx, sky, 0, 0, width, height);
+        for (let i = 0; i < width / 10; i++) {
+            const x = (i * 197 + width - scroll * .025 % width) % width;
+            const y = (i * i * 19 + i * 113) % 431;
+            circle(x, y, 1.3 + .8 * Math.sin(clock * 2 + i), '#ffefce');
+        }
+        const moon = width * .74;
+        circle(moon, 172, 87, '#ffce9022');
+        circle(moon, 172, 68, '#ffce9033');
+        circle(moon, 172, 54, '#ffe6ad');
+        for (let layer = 1; layer <= 2; layer++) {
+            ctx.globalAlpha = layer === 1 ? .35 : 1;
+            const period = layer === 1 ? 820 : 1200;
+            for (let x = -(scroll * layer * .13) % period; x < width; x += period) {
+                ctx.drawImage(skyline, x, floor - 310 + layer * 24, period + 1, 268);
+            }
+        }
+        rect(ctx, '#291e4d', 0, floor, width, height - floor);
+        rect(ctx, '#ffa38b', 0, floor, width, 4);
+        for (let i = 0; i < width / 6; i++) {
+            const x = (i * 73 + width - scroll * .65 % width) % width;
+            rect(ctx, i % 4 ? '#664383' : '#e47389', x, floor + 8 + i * 31 % 58, 12 + Math.sin(clock * 3 + i) * 9, 3);
+        }
+    }
+
+    function bottle(x, tip, direction) {
         ctx.save();
-        ctx.translate(bird.x, bird.y);
-        ctx.rotate(angle);
+        ctx.translate(x, tip);
+        ctx.scale(1, direction);
+        ctx.strokeStyle = '#181831';
+        ctx.lineWidth = 5;
+        ctx.fillStyle = '#167869';
+        ctx.fill(new Path2D('M-16 7H16V53C16 73 34 68 34 98V520H-34V98C-34 68-16 73-16 53Z'));
+        ctx.stroke(new Path2D('M-16 7H16V53C16 73 34 68 34 98V520H-34V98C-34 68-16 73-16 53Z'));
+        rect(ctx, '#0f4e53', 15, 86, 15, 440);
+        rect(ctx, '#66deab', -10, 12, 6, 41);
+        rect(ctx, '#54c999', -26, 89, 8, 425);
+        rect(ctx, '#ffeab5', -32, 126, 64, 87);
+        rect(ctx, '#ed565d', -32, 132, 64, 5);
+        rect(ctx, '#ed565d', -32, 203, 64, 5);
+        circle(0, 170, 23, '#ed565d');
+        ctx.fillStyle = '#fff2c4';
+        ctx.fill(new Path2D('M-2 152-13 174H-2L-5 188 13 166H3L8 152Z'));
+        rect(ctx, '#ffca4b', -21, 0, 42, 16);
+        ctx.strokeRect(-21, 0, 42, 16);
+        for (let i = -14; i <= 14; i += 7) rect(ctx, '#b36630', i, 6, 3, 8);
+        ctx.restore();
+    }
 
-        ctx.fillStyle = '#f09000';
-        ctx.beginPath();
-        ctx.moveTo(rBase * 0.85, -rBase * 0.14);
-        ctx.lineTo(rBase * 1.5, -rBase * 0.35);
-        ctx.lineTo(rBase * 1.5, rBase * 0.14);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#c07000';
-        ctx.lineWidth = rBase * 0.07;
-        ctx.stroke();
+    function drawPlayer() {
+        ctx.save();
+        ctx.translate(playerX, y);
+        ctx.rotate(state() === 'ended' ? 1.3 : velocity * .00085);
+        if (caps === 3) {
+            circle(0, 0, 38, '#8ffff537');
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#a4ffef';
+            ctx.stroke();
+        }
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#221634';
+        ctx.lineJoin = 'round';
+        function shape(path, color) {
+            const outline = new Path2D(path);
+            ctx.fillStyle = color;
+            ctx.fill(outline);
+            ctx.stroke(outline);
+        }
+        ctx.save();
+        ctx.translate(-14, 5);
+        ctx.rotate(.3 + .58 * Math.cos((clock - flapTime) * 18));
+        shape('M0 0Q-5-7-31-9Q-30-2-24 0Q-29 5-18 7Q-15 16 0 7Z', '#fff4dc');
+        ctx.restore();
 
-        ctx.fillStyle = '#e0579a';
-        ctx.beginPath();
-        ctx.ellipse(-rBase * 0.35, rBase * 0.28, rBase * 0.71, rBase * 0.35, -0.4, 0, Math.PI * 2);
-        ctx.fill();
+        shape('M-8-22H8V-16Q18-13 18-5V20Q18 26 12 26H-12Q-18 26-18 20V-5Q-18-13-8-16Z', '#ed092c');
+        ctx.fillStyle = '#940520';
+        ctx.fill(new Path2D('M8-14Q16-9 16-4V19Q16 24 11 24H-12L9 20Z'));
+        rect(ctx, '#ffb2b6', -15, -5, 2, 20);
+        shape('M-10-29H10V-20H-10Z', '#ffce39');
+        for (let x = -6; x <= 6; x += 4) rect(ctx, '#a15817', x, -27, 2, 4);
 
-        ctx.fillStyle = '#ff69b4';
-        ctx.beginPath();
-        ctx.arc(0, 0, rBase, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#cc3a82';
-        ctx.lineWidth = rBase * 0.1;
-        ctx.stroke();
-
-        ctx.fillStyle = 'white';
-        ctx.beginPath();
-        ctx.arc(rBase * 0.5, -rBase * 0.35, rBase * 0.42, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#111';
-        ctx.beginPath();
-        ctx.arc(rBase * 0.64, -rBase * 0.35, rBase * 0.21, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = 'white';
-        ctx.beginPath();
-        ctx.arc(rBase * 0.71, -rBase * 0.46, rBase * 0.08, 0, Math.PI * 2);
-        ctx.fill();
-
+        // Keep the label legible in motion with a close-up of the pink duck.
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffdb26';
+        shape('M-8-9H10Q14-9 14-5V15Q14 19 10 19H-8Q-12 19-12 15V-5Q-12-9-8-9Z', '#14121e');
+        ctx.fillStyle = '#ff008d';
+        ctx.fill(new Path2D('M-8 12Q-4 9-7 0L-9-5L-4-4L-1-8L1-5Q10-6 7 9L5 12L8 18H-2L-3 13Z'));
+        for (const x of [-2, 5]) {
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.ellipse(x, 2, 3, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            circle(x + 1, 3, 1.5, '#14121e');
+        }
+        ctx.strokeStyle = '#14121e';
+        ctx.lineWidth = 1.2;
+        shape('M-6 8Q1 8 7 6Q14 1 11 9Q9 13-1 12L-7 14Z', '#ff8b16');
         ctx.restore();
     }
 
     function draw() {
-        const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-        sky.addColorStop(0, '#5bbcd6');
-        sky.addColorStop(1, '#80d0e0');
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, W, GROUND_Y);
-
-        for (const p of pipes) drawPipe(p);
-
-        ctx.fillStyle = '#ded895';
-        ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
-        ctx.fillStyle = '#8fcc55';
-        ctx.fillRect(0, GROUND_Y, W, H * 0.06);
-
-        ctx.strokeStyle = 'rgba(0,0,0,0.08)';
-        ctx.lineWidth = 1;
-        const step = W * 0.037;
-        for (let i = -1; i < W / step + 2; i++) {
-            const x = (i * step - groundOffset + W * 2) % (W + step);
-            ctx.beginPath();
-            ctx.moveTo(x - step / 2, GROUND_Y + (H * 0.06));
-            ctx.lineTo(x + step / 2, GROUND_Y);
-            ctx.stroke();
+        backdrop();
+        for (const gate of gates) {
+            if (gate.broken) continue;
+            const x = playerX + gate.distance;
+            bottle(x, gate.center - gate.gap / 2, -1);
+            bottle(x, gate.center + gate.gap / 2, 1);
+            if (!gate.collected && caps < 3) {
+                circle(x, gate.center, 23, '#ffdd5866');
+                circle(x, gate.center, 16, '#542350');
+                circle(x, gate.center, 13, '#ffca36');
+                circle(x, gate.center, 9, '#e58d29');
+                circle(x, gate.center, 6 + Math.sin(clock * 5), '#fff3a8');
+            }
         }
-
-        drawBird();
-
-        if (state === 'playing' || state === 'dead') {
-            ctx.font = `bold ${Math.floor(H * 0.12)}px system-ui, sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.lineWidth = Math.max(2, H * 0.011);
-            ctx.lineJoin = 'round';
-            ctx.strokeStyle = 'rgba(0,0,0,0.4)';
-            ctx.strokeText(score, W / 2, H * 0.14);
-            ctx.fillStyle = 'white';
-            ctx.fillText(score, W / 2, H * 0.14);
-        }
-
-        if (state === 'idle') {
-            const fontSize = Math.max(12, Math.floor(H * 0.05));
-            ctx.font = `bold ${fontSize}px system-ui, sans-serif`;
-            const textW = ctx.measureText(textStart).width;
-            const padX = W * 0.04, padY = H * 0.025;
-            const boxW = textW + padX * 2;
-            const boxH = fontSize + padY * 2;
-            const boxX = W / 2 - boxW / 2;
-            const boxY = H / 2 + (H * 0.04);
-            ctx.fillStyle = 'rgba(0,0,0,0.45)';
-            roundRect(boxX, boxY, boxW, boxH, 10);
-            ctx.fillStyle = 'white';
-            ctx.textAlign = 'center';
-            ctx.fillText(textStart, W / 2, boxY + padY + fontSize * 0.85);
-        }
+        for (const p of particles) circle(p.x, p.y, p.life * 11, p.color);
+        if (state() !== 'idle') drawPlayer();
     }
 
-    function roundRect(x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.lineTo(x + w - r, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-        ctx.lineTo(x + w, y + h - r);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        ctx.lineTo(x + r, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-        ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y);
-        ctx.closePath();
-        ctx.fill();
-    }
-
-    function resizeCanvas() {
-        const container = document.getElementById('game-container');
-        if (!container) return;
-
-        const targetWidth = container.clientWidth;
-        const targetHeight = container.clientHeight;
-        if (targetWidth === 0 || targetHeight === 0) return;
-
-        const portrait = targetHeight > targetWidth;
-        const aspectW = portrait ? 9 : 16;
-        const aspectH = portrait ? 16 : 9;
-
-        let finalW = targetWidth;
-        let finalH = targetWidth * (aspectH / aspectW);
-
-        if (finalH > targetHeight) {
-            finalH = targetHeight;
-            finalW = targetHeight * (aspectW / aspectH);
-        }
-
-        W = Math.floor(finalW);
-        H = Math.floor(finalH);
-
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = W * dpr;
-        canvas.height = H * dpr;
-        canvas.style.width = W + 'px';
-        canvas.style.height = H + 'px';
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        updateScales();
-        if (state === 'idle') reset();
-    }
-
-    updateScales();
-    reset();
-    resizeCanvas();
-
-    window.addEventListener('resize', resizeCanvas);
-    window.addEventListener('load', resizeCanvas);
-
-    document.addEventListener('livewire:load', function () {
-        resizeCanvas();
-    });
-    document.addEventListener('livewire:navigated', function () {
-        resizeCanvas();
-    });
-
-    function loop(timestamp) {
-        // Cap dt at 50ms so a tab losing focus for a while doesn't cause a physics jump.
-        const dt = lastTime !== null ? Math.min((timestamp - lastTime) / 1000, 0.05) : 0;
-        lastTime = timestamp;
-        update(dt);
-        draw();
-        requestAnimationFrame(loop);
-    }
-
-    requestAnimationFrame(loop);
-
-    window.addEventListener('game-restart', function () {
-        reset();
-    });
-})();
+    return { reset, start, resize, update, draw, keys: ['Space', 'ArrowUp'], key: flap, tap: flap };
+});

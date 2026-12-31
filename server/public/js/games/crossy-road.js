@@ -1,788 +1,371 @@
-(function () {
-    if (window._crossyRoadRunning) return;
-    window._crossyRoadRunning = true;
+strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 80);
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    scene.background = new THREE.Color(0x84ccb6);
+    scene.add(new THREE.HemisphereLight(0xfffaff, 0xcbacdc, .59));
+    const sun = new THREE.DirectionalLight(0xffedd0, .58);
+    sun.position.set(-6, 12, 4);
+    scene.add(sun);
 
-    var container = document.getElementById('game-container');
-    if (!container) return;
+    // All scenery, traffic and characters use one batch of coloured blocks.
+    const blocks = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshLambertMaterial(), 6000);
+    const transform = new THREE.Object3D();
+    const tint = new THREE.Color();
+    blocks.frustumCulled = false;
+    blocks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    // Three r128 allocates instance colours from the current count on the first write.
+    blocks.setColorAt(0, tint);
+    scene.add(blocks);
 
-    // --- Constants ---
-    var TILE       = 1;
-    var WORLD_HALF = 6;
-    var HOP_DUR    = 0.18;
-    var HOP_H      = 0.5;
-    var SWIPE_MIN  = 25;
-    var RESTING_Y  = 0.5;
-    var LOOK_AHEAD = 20;
-    var GROUND_W   = 60;  // ground wider than any screen extent so terrain fills edge-to-edge
-    var IDLE_WARN  = 2;  // seconds idle before countdown appears
-    var IDLE_LIMIT = 7;  // total seconds idle before death (2s grace + 5s countdown)
-
-    var CAR_COLORS   = [0xe53935, 0x1e88e5, 0xfdd835, 0xfb8c00, 0x8e24aa, 0x00897b];
-    var TRUCK_COLORS = [0xf57f17, 0x33691e, 0x880e4f, 0x0d47a1, 0x424242];
-
-    // --- Three.js setup ---
-    var scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xd4a55a);
-    scene.fog = new THREE.Fog(0xd4a55a, 30, 80);
-
-    var camera = new THREE.PerspectiveCamera(60, 1, 0.1, 200);
-    camera.position.set(0, 8, 10);
-    camera.lookAt(0, 0, -2);
-
-    var renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.domElement.style.display = 'block';
-    renderer.domElement.style.width = '100%';
-    renderer.domElement.style.height = '100%';
-    renderer.domElement.style.touchAction = 'none';
-    container.style.touchAction = 'none';
-    container.appendChild(renderer.domElement);
-
-    var ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-    scene.add(ambientLight);
-
-    var dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
-    dirLight.position.set(8, 20, 10);
-    dirLight.castShadow = true;
-    dirLight.shadow.camera.left = -25;
-    dirLight.shadow.camera.right = 25;
-    dirLight.shadow.camera.top = 25;
-    dirLight.shadow.camera.bottom = -25;
-    dirLight.shadow.mapSize.set(1024, 1024);
-    scene.add(dirLight);
-
-    // --- Overlays ---
-    var scoreEl = document.getElementById('crossy-road-score');
-    var startEl = document.getElementById('crossy-road-start');
-    var timerEl = document.getElementById('crossy-road-timer');
-
-    // --- World state ---
-    var lanes = [];
-    var maxGeneratedRow  = 0;
-    var consecutiveHazard = 0;
-
-    // --- Game state ---
-    var state = 'idle';
-    var score = 0;
-    var lastTime = null;
-    var cameraTargetZ = 10;
-    var idleTime = 0;
-
-    // --- Player state ---
-    var player = {
-        mesh: null,
-        gridX: 0,
-        rowIndex: 0,
-        isHopping: false,
-        hopProgress: 0,
-        startX: 0,
-        startZ: 0,
-        targetX: 0,
-        targetZ: 0,
-        alive: true,
-        deathAngle: 0,
-        onLog: null,
+    const limit = 5;
+    const hopTime = .175;
+    const asphalt = 0x41415c;
+    const dark = 0x22243f;
+    const gold = 0xffc539;
+    const white = 0xffefd2;
+    const cars = [0xf05a66, 0x7356c9, 0x21bfa2, gold, 0x48a7ec];
+    const moves = {
+        ArrowUp: [0, 1], KeyW: [0, 1], Space: [0, 1],
+        ArrowDown: [0, -1], KeyS: [0, -1],
+        ArrowLeft: [-1, 0], KeyA: [-1, 0],
+        ArrowRight: [1, 0], KeyD: [1, 0],
     };
+    let lanes, player, hop, queued, score, idle, clock, cameraRow, cameraX, halfWidth, halfHeight;
+    let deathTime, drowned;
 
-    var pendingMove = null;
-
-    // --- Difficulty: 0.0 (row 0) -> 1.0 (row 60+) ---
-    function difficulty(rowIndex) {
-        return Math.min(1, rowIndex / 60);
+    function box(x, y, z, w, h, d, color, angle = 0) {
+        transform.position.set(x, y, z);
+        transform.rotation.z = angle;
+        transform.scale.set(w, h, d);
+        transform.updateMatrix();
+        blocks.setMatrixAt(blocks.count, transform.matrix);
+        blocks.setColorAt(blocks.count++, tint.setHex(color));
     }
 
-    // --- Build player mesh (beer crate + bottles) ---
-    function buildPlayerMesh() {
-        var group = new THREE.Group();
-        var crateMat = new THREE.MeshToonMaterial({ color: 0x8B5E3C });
-        var crateBody = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.65, 0.85), crateMat);
-        crateBody.castShadow = true;
-        group.add(crateBody);
+    function reset() {
+        lanes = new Map();
+        player = { x: 0, row: 0, y: 0 };
+        hop = queued = null;
+        clock = idle = score = cameraRow = cameraX = deathTime = 0;
+        drowned = false;
+        for (let row = -13; row < 22; row++) generate(row);
+    }
 
-        var slatMat = new THREE.MeshToonMaterial({ color: 0x5C3317 });
-        var hSlat1 = new THREE.Mesh(new THREE.BoxGeometry(0.87, 0.05, 0.87), slatMat);
-        hSlat1.position.y = 0.1;
-        group.add(hSlat1);
-        var hSlat2 = new THREE.Mesh(new THREE.BoxGeometry(0.87, 0.05, 0.87), slatMat);
-        hSlat2.position.y = -0.1;
-        group.add(hSlat2);
-        var vSlat = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.67, 0.87), slatMat);
-        group.add(vSlat);
-
-        var bottlePositions = [
-            [-0.22, -0.22], [-0.22, 0], [-0.22, 0.22],
-            [ 0.22, -0.22], [ 0.22, 0], [ 0.22, 0.22],
-        ];
-        var bottleMat = new THREE.MeshToonMaterial({ color: 0x388E3C });
-        var capMat    = new THREE.MeshToonMaterial({ color: 0xFFC107 });
-        for (var bi = 0; bi < bottlePositions.length; bi++) {
-            var bx = bottlePositions[bi][0];
-            var bz = bottlePositions[bi][1];
-            var bottle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.32, 0.14), bottleMat);
-            bottle.position.set(bx, 0.49, bz);
-            bottle.castShadow = true;
-            group.add(bottle);
-            var cap = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.06, 0.10), capMat);
-            cap.position.set(bx, 0.66, bz);
-            group.add(cap);
+    function generate(row) {
+        const diff = Math.min(1, row / 60);
+        let type = 'safe';
+        // Introduce each hazard on its own before mixing them.
+        if (row === 3 || row === 5 || row === 6) type = 'road';
+        if (row === 8) type = 'river';
+        if (row === 11) type = 'rail';
+        if (row > 12) {
+            const previous = lanes.get(row - 1);
+            const maxRun = diff < .55 ? 2 : 3;
+            if (previous.run < maxRun && Math.random() > .36 - diff * .22) {
+                const r = Math.random();
+                type = r < .24 ? 'river' : r < .34 && !previous.run ? 'rail' : 'road';
+            }
         }
-        return group;
-    }
+        const lane = {
+            type, row, run: type === 'safe' ? 0 : lanes.get(row - 1).run + 1,
+            seed: Math.random(), items: [],
+        };
+        lanes.set(row, lane);
+        if (type === 'safe') return;
 
-    // --- Build car mesh ---
-    function buildCarMesh(width, color) {
-        var group = new THREE.Group();
-        var bodyMat = new THREE.MeshLambertMaterial({ color: color });
-        var darkMat = new THREE.MeshLambertMaterial({ color: 0x222222 });
-        var winMat  = new THREE.MeshLambertMaterial({ color: 0x90caf9, transparent: true, opacity: 0.7 });
-
-        var body = new THREE.Mesh(new THREE.BoxGeometry(width, 0.45, 0.82), bodyMat);
-        body.position.y = 0.225;
-        body.castShadow = true;
-        group.add(body);
-
-        var cabin = new THREE.Mesh(new THREE.BoxGeometry(width * 0.55, 0.35, 0.75), winMat);
-        cabin.position.set(-width * 0.08, 0.625, 0);
-        group.add(cabin);
-
-        var wheelGeo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
-        var wx = width / 2 - 0.12;
-        [[-wx, -0.42], [-wx, 0.42], [wx, -0.42], [wx, 0.42]].forEach(function (p) {
-            var w = new THREE.Mesh(wheelGeo, darkMat);
-            w.position.set(p[0], 0.09, p[1]);
-            group.add(w);
-        });
-        return group;
-    }
-
-    // --- Build truck mesh (cab + long trailer) ---
-    function buildTruckMesh(color) {
-        var group = new THREE.Group();
-        var cabMat     = new THREE.MeshLambertMaterial({ color: color });
-        var trailerMat = new THREE.MeshLambertMaterial({ color: 0x888888 });
-        var darkMat    = new THREE.MeshLambertMaterial({ color: 0x222222 });
-        var winMat     = new THREE.MeshLambertMaterial({ color: 0x90caf9, transparent: true, opacity: 0.7 });
-
-        var cabW     = 0.9;
-        var trailerW = 2.2;
-
-        var trailer = new THREE.Mesh(new THREE.BoxGeometry(trailerW, 0.7, 0.88), trailerMat);
-        trailer.position.set(-(cabW / 2 + 0.05), 0.35, 0);
-        trailer.castShadow = true;
-        group.add(trailer);
-
-        var cab = new THREE.Mesh(new THREE.BoxGeometry(cabW, 0.55, 0.85), cabMat);
-        cab.position.set(trailerW / 2 - 0.05, 0.275, 0);
-        cab.castShadow = true;
-        group.add(cab);
-
-        var win = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.32, 0.70), winMat);
-        win.position.set(trailerW / 2 + cabW / 2 - 0.2, 0.55, 0);
-        group.add(win);
-
-        var wheelGeo = new THREE.BoxGeometry(0.2, 0.22, 0.2);
-        [
-            [trailerW / 2 + 0.1, -0.45], [trailerW / 2 + 0.1, 0.45],
-            [-0.3, -0.45], [-0.3, 0.45],
-            [-(trailerW / 2) + 0.15, -0.45], [-(trailerW / 2) + 0.15, 0.45],
-        ].forEach(function (p) {
-            var w = new THREE.Mesh(wheelGeo, darkMat);
-            w.position.set(p[0], 0.11, p[1]);
-            group.add(w);
-        });
-
-        group.userData.width = cabW + trailerW + 0.1;
-        return group;
-    }
-
-    // --- Build train mesh ---
-    function buildTrainMesh() {
-        var group = new THREE.Group();
-        var bodyMat   = new THREE.MeshLambertMaterial({ color: 0x37474f });
-        var stripeMat = new THREE.MeshLambertMaterial({ color: 0xef5350 });
-        var winMat    = new THREE.MeshLambertMaterial({ color: 0x90caf9, transparent: true, opacity: 0.6 });
-        var darkMat   = new THREE.MeshLambertMaterial({ color: 0x111111 });
-        var TRAIN_W   = 9;
-
-        var body = new THREE.Mesh(new THREE.BoxGeometry(TRAIN_W, 0.8, 0.9), bodyMat);
-        body.position.y = 0.4;
-        body.castShadow = true;
-        group.add(body);
-
-        var stripe = new THREE.Mesh(new THREE.BoxGeometry(TRAIN_W, 0.12, 0.92), stripeMat);
-        stripe.position.y = 0.62;
-        group.add(stripe);
-
-        for (var wi = -3; wi <= 3; wi++) {
-            var pane = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.24, 0.28), winMat);
-            pane.position.set(wi * 1.1, 0.72, 0.46);
-            group.add(pane);
-        }
-
-        var wheelGeo = new THREE.BoxGeometry(0.25, 0.25, 0.25);
-        for (var ri = -3; ri <= 3; ri++) {
-            [0.48, -0.48].forEach(function (zp) {
-                var wm = new THREE.Mesh(wheelGeo, darkMat);
-                wm.position.set(ri * 1.2, 0.0, zp);
-                group.add(wm);
+        const dir = Math.random() < .5 ? 1 : -1;
+        const truck = type === 'road' && Math.random() < .25;
+        const raft = type === 'river';
+        const tram = type === 'rail';
+        const speed = tram ? 9 + diff * 6 : raft ? 1 + diff * .8 : 1.65 + diff * 3.2 + Math.random();
+        const length = tram ? 7 : raft ? 3.15 : truck ? 2.85 : 1.7;
+        const count = tram ? 1 : raft ? 6 : (truck ? 4 : 5) + Math.floor(diff * 3);
+        const period = tram ? 54 : 36;
+        const spacing = period / count;
+        const offset = Math.random() * spacing;
+        for (let i = 0; i < count; i++) {
+            lane.items.push({
+                x: -period / 2 + i * spacing + offset, length, truck, period, speed: dir * speed,
+                color: cars[Math.floor(Math.random() * cars.length)],
             });
         }
-
-        group.userData.width = TRAIN_W;
-        return group;
     }
 
-    // --- Build log mesh (with lily-pad leaves on top) ---
-    function buildLogMesh() {
-        var logW    = 2.2 + Math.random() * 1.0;  // wider: 2.2-3.2
-        var logMat  = new THREE.MeshLambertMaterial({ color: 0x5D4037 });
-        var leafMat = new THREE.MeshLambertMaterial({ color: 0x558B2F });
-        var group   = new THREE.Group();
-
-        var body = new THREE.Mesh(new THREE.BoxGeometry(logW, 0.18, 0.8), logMat);
-        body.position.y = 0.09;
-        body.castShadow = true;
-        group.add(body);
-
-        var leaf = new THREE.Mesh(new THREE.BoxGeometry(logW - 0.1, 0.05, 0.86), leafMat);
-        leaf.position.y = 0.20;
-        group.add(leaf);
-
-        group.userData.width = logW;
-        return group;
+    function move(dx, forward) {
+        if (hop) {
+            queued = [dx, forward];
+            return;
+        }
+        const row = player.row + forward;
+        const x = Math.round(player.x) + dx;
+        if (row < Math.max(0, score - 3) || Math.abs(x) > limit) return;
+        hop = { from: { ...player }, x, row, progress: 0 };
+        effect(185, 415, .1);
     }
 
-    // --- Build lane ground mesh ---
-    function buildLaneMesh(type) {
-        var group = new THREE.Group();
-        var groundColor;
-        if      (type === 'road')   groundColor = 0x616161;
-        else if (type === 'rail')   groundColor = 0x78604a;
-        else if (type === 'river')  groundColor = 0x1565C0;
-        else                        groundColor = Math.random() < 0.5 ? 0xA0856A : 0x9C7B62;
+    function collide() {
+        const lane = lanes.get(Math.round(player.row));
+        if (lane.type === 'river') {
+            if (hop) return;
+            const raft = lane.items.find(item => Math.abs(player.x - item.x) < item.length / 2 + .05);
+            if (!raft) {
+                drowned = true;
+                return finish();
+            }
+            player.y = .17;
+        } else if (lane.type !== 'safe') {
+            // Use the animated position, never the hop destination, for impacts.
+            if (Math.abs(player.row - lane.row) > .41) return;
+            if (lane.items.some(item => Math.abs(item.x - player.x) < item.length / 2 + .25)) finish();
+        }
+    }
 
-        var ground = new THREE.Mesh(
-            new THREE.BoxGeometry(GROUND_W, 0.2, TILE),
-            new THREE.MeshLambertMaterial({ color: groundColor })
-        );
-        ground.position.y = -0.1;
-        ground.receiveShadow = true;
-        group.add(ground);
-
-        var EDGE = Math.floor(GROUND_W / 2);
-        if (type === 'road') {
-            var dashMat = new THREE.MeshLambertMaterial({ color: 0xeeeeee });
-            for (var di = -EDGE; di <= EDGE; di += 2) {
-                var dash = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.01, 0.1), dashMat);
-                dash.position.set(di, 0.01, 0);
-                group.add(dash);
-            }
-        } else if (type === 'rail') {
-            var railMat = new THREE.MeshLambertMaterial({ color: 0x9e9e9e });
-            var tieMat  = new THREE.MeshLambertMaterial({ color: 0x4e342e });
-            for (var ti = -EDGE; ti <= EDGE; ti++) {
-                var tie = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.07, 0.95), tieMat);
-                tie.position.set(ti, 0.02, 0);
-                group.add(tie);
-            }
-            var rail1 = new THREE.Mesh(new THREE.BoxGeometry(GROUND_W, 0.06, 0.08), railMat);
-            rail1.position.set(0, 0.06, 0.25);
-            group.add(rail1);
-            var rail2 = new THREE.Mesh(new THREE.BoxGeometry(GROUND_W, 0.06, 0.08), railMat);
-            rail2.position.set(0, 0.06, -0.25);
-            group.add(rail2);
-        } else if (type === 'river') {
-            var shimMat = new THREE.MeshLambertMaterial({ color: 0x1976D2, transparent: true, opacity: 0.85 });
-            for (var si2 = -EDGE; si2 <= EDGE; si2++) {
-                var shim = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.01, 0.85), shimMat);
-                shim.position.set(si2, 0.01, 0);
-                group.add(shim);
-            }
-        } else {
-            // Safe lane: cobblestones only within the walkable zone
-            var stoneMat = new THREE.MeshLambertMaterial({ color: 0xBFAA93 });
-            for (var si = -WORLD_HALF; si <= WORLD_HALF; si++) {
-                var stone = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.04, 0.7), stoneMat);
-                stone.position.set(si, 0.01, 0);
-                group.add(stone);
+    function step(dt) {
+        for (const lane of lanes.values()) {
+            for (const item of lane.items) {
+                item.x += item.speed * dt;
+                if (Math.abs(item.x) > item.period / 2) item.x -= Math.sign(item.x) * item.period;
             }
         }
-        return group;
-    }
-
-    // --- Generate a lane ---
-    function generateLane(rowIndex) {
-        var diff     = difficulty(rowIndex);
-        var maxCons  = diff < 0.4 ? 2 : 3;
-        var type;
-
-        if (rowIndex < 3) {
-            type = 'safe';
-        } else if (consecutiveHazard >= maxCons) {
-            type = 'safe';
-            consecutiveHazard = 0;
-        } else {
-            var pSafe  = Math.max(0.18, 0.55 - diff * 0.37);
-            var pRoad  = 0.25 + diff * 0.25;
-            var pRiver = rowIndex >= 10 ? (0.10 + diff * 0.10) : 0;
-            var pRail  = rowIndex >= 20 ? 0.07 : 0;
-            var total  = pSafe + pRoad + pRiver + pRail;
-            pSafe /= total; pRoad /= total; pRiver /= total; // pRail fills remainder
-            var r = Math.random();
-            if      (r < pSafe)                       type = 'safe';
-            else if (r < pSafe + pRoad)               type = 'road';
-            else if (r < pSafe + pRoad + pRiver)      type = 'river';
-            else                                      type = 'rail';
+        if (state() !== 'playing') return;
+        if (!hop && queued) {
+            const next = queued;
+            queued = null;
+            move(...next);
         }
-
-        if (type !== 'safe') consecutiveHazard++;
-        else consecutiveHazard = 0;
-
-        var lane = {
-            type: type,
-            rowIndex: rowIndex,
-            z: -rowIndex * TILE,
-            mesh: buildLaneMesh(type),
-            vehicles: [],
-            logs: [],
-        };
-
-        lane.mesh.position.z = lane.z;
-        scene.add(lane.mesh);
-
-        if (type === 'road')  spawnRoadVehicles(lane, diff);
-        if (type === 'rail')  spawnTrain(lane, diff);
-        if (type === 'river') spawnLogs(lane, diff);
-
-        lanes.push(lane);
-        if (rowIndex > maxGeneratedRow) maxGeneratedRow = rowIndex;
+        if (hop) {
+            hop.progress = Math.min(1, hop.progress + dt / hopTime);
+            const t = hop.progress;
+            const smooth = t * t * (3 - 2 * t);
+            player.x = hop.from.x + (hop.x - hop.from.x) * smooth;
+            player.row = hop.from.row + (hop.row - hop.from.row) * smooth;
+            player.y = hop.from.y * (1 - t) + Math.sin(t * Math.PI) * .55;
+            if (t === 1) {
+                player = { x: hop.x, row: hop.row, y: 0 };
+                if (hop.row > hop.from.row) idle = 0;
+                hop = null;
+            }
+        } else {
+            const lane = lanes.get(player.row);
+            if (lane.type === 'river') {
+                player.x = THREE.MathUtils.clamp(player.x + dt * lane.items[0].speed, -limit, limit);
+            }
+        }
+        collide();
+        if (state() !== 'playing') return;
+        if (!hop && player.row > score) {
+            score = player.row;
+            points(score);
+            if (score % 10 === 0) {
+                flash('★ ' + score + ' ★');
+                effect(480, 1200, .23);
+            }
+            generate(score + 21);
+            lanes.delete(score - 14);
+        }
+        idle += dt;
+        if (idle >= 7) finish();
     }
 
-    // --- Spawn cars and trucks on road ---
-    function spawnRoadVehicles(lane, diff) {
-        var dir    = Math.random() < 0.5 ? 1 : -1;
-        var minSpd = 1.0 + diff * 2.5;
-        var maxSpd = 2.0 + diff * 4.5;
-        var speed  = dir * (minSpd + Math.random() * (maxSpd - minSpd));
-        // Spread vehicles across the full wrap range (32 units) so density matches
-        // what it was when the wrap bound was WORLD_HALF+2 (8).
-        var ROAD_RANGE = (WORLD_HALF + 10) * 2;  // 32, same as wrap bound * 2
-        var count    = 2 + Math.floor(Math.random() * (2 + Math.floor(diff * 4)));
-        var spacing  = ROAD_RANGE / count;
-        var useTruck = Math.random() < 0.30;
-        var color    = CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)];
+    function update(dt) {
+        clock += dt;
+        if (state() === 'ended') {
+            deathTime = Math.min(.5, deathTime + dt);
+            return;
+        }
+        const steps = Math.ceil(dt * 90);
+        for (let i = 0; i < steps; i++) step(dt / steps);
+        cameraRow += (player.row - cameraRow) * Math.min(1, dt * 8);
+        cameraX += (player.x - cameraX) * Math.min(1, dt * 9);
+        const warning = idle > 2 ? '↑ ' + Math.ceil(7 - idle) + 's' : '';
+        if (status.textContent !== warning) status.textContent = warning;
+        status.classList.toggle('urgent', idle > 4);
+    }
 
-        for (var i = 0; i < count; i++) {
-            var x = -ROAD_RANGE / 2 + spacing * i + Math.random() * spacing * 0.5;
-            var mesh, vWidth;
-            if (useTruck) {
-                mesh   = buildTruckMesh(TRUCK_COLORS[Math.floor(Math.random() * TRUCK_COLORS.length)]);
-                vWidth = mesh.userData.width;
+    function tree(x, z, color) {
+        box(x, .05, z, .9, .06, .84, 0x478965);
+        box(x, .45, z, .2, .9, .2, 0x854237);
+        box(x, 1.04, z, .82, .93, .8, color);
+        box(x, 1.57, z, .61, .38, .62, 0x90cf56);
+    }
+
+    function house(x, z, color) {
+        box(x, 1.17, z, 2.7, 2.34, .94, color);
+        for (let i = 0; i < 3; i++) {
+            box(x, 2.46 + i * .25, z, 2.9 - .8 * i, .26, 1.03, 0x833e55);
+        }
+        box(x, .54, z + .48, .54, 1.08, .04, dark);
+        for (const dx of [-.9, 0, .9]) {
+            for (const y of dx === 0 ? [1.73] : [.65, 1.73]) {
+                box(x + dx, y, z + .48, .52, .69, .04, white);
+                box(x + dx, y, z + .52, .37, .55, .04, 0x484168);
+            }
+        }
+        box(x, 2.95, z, .5, .45, .55, 0xcf6363);
+    }
+
+    function traffic(lane, item) {
+        const z = -lane.row;
+        const { x, length: w, color } = item;
+        const dir = Math.sign(item.speed);
+        box(x + .06, .025, z, w + .1, .04, .84, dark);
+        if (lane.type === 'rail') {
+            box(x, .61, z, w, .98, .86, gold);
+            box(x, .74, z, w + .01, .46, .89, dark);
+            for (let i = -3; i <= 3; i++) box(x + i, .74, z, .12, .5, .91, gold);
+            box(x, 1.15, z, w - .15, .12, .8, white);
+            return;
+        }
+        box(x, .34, z, w, .39, .79, color);
+        const cab = x + (item.truck ? .96 : -.1) * dir;
+        const roof = item.truck ? .73 : .96;
+        box(cab, .66, z, roof, .27, .73, 0x253052);
+        box(cab, .84, z, roof, .1, .75, color);
+        box(cab - .14 * dir, .65, z, .09, .27, .76, color);
+        if (item.truck) {
+            box(x - .46 * dir, .76, z, 1.91, .93, .86, white);
+            box(x - .46 * dir, .76, z, 1.92, .21, .87, 0xf06b44);
+        }
+        for (const sign of [-1, 1]) {
+            const wheel = x + sign * (w / 2 - .33);
+            box(wheel, .19, z, .34, .34, .86, dark);
+            box(wheel, .19, z, .15, .15, .87, 0xa39cb5);
+            box(x + w * .5 * dir, .39, z + sign * .24, .04, .14, .18, 0xfff699);
+            box(x - w * .5 * dir, .39, z + sign * .24, .04, .14, .18, 0xf93753);
+        }
+    }
+
+    function terrace(x, z) {
+        box(x, .05, z, 2.4, .04, 1.65, 0xb77269);
+        box(x, .42, z, .48, .8, .48, 0x874544);
+        box(x, .8, z, 1.6, .13, 1.12, 0xdf8848);
+        for (const side of [-1, 1]) {
+            box(x + side * .99, .32, z, .4, .62, 1.25, 0xb35e45);
+            box(x + side * .46, .99, z, .17, .28, .17, gold);
+            box(x + side * .46, 1.15, z, .19, .08, .19, white);
+        }
+        box(x, 1.45, z, .09, 1.2, .09, dark);
+        for (let i = -2; i <= 2; i++) {
+            box(x + i * .38, 2 - Math.abs(i) * .1, z, .39, .2, 1.7, i % 2 ? white : 0xf43854);
+        }
+    }
+
+    function drawLane(lane) {
+        const z = -lane.row;
+        const safe = lane.type === 'safe';
+        const water = lane.type === 'river';
+        const rail = lane.type === 'rail';
+        box(0, -.12, z, 52, .23, 1, safe ? 0x78be62 : water ? 0x188fae : rail ? 0x55435a : asphalt);
+        if (safe) {
+            for (let x = -limit; x <= limit; x++) {
+                box(x, .01, z, .975, .04, .97, (x + z) % 2 ? 0xfac19a : 0xe9ab90);
+            }
+            if (lane.row === -3) {
+                for (const x of [-4, -1.35, 1.35, 4]) terrace(x, z);
+            }
+            for (const side of [-1, 1]) {
+                tree(6.23 * side, z, z % 2 ? 0x218463 : 0x3aa852);
+                if (z % 3 === 0) house(8.7 * side, z, [0xed7766, 0xf49b53, 0xb47caa][Math.abs(z / 3) % 3]);
+                else tree((8 + lane.seed * 2) * side, z, 0x428e52);
+                tree(11.5 * side, z, 0x188679);
+            }
+        } else if (water) {
+            for (let i = -13; i < 13; i++) {
+                box(i + .16 * Math.sin(clock + i), .01, z + .26 * Math.cos(i * 3), .42, .02, .08, 0x61d3cd);
+            }
+            for (const raft of lane.items) {
+                box(raft.x, .06, z, raft.length, .13, .86, 0x793f36);
+                for (let i = -3; i <= 3; i++) {
+                    box(raft.x + i * .44, .15, z, .41, .09, .88, i % 2 ? 0xe9904b : 0xf9aa59);
+                }
+            }
+        } else {
+            if (rail) {
+                const tram = lane.items[0];
+                const arrival = (player.x - tram.x) / tram.speed;
+                const alarm = arrival > -.35 && arrival < 1.4;
+                for (let i = -14; i <= 14; i++) {
+                    box(i, .01, z, .2, .04, .86, 0x836063);
+                    if (alarm) box(i, .04, z + .43, .6, .05, .09, Math.sin(clock * 21) > 0 ? 0xfd394d : gold);
+                }
+                for (const side of [-1, 1]) {
+                    box(0, .06, z + side * .25, 50, .05, .08, 0xb2aaba);
+                    box(side * 5.8, .61, z, .17, 1.22, .17, dark);
+                    box(side * 5.8, 1.27, z, .35, .35, .35, alarm ? 0xff2746 : gold);
+                }
             } else {
-                vWidth = 1.4 + Math.random() * 0.8;
-                mesh   = buildCarMesh(vWidth, color);
+                for (let x = -14; x < 15; x += 2) box(x, .01, z + .48, .79, .02, .045, 0xb4a7b6);
             }
-            if (dir < 0) mesh.rotation.y = Math.PI;
-            mesh.position.set(x, 0, 0);
-            lane.mesh.add(mesh);
-            lane.vehicles.push({ mesh: mesh, x: x, speed: speed, width: vWidth });
-        }
-    }
-
-    // --- Spawn a single train on rail ---
-    function spawnTrain(lane, diff) {
-        var dir   = Math.random() < 0.5 ? 1 : -1;
-        var speed = dir * (8 + diff * 7);
-        var mesh  = buildTrainMesh();
-        var x     = dir > 0 ? -(WORLD_HALF + 14) : (WORLD_HALF + 14);  // spawn off-screen
-        if (dir < 0) mesh.rotation.y = Math.PI;
-        mesh.position.set(x, 0, 0);
-        lane.mesh.add(mesh);
-        lane.vehicles.push({ mesh: mesh, x: x, speed: speed, width: mesh.userData.width });
-    }
-
-    // --- Spawn logs (with leaves) on river ---
-    function spawnLogs(lane, diff) {
-        var dir   = Math.random() < 0.5 ? 1 : -1;
-        var speed = dir * (0.5 + diff * 1.0);  // slower: 0.5-1.5 (was 0.8-2.3)
-        // Spread across full wrap range like road vehicles so density stays even
-        var ROAD_RANGE = (WORLD_HALF + 10) * 2;  // 32
-        var count   = 4 + Math.floor(Math.random() * (1 + Math.floor(diff * 2)));  // 4-6
-        var spacing = ROAD_RANGE / count;
-
-        for (var i = 0; i < count; i++) {
-            var mesh = buildLogMesh();
-            var logW = mesh.userData.width;
-            var x    = -ROAD_RANGE / 2 + spacing * i + Math.random() * spacing * 0.4;
-            mesh.position.set(x, 0, 0);
-            lane.mesh.add(mesh);
-            lane.logs.push({ mesh: mesh, x: x, speed: speed, width: logW });
-        }
-    }
-
-    // --- Update vehicles (cars, trucks, trains) ---
-    function updateVehicles(dt) {
-        // At 16:9 landscape the horizontal frustum at the player's lane reaches ~13 units,
-        // so wrap bounds must be well beyond that to avoid visible popping.
-        var ROAD_BOUND  = WORLD_HALF + 10;  // 16 -- cars/trucks comfortably off-screen
-        var TRAIN_BOUND = WORLD_HALF + 18;  // 24 -- trains need extra space for their length
-        for (var li = 0; li < lanes.length; li++) {
-            var lane = lanes[li];
-            var bound = lane.type === 'rail' ? TRAIN_BOUND : ROAD_BOUND;
-            for (var vi = 0; vi < lane.vehicles.length; vi++) {
-                var v = lane.vehicles[vi];
-                v.x += v.speed * dt;
-                var hw = v.width / 2;
-                if (v.x >  bound + hw) v.x = -bound - hw;
-                if (v.x < -bound - hw) v.x =  bound + hw;
-                v.mesh.position.x = v.x;
+            for (const item of lane.items) {
+                if (Math.abs(item.x - cameraX) < halfWidth + 6) traffic(lane, item);
             }
         }
     }
 
-    // --- Update logs and carry player on river ---
-    function updateLogs(dt) {
-        player.onLog = null;
-        var WRAP = WORLD_HALF + 10;  // 16 -- same off-screen margin as road vehicles
-
-        for (var li = 0; li < lanes.length; li++) {
-            var lane = lanes[li];
-            if (lane.type !== 'river') continue;
-
-            for (var logi = 0; logi < lane.logs.length; logi++) {
-                var log = lane.logs[logi];
-                log.x += log.speed * dt;
-                var hw = log.width / 2;
-                if (log.x >  WRAP + hw) log.x = -WRAP - hw;
-                if (log.x < -WRAP - hw) log.x =  WRAP + hw;
-                log.mesh.position.x = log.x;
-
-                // Detect if player is standing on this log
-                if (!player.isHopping && player.alive && player.onLog === null) {
-                    var pz = -player.rowIndex * TILE;
-                    if (Math.abs(lane.z - pz) < 0.6) {
-                        var px = player.mesh.position.x;
-                        if (px > log.x - hw - 0.2 && px < log.x + hw + 0.2) {
-                            player.onLog = log;
-                        }
-                    }
-                }
+    function drawPlayer() {
+        const { x, row } = player;
+        const z = -row;
+        const y = player.y + .05 - (drowned ? deathTime * 2.8 : 0);
+        const stretch = drowned ? 1 : Math.max(.15, 1 - deathTime * 4);
+        box(x, y - player.y, z, .95, .04, .88, 0x754054);
+        box(x, y + .33 * stretch, z, .89, .6 * stretch, .82, 0xf43e36);
+        box(x, y + .57 * stretch, z, .98, .14 * stretch, .91, 0xfb6a33);
+        for (const side of [-1, 1]) {
+            box(x + side * .21, y + .34 * stretch, z + .42, .094, .14 * stretch, .05, dark);
+            box(x + side * .15, y + .11 * stretch, z + .43, .14, .08 * stretch, .04, gold);
+            for (const dx of [-.29, 0, .29]) {
+                box(x + dx, y + .71 * stretch, z + .19 * side, .205, .32 * stretch, .205, 0x076643);
+                box(x + dx, y + .93 * stretch, z + .19 * side, .145, .15 * stretch, .145, 0x02995d);
+                box(x + dx, y + 1.04 * stretch, z + .19 * side, .18, .07 * stretch, .18, gold);
             }
         }
-
-        // Carry player along with the log
-        if (player.onLog && !player.isHopping) {
-            var newX = player.mesh.position.x + player.onLog.speed * dt;
-            newX = Math.max(-WORLD_HALF * TILE, Math.min(WORLD_HALF * TILE, newX));
-            player.mesh.position.x = newX;
-            player.gridX = Math.round(newX / TILE);
+        if (state() === 'playing') {
+            const marker = y + 1.76 + .04 * Math.sin(clock * 6);
+            for (const s of [-1, 1]) box(x + s * .12, marker, z, .4, .115, .16, gold, s * .65);
         }
     }
 
-    // --- Update player hop animation ---
-    function updatePlayer(dt) {
-        if (!player.alive) {
-            player.deathAngle = Math.min(Math.PI / 2, player.deathAngle + dt * 4);
-            player.mesh.rotation.z = player.deathAngle;
-            return;
-        }
-
-        if (!player.isHopping) {
-            if (pendingMove) {
-                var pm = pendingMove;
-                pendingMove = null;
-                startHop(pm.dx, pm.dz);
-            }
-            return;
-        }
-
-        player.hopProgress = Math.min(1, player.hopProgress + dt / HOP_DUR);
-        var t = player.hopProgress;
-        var ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
-
-        player.mesh.position.x = player.startX + (player.targetX - player.startX) * ease;
-        player.mesh.position.z = player.startZ + (player.targetZ - player.startZ) * ease;
-        player.mesh.position.y = RESTING_Y + Math.sin(Math.PI * t) * HOP_H;
-
-        var stretch = 1 + Math.sin(Math.PI * t) * 0.30;
-        var squash  = 1 - Math.sin(Math.PI * t) * 0.12;
-        player.mesh.scale.set(squash, stretch, squash);
-
-        if (player.hopProgress >= 1) {
-            player.mesh.position.y = RESTING_Y;
-            player.mesh.scale.set(1, 1, 1);
-            player.isHopping = false;
-        }
-    }
-
-    // --- Start a hop ---
-    function startHop(dx, dz) {
-        var actualX  = player.mesh.position.x;
-        var newGridX = Math.max(-WORLD_HALF, Math.min(WORLD_HALF, Math.round(actualX / TILE) + dx));
-        var newRow   = player.rowIndex + dz;
-        if (newRow < 0) return;
-
-        // Reset idle timer only on forward movement - left/right hops don't count
-        if (dz > 0) {
-            idleTime = 0;
-            if (timerEl) timerEl.style.display = 'none';
-        }
-
-        player.startX = actualX;
-        player.startZ = player.mesh.position.z;
-        player.gridX    = newGridX;
-        player.rowIndex = newRow;
-        player.targetX  = newGridX * TILE;
-        player.targetZ  = -newRow * TILE;
-        player.isHopping   = true;
-        player.hopProgress = 0;
-
-        if (newRow > score) {
-            score = newRow;
-            if (scoreEl) scoreEl.textContent = score;
-        }
-
-        if      (dz > 0) player.mesh.rotation.y = 0;
-        else if (dz < 0) player.mesh.rotation.y = Math.PI;
-        else if (dx > 0) player.mesh.rotation.y = -Math.PI / 2;
-        else if (dx < 0) player.mesh.rotation.y =  Math.PI / 2;
-
-        while (maxGeneratedRow < newRow + LOOK_AHEAD) {
-            generateLane(maxGeneratedRow + 1);
-        }
-    }
-
-    // --- Update camera (only advances forward, never retreats) ---
-    function updateCamera(dt) {
-        var desiredZ = -player.rowIndex * TILE + 10;
-        if (desiredZ < cameraTargetZ) cameraTargetZ = desiredZ;
-
-        camera.position.z += (cameraTargetZ - camera.position.z) * Math.min(1, dt * 7);
-        camera.position.y  = 8;
-        var targetX = player.gridX * TILE * 0.25;
-        camera.position.x += (targetX - camera.position.x) * Math.min(1, dt * 5);
-        camera.lookAt(camera.position.x * 0.5, 0, camera.position.z - 12);
-
-        dirLight.position.set(camera.position.x + 8, 20, camera.position.z + 10);
-        dirLight.target.position.set(camera.position.x, 0, camera.position.z - 12);
-        dirLight.target.updateMatrixWorld();
-    }
-
-    // --- Idle timer: show countdown after IDLE_WARN seconds, die at IDLE_LIMIT ---
-    function updateIdleTimer(dt) {
-        if (state !== 'playing' || !player.alive) return;
-
-        idleTime += dt;
-
-        if (idleTime >= IDLE_LIMIT) {
-            die();
-            return;
-        }
-
-        if (idleTime >= IDLE_WARN && timerEl) {
-            var remaining = Math.ceil(IDLE_LIMIT - idleTime);
-            timerEl.style.display = '';
-            timerEl.textContent   = remaining;
-            timerEl.style.color   = remaining <= 3 ? '#ff5555' : 'white';
-        }
-    }
-
-    // --- Collision detection ---
-    function checkCollisions() {
-        // Use actual mesh x for collision so log drift is accounted for
-        var px  = player.mesh.position.x;
-        var px1 = px - 0.32;
-        var px2 = px + 0.32;
-        var pz  = -player.rowIndex * TILE;
-
-        // Cars, trucks, trains
-        for (var li = 0; li < lanes.length; li++) {
-            var lane = lanes[li];
-            if (lane.type !== 'road' && lane.type !== 'rail') continue;
-            if (Math.abs(lane.z - pz) > 1.5) continue;
-            for (var vi = 0; vi < lane.vehicles.length; vi++) {
-                var v = lane.vehicles[vi];
-                if (px1 < v.x + v.width / 2 - 0.08 &&
-                    px2 > v.x - v.width / 2 + 0.08 &&
-                    pz  > lane.z - 0.44 &&
-                    pz  < lane.z + 0.44) {
-                    die();
-                    return;
-                }
-            }
-        }
-
-        // River: must be on a log (only checked while on the ground)
-        if (!player.isHopping) {
-            for (var rli = 0; rli < lanes.length; rli++) {
-                var rlane = lanes[rli];
-                if (rlane.type !== 'river') continue;
-                if (Math.abs(rlane.z - pz) > 0.6) continue;
-                if (!player.onLog) {
-                    die();
-                    return;
-                }
-            }
-        }
-    }
-
-    // --- Die ---
-    function die() {
-        if (!player.alive) return;
-        player.alive = false;
-        state = 'dead';
-        if (timerEl) timerEl.style.display = 'none';
-        var finalScore = score;
-        setTimeout(function () {
-            if (typeof Livewire !== 'undefined') {
-                Livewire.dispatch('gameOver', [finalScore]);
-            }
-        }, 700);
-    }
-
-    // --- Reset game ---
-    function resetGame() {
-        for (var i = 0; i < lanes.length; i++) scene.remove(lanes[i].mesh);
-        lanes = [];
-        maxGeneratedRow   = 0;
-        consecutiveHazard = 0;
-
-        state  = 'idle';
-        score  = 0;
-        pendingMove   = null;
-        cameraTargetZ = 10;
-        lastTime  = null;
-        idleTime  = 0;
-
-        if (scoreEl) { scoreEl.textContent = '0'; scoreEl.style.display = 'none'; }
-        if (startEl) startEl.style.display = '';
-        if (timerEl) timerEl.style.display = 'none';
-
-        player.gridX       = 0;
-        player.rowIndex    = 0;
-        player.isHopping   = false;
-        player.hopProgress = 0;
-        player.startX = player.startZ  = 0;
-        player.targetX = player.targetZ = 0;
-        player.alive      = true;
-        player.deathAngle = 0;
-        player.onLog      = null;
-        player.mesh.position.set(0, RESTING_Y, 0);
-        player.mesh.rotation.set(0, 0, 0);
-        player.mesh.scale.set(1, 1, 1);
-
-        camera.position.set(0, 8, 10);
-        camera.lookAt(0, 0, -2);
-
-        for (var r = 0; r <= 18; r++) generateLane(r);
-    }
-
-    // --- Input ---
-    function tryMove(dx, dz) {
-        if (!player.alive || state === 'dead') return;
-
-        if (state === 'idle') {
-            state = 'playing';
-            if (startEl) startEl.style.display = 'none';
-            if (scoreEl) scoreEl.style.display = '';
-        }
-
-        if (player.isHopping) {
-            pendingMove = { dx: dx, dz: dz };
-        } else {
-            startHop(dx, dz);
-        }
-    }
-
-    document.addEventListener('keydown', function (e) {
-        var tag = document.activeElement ? document.activeElement.tagName : '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        if      (e.code === 'ArrowUp'    || e.code === 'KeyW') { e.preventDefault(); tryMove( 0,  1); }
-        else if (e.code === 'ArrowDown'  || e.code === 'KeyS') { e.preventDefault(); tryMove( 0, -1); }
-        else if (e.code === 'ArrowLeft'  || e.code === 'KeyA') { e.preventDefault(); tryMove(-1,  0); }
-        else if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); tryMove( 1,  0); }
-    });
-
-    var touchStartX = 0;
-    var touchStartY = 0;
-
-    renderer.domElement.addEventListener('touchstart', function (e) {
-        e.preventDefault();
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-    }, { passive: false });
-
-    renderer.domElement.addEventListener('touchmove', function (e) {
-        e.preventDefault();
-    }, { passive: false });
-
-    renderer.domElement.addEventListener('touchend', function (e) {
-        e.preventDefault();
-        var dx = e.changedTouches[0].clientX - touchStartX;
-        var dy = e.changedTouches[0].clientY - touchStartY;
-        if (Math.abs(dx) < SWIPE_MIN && Math.abs(dy) < SWIPE_MIN) {
-            tryMove(0, 1);  // tap = move forward
-            return;
-        }
-        if (Math.abs(dx) > Math.abs(dy)) {
-            tryMove(dx > 0 ? 1 : -1, 0);
-        } else {
-            tryMove(0, dy < 0 ? 1 : -1);
-        }
-    }, { passive: false });
-
-    // --- Resize ---
-    function onResize() {
-        if (!container) return;
-        var w = container.clientWidth;
-        var h = container.clientHeight;
-        if (w === 0 || h === 0) return;
-        renderer.setSize(w, h);
-        camera.aspect = w / h;
+    function resize(w, h, dpr) {
+        renderer.setPixelRatio(dpr);
+        renderer.setSize(w, h, false);
+        halfHeight = Math.min(8.6, Math.max(4.5, 6.7 * Math.sqrt(h / w)));
+        halfWidth = halfHeight * w / h;
+        camera.left = -halfWidth;
+        camera.right = halfWidth;
+        camera.top = halfHeight;
+        camera.bottom = -halfHeight;
         camera.updateProjectionMatrix();
     }
 
-    window.addEventListener('resize', onResize);
-    document.addEventListener('livewire:load', onResize);
-    document.addEventListener('livewire:navigated', onResize);
-
-    // --- Game loop ---
-    function loop(timestamp) {
-        var dt = lastTime !== null ? Math.min((timestamp - lastTime) / 1000, 0.1) : 0;
-        lastTime = timestamp;
-
-        updateVehicles(dt);
-        updatePlayer(dt);  // hop may complete here (sets isHopping = false)
-        updateLogs(dt);    // sees correct isHopping state; sets player.onLog; carries player
-        updateCamera(dt);
-        updateIdleTimer(dt);
-
-        if (state === 'playing') checkCollisions();
-
-        // Remove lanes that have scrolled behind the camera
-        var cutoffZ = camera.position.z + 6;
-        for (var i = lanes.length - 1; i >= 0; i--) {
-            if (lanes[i].z > cutoffZ) {
-                scene.remove(lanes[i].mesh);
-                lanes.splice(i, 1);
-            }
+    function draw() {
+        blocks.count = 0;
+        const focusZ = -cameraRow - halfHeight * .46;
+        // Centre the crate horizontally despite the oblique view.
+        const focusX = cameraX - halfHeight * .46 * (4 / 13);
+        camera.position.set(focusX + 4, 17, focusZ + 13);
+        camera.lookAt(focusX, 0, focusZ);
+        for (const lane of lanes.values()) {
+            if (Math.abs(lane.row + focusZ) <= halfHeight * 1.32 + halfWidth * .31 + 3) drawLane(lane);
         }
-
+        drawPlayer();
+        blocks.instanceMatrix.needsUpdate = blocks.instanceColor.needsUpdate = true;
         renderer.render(scene, camera);
-        requestAnimationFrame(loop);
     }
 
-    // --- Init ---
-    player.mesh = buildPlayerMesh();
-    player.mesh.position.set(0, RESTING_Y, 0);
-    scene.add(player.mesh);
+    function key(code) { move(...(moves[code] || moves.ArrowUp)); }
 
-    for (var r = 0; r <= 18; r++) generateLane(r);
+    function swipe(dx, dy) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) move(0, 1);
+        else if (Math.abs(dx) > Math.abs(dy)) move(Math.sign(dx), 0);
+        else move(0, -Math.sign(dy));
+    }
 
-    onResize();
-    requestAnimationFrame(loop);
+    function dispose() {
+        blocks.geometry.dispose();
+        blocks.material.dispose();
+        renderer.dispose();
+    }
 
-    window.addEventListener('game-restart', resetGame);
-})();
+    return { reset, start: key, key, keys: Object.keys(moves), repeat: true, swipe, resize, update, draw, dispose };
+});

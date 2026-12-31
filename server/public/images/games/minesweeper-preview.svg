@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="228" viewBox="0 0 360 228">
+    <defs>
+        <g id="coaster">
+            <rect x="-30" y="-30" width="60" height="60" rx="12" fill="#fff0c4"/>
+            <circle r="21" fill="none" stroke="#d9583f" stroke-width="4"/>
+        </g>
+    </defs>
+    <ellipse cx="180" cy="207" rx="128" ry="10" fill="#143555" opacity=".4"/>
+    <g stroke="#251632" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+        <g transform="translate(66 164) rotate(-14)">
+            <use href="#coaster"/>
+            <text y="12" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="34" fill="#3577b8" stroke="none">2</text>
+        </g>
+        <g transform="translate(103 184) rotate(9)">
+            <use href="#coaster"/>
+            <text y="12" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="34" fill="#d9583f" stroke="none">3</text>
+        </g>
+        <path d="M250 186q44 4 40-30t-31-24" fill="none" stroke-width="26"/>
+        <path d="M250 186q44 4 40-30t-31-24" fill="none" stroke="#f0a04b" stroke-width="14"/>
+        <path d="M108 100 104 38 150 64Z" fill="#f0a04b"/>
+        <path d="M252 100 256 38 210 64Z" fill="#f0a04b"/>
+        <path d="M118 80v-20l16 11Zm124 0v-20l-16 11Z" fill="#ff9aa0" stroke="none"/>
+        <ellipse cx="180" cy="128" rx="82" ry="70" fill="#f0a04b"/>
+        <path d="M112 126h-14m16 20-15 5m149-25h14m-16 20 15 5" stroke="#a8501f"/>
+        <g transform="rotate(13 192 60)">
+            <path d="M164 68 192 4 220 68Q192 80 164 68Z" fill="#7cc8ff"/>
+            <path d="m177 40 27 12m-34 5 26 14" stroke="#fff5dc" stroke-width="7"/>
+            <circle cx="192" cy="6" r="9" fill="#ff5d54"/>
+        </g>
+        <path d="M130 118q14 13 29 0m42 0q14 13 29 0" fill="none"/>
+        <path d="M133 137q12 6 23 0m48 0q12 6 23 0" fill="none" stroke="#c4672b" stroke-width="4"/>
+        <ellipse cx="180" cy="154" rx="34" ry="22" fill="#fff0c4" stroke="none"/>
+        <path d="M172 140h16l-8 9Z" fill="#7a2844" stroke-width="4"/>
+        <path d="M180 150v7m-13 6q7-9 13-6 6-3 13 6" fill="none" stroke-width="4"/>
+        <path d="M140 150l-32-4m32 13-29 7m109-16 32-4m-32 13 29 7" stroke-width="4"/>
+        <g transform="translate(284 164)">
+            <path d="M-24-42H24L17 34H-17Z" fill="#e8fbff"/>
+            <path d="M-21-18H21L17 32H-17Z" fill="#3fa9f0" stroke="none"/>
+            <path d="M-24-42H24L17 34H-17Z" fill="none"/>
+            <path d="M-10-6-8 18" stroke="#fff" stroke-width="5"/>
+        </g>
+    </g>
+    <g fill="#fff8be" stroke="#251632" stroke-width="5" paint-order="stroke" font-family="system-ui, sans-serif" font-weight="900" font-style="italic">
+        <text x="268" y="70" font-size="34">Z</text>
+        <text x="296" y="46" font-size="26">z</text>
+        <text x="317" y="28" font-size="19">z</text>
+    </g>
+</svg>

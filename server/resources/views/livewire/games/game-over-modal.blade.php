@@ -1,16 +1,16 @@
-<div class="modal @if($showModal) is-active @endif">
+<div class="modal results @if($showModal) is-active @endif">
     <div class="modal-background" wire:click="playAgain"></div>
     <div class="modal-card" style="width: min(92vw, 800px);">
         <header class="modal-card-head">
             <p class="modal-card-title">@lang("games.{$translationPrefix}_game_over")</p>
-            <button type="button" class="delete" wire:click="playAgain"></button>
+            <button type="button" class="delete" aria-label="@lang('games.'.$translationPrefix.'_play_again')" wire:click="playAgain"></button>
         </header>
         <section class="modal-card-body">
             <div class="columns">
                 <div class="column is-5">
-                    <div class="has-text-centered" style="padding: 1rem 0 1.5rem;">
-                        <p class="heading" style="font-size: 0.9rem; letter-spacing: 0.1em;">@lang("games.{$translationPrefix}_your_score")</p>
-                        <p style="font-size: 5.5rem; font-weight: 800; line-height: 1; color: #f8d030; text-shadow: 0 2px 12px rgba(0,0,0,0.25);">{{ $score }}</p>
+                    <div class="final-score">
+                        <p>@lang("games.{$translationPrefix}_your_score")</p>
+                        <strong>{{ $score }}</strong>
                     </div>
 
                     @if ($isKiosk)
@@ -30,7 +30,7 @@
                             <i>@lang("games.{$translationPrefix}_no_scores_yet")</i>
                         </p>
                     @else
-                        <table class="table is-fullwidth is-striped is-narrow">
+                        <table class="table is-fullwidth is-narrow">
                             <thead>
                                 <tr>
                                     <th class="medal-column">#</th>
@@ -68,8 +68,9 @@
                 </div>
             </div>
         </section>
-        <footer class="modal-card-foot" style="justify-content: flex-end;">
-            <button type="button" class="button is-success" wire:click="playAgain" wire:loading.attr="disabled" data-modal-enter-action>
+        <footer class="modal-card-foot">
+            <a href="{{ route('games.index') }}">@lang('games.title')</a>
+            <button type="button" class="arcade-button" wire:click="playAgain" wire:loading.attr="disabled" data-modal-enter-action>
                 <span wire:loading.remove wire:target="playAgain">@lang("games.{$translationPrefix}_play_again")</span>
                 <span wire:loading wire:target="playAgain">@lang("games.{$translationPrefix}_saving")</span>
             </button>

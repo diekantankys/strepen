@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="440" viewBox="0 0 800 440">
+    <path fill="#4c3040" d="M0 0h800v440H0z"/>
+    <path fill="#674047" d="M-240 0h236v52H-240z"/>
+    <path fill="#6d4549" d="M0 0h236v52H0z"/>
+    <path fill="#744b4c" d="M240 0h236v52H240z"/>
+    <path fill="#674047" d="M480 0h236v52H480z"/>
+    <path fill="#6d4549" d="M720 0h236v52H720z"/>
+    <path fill="#744b4c" d="M-160 56h236v52H-160z"/>
+    <path fill="#674047" d="M80 56h236v52H80z"/>
+    <path fill="#6d4549" d="M320 56h236v52H320z"/>
+    <path fill="#744b4c" d="M560 56h236v52H560z"/>
+    <path fill="#674047" d="M800 56h236v52H800z"/>
+    <path fill="#6d4549" d="M-80 112h236v52H-80z"/>
+    <path fill="#744b4c" d="M160 112h236v52H160z"/>
+    <path fill="#674047" d="M400 112h236v52H400z"/>
+    <path fill="#6d4549" d="M640 112h236v52H640z"/>
+    <path fill="#744b4c" d="M880 112h236v52H880z"/>
+    <path fill="#674047" d="M-240 168h236v52H-240z"/>
+    <path fill="#6d4549" d="M0 168h236v52H0z"/>
+    <path fill="#744b4c" d="M240 168h236v52H240z"/>
+    <path fill="#674047" d="M480 168h236v52H480z"/>
+    <path fill="#6d4549" d="M720 168h236v52H720z"/>
+    <path fill="#744b4c" d="M-160 224h236v52H-160z"/>
+    <path fill="#674047" d="M80 224h236v52H80z"/>
+    <path fill="#6d4549" d="M320 224h236v52H320z"/>
+    <path fill="#744b4c" d="M560 224h236v52H560z"/>
+    <path fill="#674047" d="M800 224h236v52H800z"/>
+    <path fill="#6d4549" d="M-80 280h236v52H-80z"/>
+    <path fill="#744b4c" d="M160 280h236v52H160z"/>
+    <path fill="#674047" d="M400 280h236v52H400z"/>
+    <path fill="#6d4549" d="M640 280h236v52H640z"/>
+    <path fill="#744b4c" d="M880 280h236v52H880z"/>
+    <path fill="#674047" d="M-240 336h236v52H-240z"/>
+    <path fill="#6d4549" d="M0 336h236v52H0z"/>
+    <path fill="#744b4c" d="M240 336h236v52H240z"/>
+    <path fill="#674047" d="M480 336h236v52H480z"/>
+    <path fill="#6d4549" d="M720 336h236v52H720z"/>
+    <path fill="#744b4c" d="M-160 392h236v52H-160z"/>
+    <path fill="#674047" d="M80 392h236v52H80z"/>
+    <path fill="#6d4549" d="M320 392h236v52H320z"/>
+    <path fill="#744b4c" d="M560 392h236v52H560z"/>
+    <path fill="#674047" d="M800 392h236v52H800z"/>
+    <defs><g id="viltje"><rect x="-34" y="-34" width="68" height="68" rx="13" fill="#251632" opacity=".5" transform="translate(0 6)"/><rect x="-34" y="-34" width="68" height="68" rx="13" fill="#d9b98a"/><circle r="24" fill="none" stroke="#b3543f" stroke-width="4"/></g></defs>
+    <use href="#viltje" transform="translate(70 80) rotate(-14)"/>
+    <use href="#viltje" transform="translate(190 350) rotate(22)"/>
+    <use href="#viltje" transform="translate(90 250) rotate(8)"/>
+    <use href="#viltje" transform="translate(720 90) rotate(17)"/>
+    <use href="#viltje" transform="translate(640 340) rotate(-9)"/>
+    <use href="#viltje" transform="translate(745 270) rotate(31)"/>
+    <use href="#viltje" transform="translate(560 60) rotate(-24)"/>
+    <use href="#viltje" transform="translate(300 50) rotate(5)"/>
+    <use href="#viltje" transform="translate(420 400) rotate(-12)"/>
+    <g fill="none" stroke="#3d2538" stroke-width="7" opacity=".6"><circle cx="250" cy="190" r="36"/><circle cx="600" cy="200" r="30"/></g>
+    <path fill="#1e1634" opacity=".35" d="M0 0h800v440H0z"/>
+</svg>

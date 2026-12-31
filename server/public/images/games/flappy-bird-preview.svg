@@ -1,37 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" width="100%" height="100%">
-    <!-- Sky -->
-    <rect width="160" height="90" fill="#70c5ce"/>
-    <!-- Clouds -->
-    <ellipse cx="28" cy="18" rx="20" ry="11" fill="white" opacity="0.85"/>
-    <ellipse cx="45" cy="15" rx="15" ry="9" fill="white" opacity="0.85"/>
-    <ellipse cx="112" cy="22" rx="17" ry="9" fill="white" opacity="0.85"/>
-    <ellipse cx="126" cy="19" rx="13" ry="8" fill="white" opacity="0.85"/>
-    <!-- Left pipe top -->
-    <rect x="30" y="0" width="22" height="30" fill="#5ea832"/>
-    <rect x="27" y="28" width="28" height="7" fill="#4c8c27"/>
-    <!-- Left pipe bottom -->
-    <rect x="30" y="55" width="22" height="35" fill="#5ea832"/>
-    <rect x="27" y="53" width="28" height="7" fill="#4c8c27"/>
-    <!-- Right pipe top -->
-    <rect x="108" y="0" width="22" height="20" fill="#5ea832"/>
-    <rect x="105" y="18" width="28" height="7" fill="#4c8c27"/>
-    <!-- Right pipe bottom -->
-    <rect x="108" y="65" width="22" height="25" fill="#5ea832"/>
-    <rect x="105" y="63" width="28" height="7" fill="#4c8c27"/>
-    <!-- Ground -->
-    <rect y="76" width="160" height="14" fill="#ded895"/>
-    <rect y="76" width="160" height="7" fill="#8fcc55"/>
-    <!-- Beak -->
-    <path d="M87 42 L95 38.5 L95 45.5 Z" fill="#f09000" stroke="#c07000" stroke-width="0.8"/>
-    <!-- Bird wing -->
-    <ellipse cx="73" cy="47" rx="8" ry="3.5" fill="#e0579a" transform="rotate(-15 73 47)"/>
-    <!-- Bird body -->
-    <circle cx="77" cy="43" r="11" fill="#ff69b4"/>
-    <circle cx="77" cy="43" r="11" fill="none" stroke="#cc3a82" stroke-width="1.2"/>
-    <!-- Eye white -->
-    <circle cx="82" cy="39" r="5.5" fill="white"/>
-    <!-- Pupil -->
-    <circle cx="84" cy="39" r="2.8" fill="#111"/>
-    <!-- Eye shine -->
-    <circle cx="85" cy="37.5" r="1.1" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="228" viewBox="0 0 360 228">
+    <defs>
+        <linearGradient id="glass">
+            <stop stop-color="#ae001c"/>
+            <stop offset=".13" stop-color="#ff303f"/>
+            <stop offset=".45" stop-color="#e00622"/>
+            <stop offset=".87" stop-color="#81051e"/>
+            <stop offset="1" stop-color="#f42b35"/>
+        </linearGradient>
+        <linearGradient id="gold">
+            <stop stop-color="#ff9a23"/>
+            <stop offset=".3" stop-color="#fff5a2"/>
+            <stop offset=".65" stop-color="#ffd138"/>
+            <stop offset="1" stop-color="#c47519"/>
+        </linearGradient>
+        <g id="wing" stroke-linecap="round" stroke-linejoin="round">
+            <path fill="#fffbed" d="M0 0Q-5-21-38-26Q-68-30-86-44C-99-54-101-29-79-14C-100-17-90 6-67 10C-83 20-60 39-23 31L0 21Z"/>
+            <path fill="#dacef4" stroke="none" d="M-65 14Q-41 22-4-3L-2 17Q-50 44-65 14"/>
+            <path fill="none" stroke-width="4" d="M-79-14l26 7m-14 17 20-2"/>
+        </g>
+        <path id="spark" d="M0-15Q2-2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15" fill="#fff5bb"/>
+        <path id="duck" d="M-8 26Q-13 9-5 5L-9 2Q-4-2 2 3Q9-2 8 6Q10 19 18 18Q16 24 7 22L2 27Q10 30 14 42Q23 39 24 31Q31 33 23 43Q33 40 30 47Q21 52 13 48Q9 57-3 50Q-12 45-8 26Z"/>
+        <path id="bill" d="M-5 25C-21 28-23 13-29 17Q-35 22-26 28L-19 31Q-17 45-10 38L0 31Q14 39 10 32Q8 27-5 25Z"/>
+    </defs>
+    <g fill="none" stroke="#fff1bc" stroke-width="4" stroke-linecap="round">
+        <path d="M51 157l58-19m-36 32 48-16M27 137l43-12m182-85 26-9"/>
+    </g>
+    <use href="#spark" x="48" y="71"/><use href="#spark" x="282" y="151"/><use href="#spark" x="139" y="42"/>
+    <g transform="translate(181 115) rotate(25)" stroke="#21152f" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#wing" transform="translate(42 -1) scale(-1 1) rotate(13)"/>
+        <use href="#wing" transform="translate(-41 14) rotate(-17)"/>
+        <path fill="url(#glass)" d="M-21-75H21V-57C21-42 51-45 51-17V73Q51 89 35 89H-35Q-51 89-51 73V-17C-51-45-21-42-21-57Z"/>
+        <path fill="#67071c" stroke="none" d="M-47 70Q0 77 47 70Q47 85 34 85H-34Q-47 85-47 70"/>
+        <path fill="none" stroke="#ff9d96" stroke-width="4" d="M-13-65v7m-7 14q-21 7-22 20m0 7v14m6 81q12 4 38 3"/>
+        <path fill="none" stroke="#ff525d" stroke-width="3" d="M42-20V65"/>
+        <rect x="-26" y="-96" width="52" height="29" rx="6" fill="url(#gold)"/>
+        <path stroke="#905318" stroke-width="2.4" d="M-17-92v6m7-6v6m7-6v6m7-6v6m7-6v6m7-6v6m-40 5h44m-44 7h44"/>
+        <rect x="-37" y="-26" width="74" height="91" rx="12" fill="#11121b" stroke="#ffdc20" stroke-width="4.5"/>
+        <text x="0" y="3" text-anchor="middle" fill="#fff" stroke="none" font-family="Georgia,serif" font-size="26" font-weight="bold" textLength="62" lengthAdjust="spacingAndGlyphs">Flügel</text>
+
+        <!-- Pink duck on the label -->
+        <g stroke="#10101b" stroke-width="2.3" transform="translate(1 1)">
+            <use fill="none" stroke="#fff" stroke-width="5" href="#duck"/>
+            <use fill="#ff008d" href="#duck"/>
+            <g fill="#fff" transform="rotate(-10 -4 15)">
+                <ellipse cx="-11" cy="15" rx="6.5" ry="12"/>
+                <ellipse cx="0" cy="15" rx="7.5" ry="13"/>
+                <path stroke-width="4" d="M-12 15v4m11-5v5"/>
+            </g>
+            <use fill="none" stroke="#fff" stroke-width="5" href="#bill"/>
+            <use fill="#ff8014" href="#bill"/>
+            <path fill="#11121b" d="M-18 30Q-12 32-3 30L-14 36Z"/>
+            <path fill="#ff8014" stroke="#fff" stroke-width="2" d="M-6 47Q-18 48-15 58Q-13 62-8 59Q-11 53-2 53ZM5 51Q-6 54-2 62Q2 65 6 61Q3 56 13 56L13 51Z"/>
+            <path fill="#ff008d" d="M-4 35Q-9 46 2 50Q7 49 1 36"/>
+        </g>
+    </g>
+    <use href="#spark" x="100" y="192"/><use href="#spark" x="308" y="68"/>
 </svg>

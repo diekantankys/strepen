@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240">
+    <defs>
+        <g id="raft">
+            <rect width="99" height="27" y="6" fill="#844638"/>
+            <path fill="#fcb561" d="M0 0h99v26H0Z"/>
+            <path stroke="#b4643f" stroke-width="3" d="M15 0v26M32 0v26M49 0v26M66 0v26M83 0v26"/>
+        </g>
+        <g id="car">
+            <path fill="#252641" d="M7 22h15v14H7zm43 0h15v14H50z"/>
+            <rect y="4" width="72" height="25" rx="3" fill="currentColor"/>
+            <path fill="#303351" d="M10 1h44v20H10Z"/>
+            <path fill="currentColor" d="M16-3h32v18H16Z"/>
+            <path fill="#fff7a4" d="M65 19h7v6h-7z"/>
+        </g>
+    </defs>
+    <path fill="#27bebe" d="M0 0H480V240H0Z"/>
+    <g transform="rotate(12 240 120)">
+        <path fill="#72ca7c" d="M-50-60H530V27H-50ZM-50 234H530V300H-50Z"/>
+        <path fill="#ffd69e" d="M-50 22H530V111H-50ZM-50 212H530V242H-50Z"/>
+        <path fill="#484561" d="M-50 46H530V88H-50Z"/>
+        <path stroke="#fef5d0" stroke-dasharray="17 19" stroke-width="3" d="M-50 67H530"/>
+        <use href="#car" x="75" y="42" color="#ffbc36"/>
+        <use href="#car" x="370" y="42" color="#fe6766"/>
+        <path stroke="#118899" stroke-width="6" d="M-50 113H530M-50 161H530"/>
+        <path stroke="#91f2d9" stroke-width="4" d="M15 141h22m118-14h28m116 14h25m112-15h36M60 196h22m12-21h17m230 14h15m98 10h32"/>
+        <use href="#raft" x="58" y="121"/><use href="#raft" x="338" y="121"/>
+        <use href="#raft" x="125" y="171"/><use href="#raft" x="376" y="171"/>
+    </g>
+</svg>

@@ -3,9 +3,17 @@
 return [
     'title' => 'Games',
 
+    'play' => 'Play',
+    'pause' => 'Pause',
+    'paused' => 'Intermission',
+    'resume' => 'Resume',
+    'sound' => 'Sound effects',
+    'shield' => 'Shield!',
+    'hit' => 'Saved!',
+
     // Flappy Bird
     'flappy_bird' => 'Flappy Flügel',
-    'flappy_bird_description' => 'Tap to fly, avoid the pipes!',
+    'flappy_bird_description' => 'Fly between the bottles!',
     'flappy_bird_tag_highscore' => 'Highscore',
 
     'flappy_bird_game_over' => 'Game Over!',
@@ -20,12 +28,12 @@ return [
     'flappy_bird_player' => 'Player',
     'flappy_bird_score_label' => 'Score',
     'flappy_bird_no_scores_yet' => 'No scores this month yet. Be the first!',
-    'flappy_bird_controls' => 'Controls',
-    'flappy_bird_press_to_start' => 'Press SPACE or tap to start',
+    'flappy_bird_controls' => 'Tap or press space to fly between the bottles. Grab three caps for a shield.',
 
     // Crossy Road
     'crossy_road' => 'Kratje Hop',
-    'crossy_road_description' => 'Hop across the road, dodge the cars!',
+    'crossy_road_description' => 'Hop across the canal with your crate!',
+    'crossy_road_controls' => 'Tap to hop forward. Swipe or use the arrow keys to steer. Ride the rafts and keep moving!',
 
     'crossy_road_game_over' => 'Game Over!',
     'crossy_road_your_score' => 'Your score',
@@ -36,5 +44,19 @@ return [
     'crossy_road_player' => 'Player',
     'crossy_road_score_label' => 'Score',
     'crossy_road_no_scores_yet' => 'No scores this month yet. Be the first!',
-    'crossy_road_press_to_start' => 'Use arrow keys or swipe to start',
+
+    // Minesweeper
+    'minesweeper' => 'Kateralarm',
+    'minesweeper_description' => 'Flip the coasters, but let the hungover tomcats sleep!',
+    'minesweeper_controls' => 'Tap to flip a coaster. The number counts the sleeping tomcats around it. Hold or right click to leave a glass of water with a tomcat.',
+    'minesweeper_round' => 'Round',
+    'minesweeper_cleared' => 'Cleaned up!',
+    'minesweeper_game_over' => 'The cats are awake!',
+    'minesweeper_your_score' => 'Your score',
+    'minesweeper_monthly_leaderboard' => 'Monthly leaderboard',
+    'minesweeper_player' => 'Player',
+    'minesweeper_score_label' => 'Score',
+    'minesweeper_no_scores_yet' => 'No scores this month yet. Be the first!',
+    'minesweeper_play_again' => 'Play again',
+    'minesweeper_saving' => 'Saving...',
 ];
