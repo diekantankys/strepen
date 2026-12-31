@@ -47,12 +47,12 @@
             <button type="button" class="arcade-button" id="names-spin">@lang('names.spin')</button>
         </section>
 
-        <div class="names-winner" role="alertdialog" aria-modal="true" aria-labelledby="winner-name" aria-describedby="winner-title" hidden>
-            <div class="names-winner-rays"></div>
-            <div class="names-winner-card">
-                <p id="winner-title">@lang('names.winner')</p>
-                <h2 id="winner-name"></h2>
-                <div class="names-winner-actions">
+        <div class="winner" role="alertdialog" aria-modal="true" aria-labelledby="winner-name" aria-describedby="winner-title" hidden>
+            <div class="winner-rays"></div>
+            <div class="winner-card">
+                <p class="winner-title" id="winner-title">@lang('names.winner')</p>
+                <h2 class="winner-name" id="winner-name"></h2>
+                <div class="winner-actions">
                     <button type="button" class="arcade-button" id="winner-again">@lang('names.again')</button>
                     <button type="button" id="winner-remove">@lang('names.take_off')</button>
                     <button type="button" id="winner-close">@lang('names.close')</button>

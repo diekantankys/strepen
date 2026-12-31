@@ -15,7 +15,7 @@
     border-radius: 16px; border: 3px solid #281732; background: color-mix(in srgb, var(--color) 34%, #251b39); transition: transform .15s, background .15s;
 }
 .race-card input { position: absolute; opacity: 0; pointer-events: none }
-.race-card img { width: 54px; height: 54px }
+.race-card img { width: 54px; height: 54px; object-fit: cover; border: 2px solid #281732; border-radius: 12px; background: #fff4d6 }
 .race-card span { font-weight: 700; overflow-wrap: anywhere }
 .race-card strong { color: var(--cream); font-size: 1.2rem; font-weight: 900 }
 .race-card small { color: #ffd0a8; font-weight: 700 }

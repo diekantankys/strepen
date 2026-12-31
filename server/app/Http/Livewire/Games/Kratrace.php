@@ -22,7 +22,7 @@ class Kratrace extends Component
     protected function gameUnavailable(Game $game): ?string
     {
         if ($game->free_only) {
-            return __('race.free_only_note');
+            return __('wheel.free_only_note');
         }
         $racers = $game->activePrizes();
         if ($racers->count() < 2) {
@@ -98,7 +98,7 @@ class Kratrace extends Component
             'racers' => $prizes->map(fn ($prize, $index) => [
                 'name' => $prize->product->name,
                 'amount' => $prize->amount,
-                'icon' => $prize->icon,
+                'image' => $prize->image(),
                 'color' => GamePrize::COLORS[$index % count(GamePrize::COLORS)],
                 'weight' => $prize->segments,
                 'chance' => round($prize->segments / $total * 100, 1),

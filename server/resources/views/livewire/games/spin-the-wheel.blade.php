@@ -6,13 +6,14 @@
         <a class="tool wheel-back" href="{{ route('games.index') }}" aria-label="@lang('games.title')">
             <svg viewBox="0 0 24 24"><path d="M10 3 1 12l9 9 2-2-5.5-5.5H22v-3H6.5L12 5z"/></svg>
         </a>
-        <div class="wheel-machine" wire:key="wheel-{{ md5(json_encode([$winners, $prizes->map(fn ($prize) => [$prize->product->name, $prize->amount, $prize->icon])])) }}" wire:ignore
+        <div class="wheel-machine" wire:key="wheel-{{ md5(json_encode([$winners, $prizes->map(fn ($prize) => [$prize->product->name, $prize->amount, $prize->image()])])) }}" wire:ignore
             data-winners="{{ json_encode((object) array_map(fn ($index) => __('wheel.ticket', ['count' => $prizes[$index]->amount, 'product' => $prizes[$index]->product->name]), $winners)) }}">
             <svg class="wheel-svg" viewBox="0 0 480 480" aria-hidden="true">
                 <defs>
                     <linearGradient id="brass" x2="0" y2="1">
                         <stop stop-color="#fff5a2"/><stop offset=".48" stop-color="#ffb331"/><stop offset="1" stop-color="#c85826"/>
                     </linearGradient>
+                    <clipPath id="prize-photo"><circle r="35"/></clipPath>
                 </defs>
                 <circle cx="240" cy="248" r="220" fill="#130f23"/>
                 <circle cx="240" cy="240" r="219" fill="url(#brass)" stroke="#180f27" stroke-width="7"/>
@@ -27,12 +28,17 @@
                 <g id="wheel-disc">
                     @for ($i = 0; $i < 8; $i++)
                         @php($winner = isset($winners[$i]))
-                        <g transform="translate(240 240) rotate({{ $i * 45 }})" @if ($winner) data-prize="{{ $winners[$i] }}" @endif>
+                        <g transform="translate(240 240) rotate({{ $i * 45 }})" @if ($winner) data-prize="{{ $winners[$i] }}" data-color="{{ $colors[$winners[$i]] }}" data-title="{{ __('wheel.win', ['count' => $prizes[$winners[$i]]->amount, 'product' => $prizes[$winners[$i]]->product->name]) }}" @endif>
                             <path color="{{ $winner ? $colors[$winners[$i]] : ($i % 2 ? '#744298' : '#45275f') }}"
                                 d="M0 0L-70.41-169.99A184 184 0 0 1 70.41-169.99Z" stroke="#281732" stroke-width="4"/>
                             <path color="#ffffff24" d="M-69-168A182 182 0 0 1 69-168L65-157A170 170 0 0 0-65-157Z"/>
                             @if ($winner)
-                                <g transform="translate(0 -127)"><image href="/images/games/prizes/{{ $prizes[$winners[$i]]->icon }}.svg" x="-37" y="-37" width="74" height="74" transform="rotate(-8)"/></g>
+                                <g transform="translate(0 -127)">
+                                    <g class="prize-photo">
+                                        <circle r="37" fill="#fff4d6" stroke="#281732" stroke-width="4"/>
+                                        <image href="{{ $prizes[$winners[$i]]->image() }}" x="-35" y="-35" width="70" height="70" preserveAspectRatio="xMidYMid slice" clip-path="url(#prize-photo)"/>
+                                    </g>
+                                </g>
                             @else
                                 <path transform="rotate({{ -$i * 45 }} 0 -127)" color="#c79bda" d="M-19-136L-9-146L0-137L9-146L19-136L10-127L19-118L9-108L0-117L-9-108L-19-118L-10-127Z" stroke="#342041" stroke-width="4" stroke-linejoin="round"/>
                             @endif
@@ -67,7 +73,7 @@
                         <ul class="wheel-prizes">
                             @foreach ($prizes as $index => $prize)
                                 <li>
-                                    <span class="prize-tile" style="background: {{ $colors[$index] }}"><img src="/images/games/prizes/{{ $prize->icon }}.svg" alt=""></span>
+                                    <span class="prize-tile" style="background: {{ $colors[$index] }}"><img src="{{ $prize->image() }}" alt=""></span>
                                     <span class="wheel-prize">{{ $prize->amount }} × {{ $prize->product->name }}</span>
                                     <strong>{{ $prize->segments * 12.5 }}%</strong>
                                 </li>
@@ -91,7 +97,7 @@
                     @unless ($unavailable)
                         <button class="arcade-button" wire:click="openPurchase" wire:loading.attr="disabled">@lang('wheel.spin')</button>
                     @endunless
-                    <button class="arcade-button {{ $unavailable ? '' : 'wheel-practice' }}" id="practice" wire:loading.attr="disabled">@lang($game->free_only ? 'wheel.play_free' : 'wheel.practice')</button>
+                    <button class="arcade-button {{ $unavailable ? '' : 'wheel-practice' }}" id="practice" wire:loading.attr="disabled">@lang('wheel.practice')</button>
                 </div>
                 <div wire:ignore class="wheel-outcome" aria-live="polite">
                     <p id="wheel-message"></p>
@@ -101,6 +107,8 @@
         </section>
     </div>
 
+    <x-game-winner />
+
     @if ($quote)
         <x-game-purchase :item="__('wheel.payment')" :price="$quote['price'] / 100" :balance="$balance" :reason="$reason"
             :isKiosk="$isKiosk">
@@ -108,7 +116,7 @@
             <ul class="wheel-prizes">
                 @foreach ($quote['prizes'] as $index => $prize)
                     <li>
-                        <span class="prize-tile" style="background: {{ $colors[$index] }}"><img src="/images/games/prizes/{{ $prize['icon'] }}.svg" alt=""></span>
+                        <span class="prize-tile" style="background: {{ $colors[$index] }}"><img src="{{ $prize['image'] }}" alt=""></span>
                         <span class="wheel-prize">{{ $prize['amount'] }} × {{ $prize['productName'] }}</span>
                         <strong>{{ $prize['segments'] * 12.5 }}%</strong>
                     </li>

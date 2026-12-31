@@ -9,8 +9,8 @@ use App\Http\Livewire\Transactions\Create;
 use App\Http\Livewire\Transactions\History;
 use App\Models\ApiKey;
 use App\Models\Game;
-use App\Models\GamePrize;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Voucher;
@@ -248,8 +248,8 @@ class SpinTheWheelTest extends TestCase
 
         Livewire::test(WheelSettings::class)
             ->set('enabled', true)
-            ->set('prizes.0', ['product' => $this->product->id, 'amount' => 1, 'segments' => 6, 'icon' => 'beer'])
-            ->call('addPrize')->set('prizes.1', ['product' => $other->id, 'amount' => 2, 'segments' => 3, 'icon' => 'wine'])
+            ->set('prizes.0', ['product' => $this->product->id, 'amount' => 1, 'segments' => 6])
+            ->call('addPrize')->set('prizes.1', ['product' => $other->id, 'amount' => 2, 'segments' => 3])
             ->call('save')->assertHasErrors('prizes')
             ->set('prizes.1.segments', 2)
             ->call('addPrize')->assertCount('prizes', 2)
@@ -262,6 +262,26 @@ class SpinTheWheelTest extends TestCase
             ->call('save')->assertHasNoErrors()
             ->call('removePrize', 0)->call('save')->assertHasErrors('prizes');
         $this->assertSame([$other->id], $this->wheel->prizes()->pluck('product_id')->all());
+    }
+
+    public function test_segments_are_balanced_with_the_current_product_prices(): void
+    {
+        $this->actingAs(User::factory()->manager()->create());
+        $cheap = Product::factory()->create(['price' => 1]);
+        $settings = Livewire::test(WheelSettings::class)
+            ->set('prizes.0.product', $this->product->id)->set('prizes.0.amount', 2)
+            ->call('addPrize')->set('prizes.1.product', $cheap->id)
+            ->set('price', '1.00')->call('balance')->assertHasNoErrors()
+            // 2 × 2.50 and 2 × 1.00 on 8 segments is 88 cents, the closest to 90 cents
+            ->assertSet('prizes.0.segments', 2)->assertSet('prizes.1.segments', 2)
+            ->assertSee('88%');
+
+        // Even the smallest chances are too much for a low price, so a higher price is suggested
+        $settings->set('price', '0.10')->call('balance')
+            ->assertSet('prizes.0.segments', 1)->assertSet('prizes.1.segments', 1)
+            ->assertSee(__('wheel.pot_loses'))
+            ->call('useSuggestedPrice')->assertSet('price', '0.50')
+            ->assertDontSee(__('wheel.pot_loses'));
     }
 
     public function test_free_only_wheel_takes_no_payments(): void
@@ -277,26 +297,25 @@ class SpinTheWheelTest extends TestCase
         $open->call('confirmPurchase')->assertHasErrors('purchase');
         $this->get(route('games.index'))->assertSee(__('wheel.description_free'));
         Livewire::test(SpinTheWheel::class)
-            ->assertSee(__('wheel.free_only_note'))->assertSee(__('wheel.play_free'))
+            ->assertSee(__('wheel.free_only_note'))->assertSee(__('wheel.practice'))
             ->assertDontSee(__('wheel.price'))
             ->call('openPurchase')->assertSet('quote', null);
         $this->assertDatabaseCount('transactions', 0);
     }
 
-    public function test_prizes_have_an_icon_on_the_wheel(): void
+    public function test_prizes_are_shown_with_the_photo_of_the_product(): void
     {
         $this->enable();
-        $this->actingAs(User::factory()->manager()->create());
-        Livewire::test(WheelSettings::class)
-            ->assertSet('prizes.0.icon', 'ticket')
-            ->set('prizes.0.icon', '../secret')->call('save')->assertHasErrors('prizes.0.icon')
-            ->set('prizes.0.icon', 'beer')->call('save')->assertHasNoErrors();
-        $this->get(route('games.spin-the-wheel'))->assertSee('/images/games/prizes/beer.svg', false);
+        $this->get(route('games.spin-the-wheel'))->assertSee('<image href="/storage/products/'.Setting::get('default_product_image').'"', false);
 
-        foreach (GamePrize::ICONS as $icon) {
-            $this->assertFileExists(public_path('images/games/prizes/'.$icon.'.svg'));
-            $this->assertNotSame('wheel.icons.'.$icon, __('wheel.icons.'.$icon));
-        }
+        $this->product->image = 'photo.jpg';
+        $this->product->save();
+        $this->get(route('games.spin-the-wheel'))->assertSee('<image href="/storage/products/photo.jpg"', false)
+            ->assertSee(__('wheel.win', ['count' => 1, 'product' => $this->product->name]))->assertSee('class="winner-photo"', false)
+            ->assertDontSee('/images/games/prizes/', false);
+
+        $this->actingAs(User::factory()->manager()->create());
+        $this->get(route('admin.games.wheel'))->assertSee('/storage/products/photo.jpg', false);
     }
 
     public function test_settings_show_the_transactions_of_the_wheel(): void

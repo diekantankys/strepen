@@ -39,18 +39,34 @@
     const choose = list => list[floor(random() * list.length)];
     const mode = value => { stage.dataset.race = value; };
 
-    // Draw every icon once, scaling an SVG for each frame is slow
-    function sprite(icon) {
-        if (!sprites[icon]) {
-            const cache = sprites[icon] = document.createElement('canvas');
+    // Draw every image once, scaling it for each frame is slow
+    function sprite(source, paint) {
+        if (!sprites[source]) {
+            const cache = sprites[source] = document.createElement('canvas');
             cache.width = cache.height = 240;
             const image = new Image();
-            image.onload = () => cache.getContext('2d').drawImage(image, 0, 0, 240, 240);
-            image.src = '/images/games/prizes/' + icon + '.svg';
+            image.onload = () => paint(cache.getContext('2d'), image);
+            image.src = source;
         }
-        return sprites[icon];
+        return sprites[source];
     }
-    CROWD.forEach(sprite);
+    const fan = name => sprite('/images/games/prizes/' + name + '.svg', (cache, image) => cache.drawImage(image, 0, 0, 240, 240));
+    // The middle of the product photo with a border
+    const photo = racer => sprite(racer.image, (cache, image) => {
+        const side = min(image.naturalWidth, image.naturalHeight);
+        cache.beginPath();
+        cache.roundRect(6, 6, 228, 228, 44);
+        cache.fillStyle = '#fff4d6';
+        cache.fill();
+        cache.save();
+        cache.clip();
+        cache.drawImage(image, (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2, side, side, 6, 6, 228, 228);
+        cache.restore();
+        cache.lineWidth = 12;
+        cache.strokeStyle = '#1d1230';
+        cache.stroke();
+    });
+    CROWD.forEach(fan);
 
     // Sound uses the same switch as the other games, it is off until somebody turns it on
     let audio;
@@ -119,7 +135,7 @@
         if (race || source === panel.dataset.racers) return;
         source = panel.dataset.racers;
         racers = JSON.parse(source).map((racer, index) => ({ ...racer, index, place: index, progress: 0, pace: 0, tilt: 0, wheel: 0 }));
-        racers.forEach(racer => sprite(racer.icon));
+        racers.forEach(photo);
     }
 
     const picked = () => Number(panel.querySelector('[name=racer]:checked')?.value ?? 0);
@@ -238,9 +254,17 @@
         const winner = racers[current.winner];
         if (!reduced.matches) {
             mode('finished');
-            shout(texts.wins.replace(':racer', winner.name), 'is-win', 3000);
-            await wait(2700);
+            shout(texts.wins.replace(':racer', winner.name), 'is-win', 1700);
+            await wait(1500);
         }
+        if (!stage.isConnected) return;
+        const paid = current.won && !current.practice;
+        await window.strepenWinner(stage.parentElement, {
+            image: winner.image,
+            color: winner.color,
+            title: texts.wins.replace(':racer', winner.name),
+            text: paid ? current.message : current.won ? texts.practice_result : texts.your_racer + ': ' + racers[current.pick].name,
+        });
         if (!stage.isConnected) return;
         const result = panel.querySelector('#race-message');
         result.textContent = current.message;
@@ -264,7 +288,7 @@
         if (race.won) {
             const box = canvas.getBoundingClientRect();
             window.strepenConfetti(stage, {
-                icon: '/images/games/prizes/' + first.icon + '.svg',
+                icon: first.image,
                 big: !race.practice,
                 x: box.left + first.x,
                 y: box.top + first.y - first.size,
@@ -428,7 +452,7 @@
                 context.translate(x, y);
                 context.rotate(sin(time * 4 + seed) * .12 * excitement);
                 context.globalAlpha = .62 + row * .19;
-                context.drawImage(sprite(CROWD[abs(i * 3 + row * 5) % CROWD.length]), -size / 2, -size / 2, size, size);
+                context.drawImage(fan(CROWD[abs(i * 3 + row * 5) % CROWD.length]), -size / 2, -size / 2, size, size);
                 context.restore();
             }
         }
@@ -527,7 +551,7 @@
             context.shadowColor = '#fff6b0';
             context.shadowBlur = 22;
         }
-        context.drawImage(sprite(racer.icon), -size * .43, -size * 1.12, size * .86, size * .86);
+        context.drawImage(photo(racer), -size * .37, -size * 1.11, size * .74, size * .74);
         context.shadowBlur = 0;
         box(-size * .55, -size * .5, size * 1.1, size * .37, size * .07, racer.color, max(2, size * .04));
         context.fillStyle = '#1d123055';
@@ -591,7 +615,7 @@
                 context.strokeStyle = '#fff';
                 context.stroke();
             }
-            context.drawImage(sprite(racer.icon), x + 4, 18, size - 8, size - 8);
+            context.drawImage(photo(racer), x + 4, 18, size - 8, size - 8);
         }
     }
 

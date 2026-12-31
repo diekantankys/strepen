@@ -34,7 +34,7 @@ class GameCheckout
                 'value' => $prize->cost(),
                 'amount' => $prize->amount,
                 'segments' => $prize->segments,
-                'icon' => $prize->icon,
+                'image' => $prize->image(),
             ])->all(),
         ];
     }
