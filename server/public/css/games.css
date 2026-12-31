@@ -13,6 +13,9 @@
 .arcade.flappy-bird { --accent: #ff89bc; --depth: #bc467c }
 .arcade.crossy-road { --accent: #62edc0; --depth: #239e89 }
 .arcade.minesweeper { --accent: #7cc8ff; --depth: #3577b8 }
+.arcade.drink-sort { --accent: #ffbc24; --depth: #b3224c }
+.drink-sort .stage canvas { cursor: grab }
+.drink-sort .stage canvas:active { cursor: grabbing }
 /* The clock stops during a pause, so the board may not be studied. */
 .minesweeper .stage[data-state=paused] canvas { visibility: hidden }
 .arcade-title {

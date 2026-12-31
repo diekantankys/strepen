@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="228" viewBox="0 0 360 228">
+<ellipse cx="94" cy="203" rx="66" ry="10" fill="#251632" opacity=".4"/><ellipse cx="268" cy="203" rx="66" ry="10" fill="#251632" opacity=".4"/>
+<g transform="translate(94 112) rotate(-6) scale(-1.9 1.9)">
+<path d="M-9 28L-20 44H-12M9 28L18 40L25 36" fill="none" stroke="#291933" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#291933" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="none" d="M16-6H24Q30-6 30 0V12Q30 18 24 18H16" stroke-width="11"/>
+        <path fill="none" d="M16-6H24Q30-6 30 0V12Q30 18 24 18H16" stroke="#ffe9b0" stroke-width="4"/>
+        <path fill="#ffbc24" d="M-24-14H17V30H-24Z"/>
+        <path fill="none" d="M-13 4V20M-3 4V20M7 4V20" stroke="#fff094"/>
+        <path fill="#fff4d6" d="M-25 0Q-34-1-30-15Q-31-26-19-24Q-12-37-1-28Q12-34 18-21Q28-17 19-9H-9Q-16-10-16-4Q-17 1-25 0Z"/>
+    </g>
+<circle cx="-12" cy="8" r="7" fill="#fff" stroke="#291933" stroke-width="3"/><circle cx="-9.5" cy="9" r="3" fill="#291933"/><circle cx="4" cy="8" r="7" fill="#fff" stroke="#291933" stroke-width="3"/><circle cx="6.5" cy="9" r="3" fill="#291933"/>
+</g>
+<g transform="translate(268 112) rotate(6) scale(1.9 1.9)">
+<path d="M-9 28L-20 44H-12M9 28L18 40L25 36" fill="none" stroke="#291933" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#291933" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="#dcefff" d="M-3 8H3V26H13V32H-13V26H-3Z"/>
+        <path fill="#eaf5ff" d="M-15-32H15Q21-8 10 4Q0 13-10 4Q-21-8-15-32Z"/>
+        <path fill="#b3224c" d="M-17-15H17Q17-3 10 4Q0 13-10 4Q-17-3-17-15Z"/>
+        <path fill="none" d="M-10-8Q-9-2-5 1" stroke="#f0708f" stroke-width="3"/>
+    </g>
+<circle cx="-8" cy="-9" r="7" fill="#fff" stroke="#291933" stroke-width="3"/><circle cx="-5.5" cy="-8" r="3" fill="#291933"/><circle cx="8" cy="-9" r="7" fill="#fff" stroke="#291933" stroke-width="3"/><circle cx="10.5" cy="-8" r="3" fill="#291933"/>
+</g>
+<text x="188" y="128" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-style="italic" font-size="40" fill="#fff5dc" stroke="#251632" stroke-width="10" stroke-linejoin="round" paint-order="stroke">VS</text>
+</svg>

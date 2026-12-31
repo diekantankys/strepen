@@ -1,4 +1,4 @@
-// One loop and input lifecycle for the three full-page games.
+// One loop and input lifecycle for the full-page games.
 window.strepenGame = function (setup) {
     const stage = document.getElementById('game-container');
     if (!stage || stage.dataset.ready) return;

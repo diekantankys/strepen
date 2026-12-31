@@ -60,4 +60,20 @@ return [
     'minesweeper_no_scores_yet' => 'Nog geen scores deze maand. Wees de eerste!',
     'minesweeper_play_again' => 'Opnieuw spelen',
     'minesweeper_saving' => 'Opslaan...',
+
+    // Drink Sort
+    'drink_sort' => 'Biertje vs Wijntje',
+    'drink_sort_description' => 'Zet het bier en de wijn op hun plek!',
+    'drink_sort_controls' => 'Sleep het bier naar het bierkrat en de wijn naar de wijnkelder. Wees op tijd en vergis je niet, want bier bij wijn geeft venijn!',
+    'drink_sort_full' => 'Vol!',
+    'drink_sort_mixed' => 'Venijn!',
+    'drink_sort_late' => 'Te laat!',
+    'drink_sort_game_over' => 'Dat geeft venijn!',
+    'drink_sort_your_score' => 'Jouw score',
+    'drink_sort_monthly_leaderboard' => 'Maandklassement',
+    'drink_sort_player' => 'Speler',
+    'drink_sort_score_label' => 'Score',
+    'drink_sort_no_scores_yet' => 'Nog geen scores deze maand. Wees de eerste!',
+    'drink_sort_play_again' => 'Opnieuw spelen',
+    'drink_sort_saving' => 'Opslaan...',
 ];

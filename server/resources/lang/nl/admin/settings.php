@@ -19,6 +19,7 @@ return [
     'change_settings.bank_account_iban' => 'Bankrekening IBAN',
     'change_settings.bank_account_holder' => 'Bankrekeninghouder naam',
     'change_settings.product_beer_ids' => 'De bier producten',
+    'change_settings.product_wine_ids' => 'De wijn producten',
     'change_settings.product_soda_ids' => 'De fris producten',
     'change_settings.product_snack_ids' => 'De snack producten',
     'change_settings.no_products_selected' => 'Geen producten geselecteerd',

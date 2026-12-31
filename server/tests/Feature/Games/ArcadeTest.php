@@ -12,7 +12,7 @@ class ArcadeTest extends TestCase
         $this->actingAs(User::factory()->create());
 
         $response = $this->get(route('games.index'))->assertOk()->assertSee(__('games.title'));
-        foreach (['flappy-bird', 'crossy-road', 'minesweeper'] as $slug) {
+        foreach (['flappy-bird', 'crossy-road', 'minesweeper', 'drink-sort'] as $slug) {
             $response->assertSeeInOrder([route('games.'.$slug), '/images/games/'.$slug.'-preview.svg'], false);
         }
     }
@@ -21,7 +21,7 @@ class ArcadeTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
 
-        foreach (['flappy-bird', 'crossy-road', 'minesweeper'] as $slug) {
+        foreach (['flappy-bird', 'crossy-road', 'minesweeper', 'drink-sort'] as $slug) {
             $this->get(route('games.'.$slug))->assertOk()
                 ->assertSeeInOrder(['id="'.$slug.'-canvas"', 'id="pause"', 'id="play"', '/js/games/arcade.js', '/js/games/'.$slug.'.js'], false);
         }

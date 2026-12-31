@@ -20,6 +20,7 @@ class AdminSettingsTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $beer = Product::factory()->create();
+        $wine = Product::factory()->create();
         $soda = Product::factory()->create();
         $snack = Product::factory()->create();
         $this->actingAs($admin);
@@ -36,6 +37,7 @@ class AdminSettingsTest extends TestCase
             ->set('bankAccountIban', 'NL00TEST0123456789')
             ->set('bankAccountHolder', 'Test Holder')
             ->dispatch('inputValue', 'product_beer', $beer->id)
+            ->dispatch('inputValue', 'product_wine', $wine->id)
             ->dispatch('inputValue', 'product_soda', $soda->id)
             ->dispatch('inputValue', 'product_snack', $snack->id)
             ->call('removeProductId', 'soda', $soda->id)
@@ -48,6 +50,7 @@ class AdminSettingsTest extends TestCase
         $this->assertSame(12.5, (float) Setting::get('min_user_balance'));
         $this->assertSame('false', Setting::get('leaderboards_enabled'));
         $this->assertSame((string) $beer->id, Setting::get('product_beer_ids'));
+        $this->assertSame((string) $wine->id, Setting::get('product_wine_ids'));
         $this->assertSame('', Setting::get('product_soda_ids'));
         $this->assertSame((string) $snack->id, Setting::get('product_snack_ids'));
     }
