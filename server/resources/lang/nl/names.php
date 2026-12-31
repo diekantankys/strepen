@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Namenrad',
+    'description' => 'Zet namen op het rad en draai!',
+    'winner' => 'De winnaar is',
+    'names' => 'Namen',
+    'results' => 'Uitslagen',
+    'add' => 'Naam toevoegen…',
+    'add_button' => 'Toevoegen',
+    'add_help' => 'Meer tegelijk? Zet er komma’s tussen.',
+    'shuffle' => 'Schudden',
+    'sort' => 'A–Z',
+    'recent' => 'Recente strepers',
+    'recent_none' => 'Niemand om toe te voegen',
+    'clear' => 'Leegmaken',
+    'sure' => 'Zeker weten?',
+    'remove' => ':name verwijderen',
+    'auto_remove' => 'Haal de winnaar van het rad',
+    'spin' => 'Draaien',
+    'hub' => 'DRAAI',
+    'empty' => 'Nog niemand op het rad. Voeg minstens twee namen toe!',
+    'no_results' => 'Er is nog niet gedraaid.',
+    'full' => 'Het rad zit vol.',
+    'again' => 'Nog een keer',
+    'take_off' => 'Haal van het rad',
+    'close' => 'Sluiten',
+];

@@ -55,5 +55,19 @@
                 </div>
             </a>
         </div>
+
+        <div class="column is-one-third-desktop is-half-tablet">
+            <a href="{{ route('games.wheel-of-names') }}">
+                <div class="card">
+                    <div class="card-image">
+                        <img src="/images/games/wheel-of-names-preview.svg" alt="@lang('names.title')" style="height: 220px; width: 100%; object-fit: fill; background: #362246; display: block;">
+                    </div>
+                    <div class="card-content">
+                        <p class="title is-4 mb-1">@lang('names.title')</p>
+                        <p class="subtitle is-6 has-text-grey">@lang('names.description')</p>
+                    </div>
+                </div>
+            </a>
+        </div>
     </div>
 </div>

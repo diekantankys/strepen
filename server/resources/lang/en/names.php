@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Wheel of Names',
+    'description' => 'Put names on the wheel and spin!',
+    'winner' => 'The winner is',
+    'names' => 'Names',
+    'results' => 'Results',
+    'add' => 'Add a name…',
+    'add_button' => 'Add',
+    'add_help' => 'More at once? Separate them with commas.',
+    'shuffle' => 'Shuffle',
+    'sort' => 'A–Z',
+    'recent' => 'Recent stripers',
+    'recent_none' => 'Nobody to add',
+    'clear' => 'Clear',
+    'sure' => 'Are you sure?',
+    'remove' => 'Remove :name',
+    'auto_remove' => 'Take the winner off the wheel',
+    'spin' => 'Spin',
+    'hub' => 'SPIN',
+    'empty' => 'Nobody is on the wheel yet. Add at least two names!',
+    'no_results' => 'The wheel has not been spun yet.',
+    'full' => 'The wheel is full.',
+    'again' => 'Spin again',
+    'take_off' => 'Take off the wheel',
+    'close' => 'Close',
+];

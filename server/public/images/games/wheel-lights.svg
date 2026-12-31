@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="128" viewBox="0 0 1440 128">
+    <defs>
+        <radialGradient id="glow"><stop stop-color="#ffbf50" stop-opacity=".6"/><stop offset="1" stop-color="#ff6a44" stop-opacity="0"/></radialGradient>
+        <g id="light">
+            <circle cy="17" r="32" fill="url(#glow)"/>
+            <path d="M-5-3h10v15H-5z" fill="#141120"/>
+            <ellipse cy="17" rx="8" ry="10" fill="#ffb632"/>
+            <ellipse cy="16" rx="6" ry="8" fill="#fff3bb"/>
+        </g>
+        <g id="line">
+            <path d="M-10 4Q240 150 550-18" fill="none" stroke="#141120" stroke-width="6"/>
+            <use href="#light" x="30" y="25"/><use href="#light" x="103" y="53"/>
+            <use href="#light" x="180" y="69"/><use href="#light" x="258" y="72"/>
+            <use href="#light" x="334" y="63"/><use href="#light" x="406" y="44"/>
+            <use href="#light" x="475" y="18"/>
+        </g>
+    </defs>
+    <use href="#line"/><use href="#line" transform="translate(1440) scale(-1 1)"/>
+</svg>

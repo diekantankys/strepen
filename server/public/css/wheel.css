@@ -1,0 +1,88 @@
+.wheel-page {
+    background:
+        url(/images/games/wheel-lights.svg) center top / max(100%, 1050px) auto no-repeat,
+        radial-gradient(#fff1 1px, transparent 1.5px) center / 16px 16px,
+        radial-gradient(ellipse at 38% 38%, #683466, #2c1c42 55%, #161229);
+}
+.wheel-layout {
+    position: relative;
+    min-height: calc(100dvh - var(--bulma-navbar-height, 3.25rem));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(72px, 8vw, 130px) 28px 40px;
+    gap: clamp(16px, 5vw, 100px);
+}
+.wheel-back { position: absolute; top: 16px; left: 16px }
+.wheel-machine { width: min(49vw, 76vh, 640px); flex-shrink: 0 }
+.wheel-svg { display: block; width: 100%; filter: drop-shadow(0 16px 24px #130a2555) }
+#wheel-disc { transform-origin: 240px 240px }
+.wheel-lamp { animation: light-up 1.6s steps(1) calc(var(--i) * -.4s) infinite }
+.spinning .wheel-lamp { animation-duration: .4s; animation-delay: calc(var(--i) * -.1s) }
+.won .wheel-lamp { animation: light-up .3s steps(1) infinite }
+@keyframes light-up { 50% { fill: #ff9536 } }
+#wheel-pointer { transform-origin: 240px 24px }
+.landed #wheel-disc > g:not(.hit) { filter: brightness(.55) }
+#wheel-disc > g { transition: filter .3s }
+.hit image { animation: prize-pop .5s ease-in-out infinite alternate }
+@keyframes prize-pop { from { scale: 1 } to { scale: 1.28 } }
+.won .wheel-machine { animation: wheel-cheer .6s ease-out }
+@keyframes wheel-cheer { 30% { transform: scale(1.05) rotate(1.5deg) } 60% { transform: scale(.99) rotate(-1deg) } }
+.wheel-prizes li { border-radius: 11px; transition: background .3s, box-shadow .3s }
+.wheel-prizes li.hit { background: #fff2; box-shadow: 0 0 0 5px #fff2 }
+.wheel-actions .arcade-button:first-child { position: relative; overflow: hidden }
+.wheel-actions .arcade-button:first-child::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 40%, #fff9 50%, transparent 60%);
+    transform: translateX(-100%); animation: button-shine 3.5s ease-in-out infinite;
+}
+@keyframes button-shine { 35%, 100% { transform: translateX(100%) } }
+#wheel-message.pop { animation: message-pop .45s cubic-bezier(.2, 1.6, .4, 1) }
+@keyframes message-pop { from { transform: scale(.4); opacity: 0 } }
+.wheel-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50 }
+.wheel-panel { text-align: center; width: min(440px, 100%) }
+.wheel-panel h1 { font-size: clamp(32px, 4vw, 56px); color: #ffdc65; margin-bottom: 30px }
+.wheel-offer {
+    background: #251b39f2;
+    border: 2px solid #fff3;
+    padding: clamp(18px, 2.4vw, 32px);
+    border-radius: 22px;
+    box-shadow: 0 7px 0 #120e21;
+}
+.wheel-caption { color: #6aefcc; font-weight: 850; text-transform: uppercase; letter-spacing: .14em; font-size: .82rem }
+.wheel-offer h2 { font-size: clamp(20px, 2vw, 26px); font-weight: 900; line-height: 1.18; margin-top: 6px; overflow-wrap: anywhere }
+.wheel-prizes { display: grid; gap: 8px; margin-top: 12px; text-align: left; font-size: 1.05rem; font-weight: 700 }
+.wheel-prizes li { display: flex; align-items: center; gap: 10px }
+.wheel-prizes strong { color: var(--cream) }
+.wheel-prize { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.wheel-details { display: flex; justify-content: space-evenly; padding: 18px 0; border-block: 1px dashed #fff3; margin: 22px 0; font-size: .85rem; color: #d7cce3 }
+.wheel-details strong { display: block; font-size: 1.24rem; color: var(--cream); font-weight: 800 }
+.wheel-actions { display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap }
+.wheel-actions[inert] { opacity: .6 }
+.wheel-actions .arcade-button { flex: 1 1 0; min-width: max-content; padding-inline: 10px }
+.wheel-actions .wheel-practice { background: #cdb4e6; box-shadow: 0 5px #8560a8, 0 8px #120e21 }
+.wheel-actions .wheel-practice:active { box-shadow: 0 1px #8560a8, 0 4px #120e21 }
+.wheel-note { color: #d7cce3; margin-bottom: 16px; text-wrap: balance }
+.wheel-outcome p:not(:empty) { margin: 14px 0 0 }
+#wheel-message { font-size: 1.1rem; font-weight: 800 }
+#wheel-message.won { color: #68efc7 }
+@media (max-width: 800px) {
+    .wheel-layout { flex-direction: column; padding: 55px 16px 26px; gap: 8px }
+    .wheel-machine { width: min(88vw, 45vh, 430px) }
+    .wheel-panel h1 { font-size: clamp(29px, 8vw, 44px); margin-bottom: 20px }
+    .wheel-details { margin: 14px 0; padding: 12px 0; font-size: .78rem }
+    .wheel-details strong { font-size: 1.08rem }
+}
+@media (prefers-reduced-motion: reduce) {
+    .wheel-page *, .wheel-page *::after { animation: none !important }
+}
+.prize-tile { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 3px; border: 2px solid #281732; border-radius: 9px; background: #45275f; flex-shrink: 0; cursor: pointer }
+.prize-tile img { display: block; width: 100%; height: 100% }
+.wheel-prizes .prize-tile { width: 36px; height: 36px; cursor: inherit }
+button.prize-tile:is(:hover, :focus-visible, .is-selected) { outline: 3px solid var(--bulma-link) }
+.prize-icon { position: relative }
+.prize-icons {
+    position: absolute; z-index: 20; top: calc(100% + 4px); left: 0;
+    display: grid; grid-template-columns: repeat(4, 2.5rem); gap: 9px; padding: 12px;
+    background: var(--bulma-scheme-main); border-radius: 12px; box-shadow: 0 6px 24px #0006;
+}
