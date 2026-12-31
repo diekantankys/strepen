@@ -3,10 +3,11 @@ FROM php:8.3-fpm-alpine
 RUN apk add --no-cache \
     libpng-dev \
     libjpeg-turbo-dev \
+    libwebp-dev \
     freetype-dev \
     icu-dev \
     su-exec \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j$(nproc) gd intl pdo_mysql opcache \
     && printf 'upload_max_filesize = 12M\npost_max_size = 16M\n' > /usr/local/etc/php/conf.d/uploads.ini
 
