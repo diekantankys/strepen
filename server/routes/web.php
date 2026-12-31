@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Livewire\Admin\ApiKeys\Crud as ApiKeysCrud;
+use App\Http\Livewire\Admin\Games\RaceSettings;
 use App\Http\Livewire\Admin\Games\WheelSettings;
 use App\Http\Livewire\Admin\Inventories\Crud as InventoriesCrud;
 use App\Http\Livewire\Admin\PostComments\Crud as PostCommentsCrud;
@@ -18,6 +19,7 @@ use App\Http\Livewire\Balance;
 use App\Http\Livewire\Games\CrossyRoad;
 use App\Http\Livewire\Games\FlappyBird;
 use App\Http\Livewire\Games\Index as GamesIndex;
+use App\Http\Livewire\Games\Kratrace;
 use App\Http\Livewire\Games\Minesweeper;
 use App\Http\Livewire\Games\SpinTheWheel;
 use App\Http\Livewire\Games\WheelOfNames;
@@ -43,6 +45,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/games/flappy-bird', FlappyBird::class)->name('games.flappy-bird');
     Route::get('/games/crossy-road', CrossyRoad::class)->name('games.crossy-road');
     Route::get('/games/spin-the-wheel', SpinTheWheel::class)->name('games.spin-the-wheel');
+    Route::get('/games/kratrace', Kratrace::class)->name('games.kratrace');
     Route::get('/games/minesweeper', Minesweeper::class)->name('games.minesweeper');
     Route::get('/games/wheel-of-names', WheelOfNames::class)->name('games.wheel-of-names');
 
@@ -87,6 +90,7 @@ Route::middleware('auth')->group(function () {
 
         Route::view('/admin/games', 'admin.games')->name('admin.games.index');
         Route::get('/admin/games/spin-the-wheel/settings', WheelSettings::class)->name('admin.games.wheel');
+        Route::get('/admin/games/kratrace/settings', RaceSettings::class)->name('admin.games.race');
     });
 
     // Admin routes

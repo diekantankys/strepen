@@ -6,7 +6,7 @@
 
         <div class="columns is-multiline">
             @foreach (App\Models\Game::whereIn('slug', App\Models\Game::WITH_SETUP)->orderByRaw('LOWER(name)')->get() as $game)
-                @php($settings = ['spin-the-wheel' => 'admin.games.wheel'][$game->slug])
+                @php($settings = ['spin-the-wheel' => 'admin.games.wheel', 'kratrace' => 'admin.games.race'][$game->slug])
                 <div class="column is-one-third-desktop is-half-tablet">
                     <div class="card">
                         <div class="card-content content">

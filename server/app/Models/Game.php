@@ -12,7 +12,7 @@ class Game extends Model
     use SoftDeletes;
 
     // The games that a manager has to set up, only these are shown on the admin games page
-    public const WITH_SETUP = ['spin-the-wheel'];
+    public const WITH_SETUP = ['spin-the-wheel', 'kratrace'];
 
     protected $hidden = ['deleted_at'];
 

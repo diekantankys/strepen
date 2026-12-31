@@ -1,0 +1,69 @@
+.arcade.kratrace { --accent: #ffdc47; --depth: #e0662b }
+.race-stage { touch-action: manipulation }
+.race-panel {
+    position: absolute; inset: auto 0 0; margin: 0 auto; width: min(100%, 860px); max-height: calc(100% - 66px); overflow: auto;
+    padding: 18px clamp(14px, 3vw, 30px) 16px; text-align: center;
+    background: #251b39f5; border: 2px solid #fff3; border-bottom: 0; border-radius: 26px 26px 0 0; box-shadow: 0 -10px 40px #0007;
+    transition: transform .55s cubic-bezier(.3, 1.3, .5, 1), visibility 0s;
+}
+.race-stage:not([data-race=idle]) .race-panel { transform: translateY(110%); visibility: hidden; transition: transform .4s ease-in, visibility 0s .4s }
+.race-panel .arcade-title { font-size: clamp(30px, 5vw, 50px); color: var(--accent); margin-bottom: 8px }
+.race-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px; margin: 8px 0 18px; border: 0; padding: 0 }
+.race-cards legend { margin: 0 auto 10px }
+.race-card {
+    position: relative; display: grid; justify-items: center; gap: 1px; padding: 9px 8px 8px; cursor: pointer; line-height: 1.25;
+    border-radius: 16px; border: 3px solid #281732; background: color-mix(in srgb, var(--color) 34%, #251b39); transition: transform .15s, background .15s;
+}
+.race-card input { position: absolute; opacity: 0; pointer-events: none }
+.race-card img { width: 54px; height: 54px }
+.race-card span { font-weight: 700; overflow-wrap: anywhere }
+.race-card strong { color: var(--cream); font-size: 1.2rem; font-weight: 900 }
+.race-card small { color: #ffd0a8; font-weight: 700 }
+.race-card:hover { transform: translateY(-3px) }
+.race-card:has(:checked) { background: var(--color); border-color: #fff; transform: translateY(-4px) scale(1.03); color: #1d1230; box-shadow: 0 6px 0 #0005 }
+.race-card:has(:checked) :is(strong, small) { color: #1d1230 }
+.race-card:has(:checked) img { animation: racer-hop .45s ease-in-out infinite alternate }
+.race-card:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px }
+@keyframes racer-hop { to { transform: translateY(-6px) rotate(6deg) } }
+.race-panel:has(.is-locked :checked) .race-pay { opacity: .4; pointer-events: none }
+.race-balance { color: #d7cce3; font-size: .9rem; margin-top: 8px }
+#race-message { font-size: 1.15rem; font-weight: 850 }
+#race-message:not(:empty) { margin-top: 10px }
+#race-message.won { color: #68efc7 }
+#race-message.pop { animation: message-pop .45s cubic-bezier(.2, 1.6, .4, 1) }
+.race-call {
+    position: absolute; z-index: 2; top: 15%; left: 0; right: 0; padding: 0 12px; text-align: center; pointer-events: none;
+    font: italic 1000 clamp(28px, 6.5vw, 78px)/1.05 'Arial Black', system-ui, sans-serif; text-transform: uppercase; letter-spacing: -.04em;
+    color: var(--accent); paint-order: stroke fill; -webkit-text-stroke: .16em var(--ink); text-shadow: 0 .08em var(--depth), 0 .16em var(--ink);
+}
+.race-call.is-huge { font-size: clamp(90px, 24vw, 260px); top: 22% }
+.race-call.is-win { top: 10px }
+/* With enough room the menu floats next to the racers, keep this query the same as in kratrace.js */
+@media (min-width: 900px), (min-width: 640px) and (orientation: landscape) {
+    .race-panel {
+        inset: 50% max(72px, 6vw) auto auto; width: min(440px, 46vw); max-height: calc(100% - 32px); padding: 24px 26px;
+        transform: translateY(-50%); border: 2px solid #fff3; border-radius: 28px; box-shadow: 0 24px 70px #0009, 0 0 0 8px #251b3955;
+    }
+    .race-stage:not([data-race=idle]) .race-panel { transform: translate(calc(100% + 20vw), -50%) }
+    .race-panel .arcade-title { font-size: clamp(34px, 3.6vw, 54px) }
+    .race-cards { grid-template-columns: 1fr 1fr }
+    .race-cards:has(.race-card:nth-of-type(5)), .race-cards:has(.race-card:nth-of-type(3)):not(:has(.race-card:nth-of-type(4))) { grid-template-columns: repeat(3, 1fr) }
+}
+@media (min-width: 640px) and (orientation: landscape) and (max-height: 560px) {
+    .race-panel { width: 56vw; padding: 10px 16px }
+    .race-panel .arcade-title { font-size: 26px; margin-bottom: 2px }
+    .race-cards, .race-cards:has(.race-card:nth-of-type(5)), .race-cards:has(.race-card:nth-of-type(3)):not(:has(.race-card:nth-of-type(4))) { grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); gap: 6px; margin: 4px 0 10px }
+    .race-cards legend { display: none }
+    .race-card { padding: 4px 2px; border-radius: 11px; font-size: .74rem }
+    .race-card img { width: 32px; height: 32px }
+    .race-card strong { font-size: 1rem }
+    .race-balance, #race-message:not(:empty) { margin-top: 5px }
+}
+@media (max-width: 540px) {
+    .race-panel { padding: 12px 12px 10px }
+    .race-cards { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin-bottom: 12px }
+    .race-cards:has(.race-card:nth-of-type(4)):not(:has(.race-card:nth-of-type(5))) { grid-template-columns: 1fr 1fr }
+    .race-card { padding: 6px 4px; font-size: .85rem }
+    .race-card img { width: 42px; height: 42px }
+}
+@media (prefers-reduced-motion: reduce) { .kratrace * { animation: none !important; transition: none !important } }

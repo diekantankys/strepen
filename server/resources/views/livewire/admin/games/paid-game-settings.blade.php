@@ -75,6 +75,9 @@
                     @error('prizes') <p class="help is-danger">{{ $message }}</p> @enderror
                     <div class="is-flex is-align-items-center is-justify-content-space-between is-flex-wrap-wrap mt-3" style="gap: .5rem;">
                         <button type="button" class="button is-small" wire:click="addPrize" @disabled(! $canAddPrize)>{{ $text('add_prize') }}</button>
+                        @if ($maxSegments == 100)
+                            <button type="button" class="button is-small" wire:click="shareEvenly" @disabled(count($prizes) == 0)>{{ $text('share_evenly') }}</button>
+                        @endif
                         <span>{{ $text('total_odds') }} · <b @class(['has-text-danger' => $maxSegments == 100 && $segments != 100])>{{ $percent($segments) }}%</b> @if ($maxSegments < 100)({{ $text('segments', ['wins' => $segments]) }})@endif</span>
                     </div>
                     @if ($products->isEmpty())

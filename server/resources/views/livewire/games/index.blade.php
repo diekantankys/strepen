@@ -88,5 +88,24 @@
                 </a>
             </div>
         @endif
+
+        @if ($race)
+            <div class="column is-one-third-desktop is-half-tablet">
+                <a href="{{ route('games.kratrace') }}">
+                    <div class="card">
+                        <div class="card-image">
+                            <img src="/images/games/kratrace-preview.svg" alt="@lang('race.title')" style="height: 220px; width: 100%; object-fit: fill; background: #362246; display: block;">
+                            @unless ($race->free_only)
+                                <div class="card-image-tags"><span class="tag is-warning">@lang('games.gambling')</span></div>
+                            @endunless
+                        </div>
+                        <div class="card-content">
+                            <p class="title is-4 mb-1">@lang('race.title')</p>
+                            <p class="subtitle is-6 has-text-grey">@lang($race->free_only ? 'race.description_free' : 'race.description')</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        @endif
     </div>
 </div>
