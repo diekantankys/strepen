@@ -7,6 +7,11 @@
             @if ($slug === 'minesweeper')
                 data-round="@lang('games.minesweeper_round')"
                 data-cleared="@lang('games.minesweeper_cleared')"
+            @elseif ($slug === 'drink-sort')
+                data-drinks="{{ json_encode($drinks) }}"
+                data-full="@lang('games.drink_sort_full')"
+                data-mixed="@lang('games.drink_sort_mixed')"
+                data-late="@lang('games.drink_sort_late')"
             @endif
         ></canvas>
         <div class="game-hud">

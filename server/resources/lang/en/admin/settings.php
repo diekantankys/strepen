@@ -19,6 +19,7 @@ return [
     'change_settings.bank_account_iban' => 'General bank account IBAN',
     'change_settings.bank_account_holder' => 'General bank account holder name',
     'change_settings.product_beer_ids' => 'The beer products',
+    'change_settings.product_wine_ids' => 'The wine products',
     'change_settings.product_soda_ids' => 'The soda products',
     'change_settings.product_snack_ids' => 'The snack products',
     'change_settings.no_products_selected' => 'No products selected',

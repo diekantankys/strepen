@@ -149,6 +149,24 @@
 
             <div class="column">
                 <div class="field">
+                    <label class="label">@lang('admin/settings.change_settings.product_wine_ids')</label>
+                    <p class="mb-2">
+                        @forelse ($productWineIds as $id)
+                            <span class="tag">
+                                {{ App\Models\Product::withTrashed()->find($id)?->name }}
+                                <button class="delete is-small" style="margin-left: 0.5em;" wire:click.prevent="removeProductId('wine', '{{ $id }}')"></button>
+                            </span>
+                        @empty
+                           <i>@lang('admin/settings.change_settings.no_products_selected')</i>
+                        @endforelse
+                    </p>
+                    <livewire:components.product-chooser name="product_wine" inline="true" includeInactive="true" includeDeleted="true" wire:key="admin-settings-product-wine-chooser" />
+                    @error('productWineIds') <p class="help is-danger">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div class="column">
+                <div class="field">
                     <label class="label">@lang('admin/settings.change_settings.product_soda_ids')</label>
                     <p class="mb-2">
                         @forelse ($productSodaIds as $id)

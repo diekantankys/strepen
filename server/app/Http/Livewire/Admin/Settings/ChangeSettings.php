@@ -33,6 +33,8 @@ class ChangeSettings extends Component
 
     public $productBeerIds;
 
+    public $productWineIds;
+
     public $productSodaIds;
 
     public $productSnackIds;
@@ -65,6 +67,7 @@ class ChangeSettings extends Component
         $this->bankAccountIban = Setting::get('bank_account_iban');
         $this->bankAccountHolder = Setting::get('bank_account_holder');
         $this->productBeerIds = ParseProductIds::parse(Setting::get('product_beer_ids'));
+        $this->productWineIds = ParseProductIds::parse(Setting::get('product_wine_ids'));
         $this->productSodaIds = ParseProductIds::parse(Setting::get('product_soda_ids'));
         $this->productSnackIds = ParseProductIds::parse(Setting::get('product_snack_ids'));
     }
@@ -74,6 +77,10 @@ class ChangeSettings extends Component
         if ($name == 'product_beer' && $value != null) {
             $this->productBeerIds[] = $value;
             $this->dispatch('inputClear', 'product_beer')->to(ProductChooser::class);
+        }
+        if ($name == 'product_wine' && $value != null) {
+            $this->productWineIds[] = $value;
+            $this->dispatch('inputClear', 'product_wine')->to(ProductChooser::class);
         }
         if ($name == 'product_soda' && $value != null) {
             $this->productSodaIds[] = $value;
@@ -89,6 +96,9 @@ class ChangeSettings extends Component
     {
         if ($type == 'beer') {
             $this->productBeerIds = array_filter($this->productBeerIds, fn ($item) => $item != $id);
+        }
+        if ($type == 'wine') {
+            $this->productWineIds = array_filter($this->productWineIds, fn ($item) => $item != $id);
         }
         if ($type == 'soda') {
             $this->productSodaIds = array_filter($this->productSodaIds, fn ($item) => $item != $id);
@@ -112,6 +122,7 @@ class ChangeSettings extends Component
         Setting::set('bank_account_iban', $this->bankAccountIban);
         Setting::set('bank_account_holder', $this->bankAccountHolder);
         Setting::set('product_beer_ids', implode(',', $this->productBeerIds));
+        Setting::set('product_wine_ids', implode(',', $this->productWineIds));
         Setting::set('product_soda_ids', implode(',', $this->productSodaIds));
         Setting::set('product_snack_ids', implode(',', $this->productSnackIds));
         $this->isChanged = true;

@@ -60,4 +60,20 @@ return [
     'minesweeper_no_scores_yet' => 'No scores this month yet. Be the first!',
     'minesweeper_play_again' => 'Play again',
     'minesweeper_saving' => 'Saving...',
+
+    // Drink Sort
+    'drink_sort' => 'Biertje vs Wijntje',
+    'drink_sort_description' => 'Put the beer and the wine in their place!',
+    'drink_sort_controls' => 'Drag the beer to the beer crate and the wine to the wine cellar. Be quick and never mix them up, or you will regret it tomorrow!',
+    'drink_sort_full' => 'Full!',
+    'drink_sort_mixed' => 'Never mix!',
+    'drink_sort_late' => 'Too late!',
+    'drink_sort_game_over' => 'What a hangover!',
+    'drink_sort_your_score' => 'Your score',
+    'drink_sort_monthly_leaderboard' => 'Monthly leaderboard',
+    'drink_sort_player' => 'Player',
+    'drink_sort_score_label' => 'Score',
+    'drink_sort_no_scores_yet' => 'No scores this month yet. Be the first!',
+    'drink_sort_play_again' => 'Play again',
+    'drink_sort_saving' => 'Saving...',
 ];
