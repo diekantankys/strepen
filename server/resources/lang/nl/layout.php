@@ -24,6 +24,6 @@ return [
     'navbar.login' => 'Inloggen',
 
     // Layout footer
-    'footer.authors' => 'Gemaakt door <a href="https://bplaat.nl/" target="_blank" rel="noreferrer">Bastiaan van der Plaat</a>',
+    'footer.authors' => 'Gemaakt door <a href="https://bplaat.nl/" target="_blank" rel="noreferrer">Bastiaan van der Plaat</a> en <a href="https://github.com/lplaat" target="_blank" rel="noreferrer">Leonard van der Plaat</a>',
     'footer.source' => 'Ga voor de broncode naar <a href="https://github.com/diekantankys/strepen" target="_blank" rel="noreferrer">GitHub</a>',
 ];
