@@ -7,13 +7,13 @@ use Tests\TestCase;
 
 class ArcadeTest extends TestCase
 {
-    public function test_game_selector_links_to_each_game_with_a_preview(): void
+    public function test_game_selector_links_to_each_game_with_a_tile(): void
     {
         $this->actingAs(User::factory()->create());
 
         $response = $this->get(route('games.index'))->assertOk()->assertSee(__('games.title'));
         foreach (['flappy-bird', 'crossy-road', 'minesweeper', 'drink-sort'] as $slug) {
-            $response->assertSeeInOrder([route('games.'.$slug), '/images/games/'.$slug.'-preview.svg'], false);
+            $response->assertSeeInOrder([route('games.'.$slug), '/images/games/'.$slug.'-tile.png'], false);
         }
     }
 

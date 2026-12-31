@@ -31,6 +31,7 @@ html.theme-dark .navbar .is-active {background-color:rgba(255, 255, 255, 0.05)}
 .image.is-inline{float:left;margin-right:.75rem}
 
 .card-image-tags{position:absolute;top:.5rem;right:.5rem}
+.game-tile{display:block;width:100%;aspect-ratio:960/440;object-fit:cover;border-top-left-radius:.25rem;border-top-right-radius:.25rem}
 
 .dropdown-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:1rem}
 .field.has-addons .control>.dropdown{width:100%}
