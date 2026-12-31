@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ApiAuthController;
+use App\Http\Controllers\Api\ApiGamesController;
 use App\Http\Controllers\Api\ApiInventoriesController;
 use App\Http\Controllers\Api\ApiLeaderboardsController;
 use App\Http\Controllers\Api\ApiNotificationsController;
@@ -77,6 +78,9 @@ Route::middleware('api_key:auth')->group(function () {
     Route::get('settings', [ApiSettingsController::class, 'index'])->name('api.settings.index');
 
     Route::get('leaderboards', [ApiLeaderboardsController::class, 'index'])->name('api.leaderboards.index');
+
+    Route::get('games', [ApiGamesController::class, 'index'])->name('api.games.index');
+    Route::post('games/{slug}/play', [ApiGamesController::class, 'play'])->name('api.games.play');
 
     Route::get('auth/logout', [ApiAuthController::class, 'logout'])->name('api.auth.logout');
 });

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\GamesController;
 use App\Http\Livewire\Admin\ApiKeys\Crud as ApiKeysCrud;
 use App\Http\Livewire\Admin\Games\RaceSettings;
 use App\Http\Livewire\Admin\Games\WheelSettings;
@@ -39,6 +40,9 @@ Route::view('/apps', 'apps')->name('apps');
 Route::view('/release-notes', 'release-notes')->name('release-notes');
 
 Route::view('/account-deletion', 'account-deletion')->name('account-deletion');
+
+// The play links of the API login the user themselves
+Route::get('/games/{slug}/play/{token}', [GamesController::class, 'play'])->name('games.play');
 
 // Auth routes
 Route::middleware('auth')->group(function () {

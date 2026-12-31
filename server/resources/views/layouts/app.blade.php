@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['has-navbar-fixed-top', 'theme-light' => Auth::check() && Auth::user()->theme == App\Models\User::THEME_LIGHT, 'theme-dark' => Auth::check() && Auth::user()->theme == App\Models\User::THEME_DARK])>
+{{-- The play links of the apps show the games embedded, without the navbar and footer --}}
+@php($embedded = session('embedded', false))
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['has-navbar-fixed-top' => ! $embedded, 'is-embedded' => $embedded, 'theme-light' => Auth::check() && Auth::user()->theme == App\Models\User::THEME_LIGHT, 'theme-dark' => Auth::check() && Auth::user()->theme == App\Models\User::THEME_DARK])>
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -20,13 +22,15 @@
     @endif
 </head>
 <body>
-    @include('layouts.navbar')
+    @unless ($embedded)
+        @include('layouts.navbar')
+    @endunless
 
     <div class="section pb-0">
         {{ $slot }}
     </div>
 
-    @unless ($hideFooter ?? false)
+    @unless (($hideFooter ?? false) || $embedded)
     <div class="footer mt-5">
         <div class="content has-text-centered">
             <p>@lang('layout.footer.authors')</p>

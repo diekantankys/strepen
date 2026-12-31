@@ -2,11 +2,27 @@
 
 namespace Tests\Feature\Games;
 
+use App\Models\ApiKey;
+use App\Models\Game;
 use App\Models\User;
 use Tests\TestCase;
 
 class GamesListTest extends TestCase
 {
+    private function apiHeaders(User $user): array
+    {
+        return [
+            'X-Api-Key' => ApiKey::firstOrFail()->key,
+            'Authorization' => 'Bearer '.$user->createToken('test')->plainTextToken,
+        ];
+    }
+
+    private function playUrl(User $user, string $slug): string
+    {
+        return $this->withHeaders($this->apiHeaders($user))->postJson(route('api.games.play', $slug))
+            ->assertOk()->json('url');
+    }
+
     public function test_navbar_links_to_each_game(): void
     {
         $this->actingAs(User::factory()->create());
@@ -15,5 +31,73 @@ class GamesListTest extends TestCase
             ->assertSeeInOrder([route('games.index'), route('games.flappy-bird'), route('games.crossy-road'),
                 route('games.minesweeper'), route('games.drink-sort'), route('games.wheel-of-names')], false)
             ->assertDontSee(route('games.kratrace'), false);
+    }
+
+    public function test_api_lists_the_games_with_their_tiles(): void
+    {
+        $response = $this->withHeaders($this->apiHeaders(User::factory()->create()))->getJson(route('api.games.index'))
+            ->assertOk()
+            ->assertJsonPath('data.0', [
+                'slug' => 'flappy-bird',
+                'name' => __('games.flappy_bird'),
+                'description' => __('games.flappy_bird_description'),
+                'gambling' => false,
+                'image' => asset('/images/games/flappy-bird-tile.png'),
+            ]);
+        $this->assertSame(['flappy-bird', 'crossy-road', 'minesweeper', 'drink-sort', 'wheel-of-names'], $response->json('data.*.slug'));
+        foreach ($response->json('data.*.slug') as $slug) {
+            $this->assertFileExists(public_path('images/games/'.$slug.'-tile.png'));
+        }
+    }
+
+    public function test_api_lists_enabled_games_with_a_stake_as_gambling(): void
+    {
+        Game::where('slug', 'kratrace')->update(['enabled' => true, 'free_only' => false]);
+        Game::where('slug', 'spin-the-wheel')->update(['enabled' => true, 'free_only' => true]);
+
+        $this->withHeaders($this->apiHeaders(User::factory()->create()))->getJson(route('api.games.index'))
+            ->assertOk()
+            ->assertJsonPath('data.5.slug', 'spin-the-wheel')->assertJsonPath('data.5.gambling', false)
+            ->assertJsonPath('data.6.slug', 'kratrace')->assertJsonPath('data.6.gambling', true);
+        $this->assertFileExists(public_path('images/games/spin-the-wheel-tile.png'));
+        $this->assertFileExists(public_path('images/games/kratrace-tile.png'));
+    }
+
+    public function test_play_link_logs_in_once_and_embeds_the_game(): void
+    {
+        $user = User::factory()->create();
+        $url = $this->playUrl($user, 'minesweeper');
+
+        $this->get($url)->assertRedirect(route('games.minesweeper'));
+        $this->assertAuthenticatedAs($user, 'web');
+        $this->get(route('games.minesweeper'))->assertOk()
+            ->assertSee('is-embedded', false)
+            ->assertDontSee('navbar-menu', false);
+
+        auth('web')->logout();
+        $this->get($url)->assertForbidden();
+    }
+
+    public function test_play_link_needs_an_available_game_and_an_active_user(): void
+    {
+        $user = User::factory()->create();
+        $headers = $this->apiHeaders($user);
+        $this->withHeaders($headers)->postJson(route('api.games.play', 'kratrace'))->assertNotFound();
+        $this->withHeaders($headers)->postJson(route('api.games.play', 'wanted'))->assertNotFound();
+
+        $url = $this->playUrl($user, 'flappy-bird');
+        $user->active = false;
+        $user->save();
+        $this->get($url)->assertForbidden();
+        $this->assertGuest('web');
+    }
+
+    public function test_website_shows_the_navbar_without_a_play_link(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get(route('games.minesweeper'))->assertOk()
+            ->assertSee('navbar-menu', false)
+            ->assertDontSee('is-embedded', false);
     }
 }

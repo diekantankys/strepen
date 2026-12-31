@@ -32,6 +32,8 @@ tags:
     description: User notifications.
   - name: Leaderboards
     description: Leaderboards and live stats.
+  - name: Games
+    description: Games that are played on the website.
 
 components:
   securitySchemes:
@@ -1434,6 +1436,80 @@ paths:
           "404": { $ref: "#/components/responses/NotFound" },
         }
 
+  /games:
+    get:
+      tags: [Games]
+      operationId: listGames
+      summary: List the games that can be played, games of chance only when a manager enabled them.
+      security: [{ ApiKey: [], TokenAuth: [] }]
+      responses:
+        {
+          "200":
+            {
+              description: The games.,
+              content:
+                {
+                  application/json:
+                    {
+                      schema:
+                        {
+                          type: object,
+                          required: [data],
+                          properties:
+                            {
+                              data:
+                                {
+                                  type: array,
+                                  items:
+                                    {
+                                      type: object,
+                                      required: [slug, name, description, gambling, image],
+                                      properties:
+                                        {
+                                          slug: { type: string },
+                                          name: { type: string },
+                                          description: { type: string },
+                                          gambling: { type: boolean, description: Players pay to play for a voucher. },
+                                          image: { type: string, format: uri, description: URL of the PNG tile. },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+          "401": { $ref: "#/components/responses/Unauthorized" },
+        }
+  /games/{slug}/play:
+    post:
+      tags: [Games]
+      operationId: playGame
+      summary: Get a link that logs the user in on the website and shows the game without the navbar, for an app.
+      description: The link can be opened once and only within 60 seconds.
+      security: [{ ApiKey: [], TokenAuth: [] }]
+      parameters: [{ name: slug, in: path, required: true, schema: { type: string } }]
+      responses:
+        {
+          "200":
+            {
+              description: The play link.,
+              content:
+                {
+                  application/json:
+                    {
+                      schema:
+                        {
+                          type: object,
+                          required: [url],
+                          properties: { url: { type: string, format: uri } },
+                        },
+                    },
+                },
+            },
+          "401": { $ref: "#/components/responses/Unauthorized" },
+          "404": { $ref: "#/components/responses/NotFound" },
+        }
   /leaderboards:
     get:
       tags: [Leaderboards]
