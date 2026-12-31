@@ -131,12 +131,12 @@ public class Api {
         var body = new ByteArrayOutputStream();
         for (var field : fields.entrySet()) {
             body.writeBytes(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + field.getKey()
-                                + "\"\r\n\r\n" + field.getValue() + "\r\n")
-                                .getBytes(StandardCharsets.UTF_8));
+                + "\"\r\n\r\n" + field.getValue() + "\r\n")
+                    .getBytes(StandardCharsets.UTF_8));
         }
-        body.writeBytes(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + file.name
-                            + "\"; filename=\"" + file.fileName + "\"\r\nContent-Type: " + file.contentType + "\r\n\r\n")
-                            .getBytes(StandardCharsets.UTF_8));
+        body.writeBytes(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + file.name + "\"; filename=\""
+            + file.fileName + "\"\r\nContent-Type: " + file.contentType + "\r\n\r\n")
+                .getBytes(StandardCharsets.UTF_8));
         body.writeBytes(file.data);
         body.writeBytes(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
         return request(path)
@@ -146,7 +146,8 @@ public class Api {
     }
 
     // Fetch and parse, a parse error is handled like a failed request
-    public <T> FetchDataTask fetch(FetchDataTask task, Parser<T> parser, Consumer<T> onLoad, Consumer<Exception> onError) {
+    public <T> FetchDataTask fetch(
+        FetchDataTask task, Parser<T> parser, Consumer<T> onLoad, Consumer<Exception> onError) {
         return task
             .then(
                 data
@@ -240,18 +241,23 @@ public class Api {
             onLoad.accept(cached);
             return;
         }
-        fetch(request("products?limit=50"), data -> {
-            var loaded = new ArrayList<Product>();
-            for (var product : Json.list(Json.object(data), Product::new)) {
-                if (product.active)
-                    loaded.add(product);
-            }
-            loaded.sort((a, b) -> Integer.compare(b.transactionsCount, a.transactionsCount));
-            return (List<Product>)loaded;
-        }, loaded -> {
-            products = loaded;
-            onLoad.accept(loaded);
-        }, onError);
+        fetch(request("products?limit=50"),
+            data
+            -> {
+                var loaded = new ArrayList<Product>();
+                for (var product : Json.list(Json.object(data), Product::new)) {
+                    if (product.active)
+                        loaded.add(product);
+                }
+                loaded.sort((a, b) -> Integer.compare(b.transactionsCount, a.transactionsCount));
+                return (List<Product>) loaded;
+            },
+            loaded
+            -> {
+                products = loaded;
+                onLoad.accept(loaded);
+            },
+            onError);
     }
 
     // Update the cached user with the response of an edit

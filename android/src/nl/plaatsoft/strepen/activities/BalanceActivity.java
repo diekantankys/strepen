@@ -23,9 +23,9 @@ import android.widget.TextView;
 
 import nl.plaatsoft.android.material.EdgeToEdgeUtils;
 import nl.plaatsoft.strepen.Formatters;
-import nl.plaatsoft.strepen.util.Json;
 import nl.plaatsoft.strepen.R;
 import nl.plaatsoft.strepen.components.BalanceChartView;
+import nl.plaatsoft.strepen.util.Json;
 
 import org.jspecify.annotations.Nullable;
 
@@ -68,17 +68,19 @@ public class BalanceActivity extends BaseActivity {
         loading.setVisibility(View.VISIBLE);
         api.loadServerSettings(serverSettings
             -> api.fetch(api.request("users/" + api.getUserId() + "/balance_chart?start_date=" + startDate
-                                        + "&end_date=" + endDate),
-                data -> {
+                             + "&end_date=" + endDate),
+                data
+                -> {
                     var json = Json.array(data);
                     var points = new ArrayList<BalanceChartView.Point>();
                     for (var i = 0; i < json.length(); i++) {
                         var point = json.getJSONObject(i);
                         points.add(new BalanceChartView.Point(point.getString("date"), point.getDouble("balance")));
                     }
-                    return (List<BalanceChartView.Point>)points;
+                    return (List<BalanceChartView.Point>) points;
                 },
-                points -> {
+                points
+                -> {
                     loading.setVisibility(View.GONE);
                     chart.setPoints(points, serverSettings.currencySymbol);
                     if (points.size() < 2) {
@@ -110,7 +112,7 @@ public class BalanceActivity extends BaseActivity {
 
     private void addStat(LinearLayout stats, int labelId, String value, double balance) {
         var view = LayoutInflater.from(this).inflate(R.layout.item_stat, stats, false);
-        ((TextView)view.findViewById(R.id.stat_label)).setText(labelId);
+        ((TextView) view.findViewById(R.id.stat_label)).setText(labelId);
         TextView valueLabel = view.findViewById(R.id.stat_value_label);
         valueLabel.setText(value);
         Formatters.balanceColor(valueLabel, balance);

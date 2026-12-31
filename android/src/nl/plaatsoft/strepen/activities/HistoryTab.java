@@ -13,8 +13,8 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import nl.plaatsoft.strepen.Api;
 import nl.plaatsoft.strepen.R;
 import nl.plaatsoft.strepen.components.PagedAdapter;
-import nl.plaatsoft.strepen.components.TransactionsAdapter;
 import nl.plaatsoft.strepen.components.SwipeRefresh;
+import nl.plaatsoft.strepen.components.TransactionsAdapter;
 
 import org.jspecify.annotations.Nullable;
 
@@ -42,15 +42,18 @@ public class HistoryTab {
         var context = root.getContext();
         var api = Api.get(context);
         swipeRefresh.setRefreshing(true);
-        api.loadServerSettings(serverSettings -> {
-            errorPage.setVisibility(View.GONE);
-            var newAdapter = new TransactionsAdapter(context, api.getUserId(), serverSettings.currencySymbol);
-            adapter = newAdapter;
-            newAdapter.attach((RecyclerView)root.findViewById(R.id.history_list), swipeRefresh,
-                PagedAdapter.emptyPage(root.findViewById(R.id.history_empty_page), errorPage));
-        }, exception -> {
-            swipeRefresh.setRefreshing(false);
-            errorPage.setVisibility(View.VISIBLE);
-        });
+        api.loadServerSettings(
+            serverSettings
+            -> {
+                errorPage.setVisibility(View.GONE);
+                var newAdapter = new TransactionsAdapter(context, api.getUserId(), serverSettings.currencySymbol);
+                adapter = newAdapter;
+                newAdapter.attach((RecyclerView) root.findViewById(R.id.history_list), swipeRefresh,
+                    PagedAdapter.emptyPage(root.findViewById(R.id.history_empty_page), errorPage));
+            },
+            exception -> {
+                swipeRefresh.setRefreshing(false);
+                errorPage.setVisibility(View.VISIBLE);
+            });
     }
 }

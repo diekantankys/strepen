@@ -53,10 +53,10 @@ public class DetailsActivity extends BaseActivity {
     }
 
     private void show(User user) {
-        var values = new @Nullable String[] {
-            user.firstname, user.insertion, user.lastname, user.email, user.phone, user.address, user.postcode, user.city};
+        var values = new @Nullable String[] {user.firstname, user.insertion, user.lastname, user.email, user.phone,
+            user.address, user.postcode, user.city};
         for (var i = 0; i < TEXT_INPUTS.length; i++)
-            ((EditText)findViewById(TEXT_INPUTS[i])).setText(values[i]);
+            ((EditText) findViewById(TEXT_INPUTS[i])).setText(values[i]);
 
         // Gender
         for (var i = 0; i < GENDERS.length; i++) {
@@ -71,11 +71,12 @@ public class DetailsActivity extends BaseActivity {
                 names[i] = getString(GENDER_NAMES[i]);
             new AlertDialog.Builder(this)
                 .setTitle(R.string.details_gender_input)
-                .setSingleChoiceItems(names, gender, (dialog, which) -> {
-                    dialog.dismiss();
-                    gender = which;
-                    updateGenderInput(genderInput);
-                })
+                .setSingleChoiceItems(names, gender,
+                    (dialog, which) -> {
+                        dialog.dismiss();
+                        gender = which;
+                        updateGenderInput(genderInput);
+                    })
                 .show();
         });
 
@@ -111,7 +112,7 @@ public class DetailsActivity extends BaseActivity {
         var fields = new HashMap<String, String>();
         var errorLabels = new HashMap<String, TextView>();
         for (var i = 0; i < TEXT_FIELDS.length; i++) {
-            fields.put(TEXT_FIELDS[i], ((EditText)findViewById(TEXT_INPUTS[i])).getText().toString().trim());
+            fields.put(TEXT_FIELDS[i], ((EditText) findViewById(TEXT_INPUTS[i])).getText().toString().trim());
             errorLabels.put(TEXT_FIELDS[i], findViewById(TEXT_ERRORS[i]));
         }
         fields.put("gender", GENDERS[gender]);

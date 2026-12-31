@@ -38,8 +38,7 @@ public class NotificationsAdapter extends PagedAdapter<Notification, Notificatio
     private final String currencySymbol;
     private final Consumer<Notification> onClick;
 
-    public NotificationsAdapter(
-        Context context, int userId, String currencySymbol, Consumer<Notification> onClick) {
+    public NotificationsAdapter(Context context, int userId, String currencySymbol, Consumer<Notification> onClick) {
         super(context, page -> "users/" + userId + "/notifications?page=" + page, Notification::new);
         this.currencySymbol = currencySymbol;
         this.onClick = onClick;
@@ -77,13 +76,16 @@ public class NotificationsAdapter extends PagedAdapter<Notification, Notificatio
 
     public static String textOf(Context context, Notification notification, String currencySymbol) {
         return switch (notification.type) {
-            case Notification.TYPE_NEW_DEPOSIT -> context.getString(
-                R.string.notification_new_deposit, Formatters.money(currencySymbol, notification.data.optDouble("amount")));
+            case Notification.TYPE_NEW_DEPOSIT ->
+                context.getString(R.string.notification_new_deposit,
+                    Formatters.money(currencySymbol, notification.data.optDouble("amount")));
             case Notification.TYPE_NEW_POST -> context.getString(R.string.notification_new_post);
-            case Notification.TYPE_LOW_BALANCE -> context.getString(
-                R.string.notification_low_balance, Formatters.money(currencySymbol, notification.data.optDouble("balance")));
-            case Notification.TYPE_NEW_TRANSACTION -> context.getString(R.string.notification_new_transaction,
-                Formatters.money(currencySymbol, notification.data.optDouble("amount")));
+            case Notification.TYPE_LOW_BALANCE ->
+                context.getString(R.string.notification_low_balance,
+                    Formatters.money(currencySymbol, notification.data.optDouble("balance")));
+            case Notification.TYPE_NEW_TRANSACTION ->
+                context.getString(R.string.notification_new_transaction,
+                    Formatters.money(currencySymbol, notification.data.optDouble("amount")));
             default -> context.getString(R.string.notification_unknown);
         };
     }

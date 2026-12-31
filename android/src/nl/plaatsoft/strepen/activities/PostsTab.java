@@ -47,6 +47,6 @@ public class PostsTab {
             adapter.detach();
         adapter = new PostsAdapter(context, query, post -> PostActivity.start(context, post));
         adapter.attach(list, swipeRefresh,
-                PagedAdapter.emptyPage(root.findViewById(R.id.posts_empty_page), root.findViewById(R.id.posts_error_page)));
+            PagedAdapter.emptyPage(root.findViewById(R.id.posts_empty_page), root.findViewById(R.id.posts_error_page)));
     }
 }

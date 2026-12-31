@@ -62,10 +62,13 @@ public class Push {
         var settings = new Settings(context.getApplicationContext());
         var userId = api.getUserId();
         api.request("POST", "users/" + userId + "/fcm-token", Map.of("fcm_token", token))
-            .then(data -> {
-                if (api.getUserId() == userId)
-                    settings.setPushToken(token);
-            }, exception -> Log.e(context.getPackageName(), "Can't send push token", exception))
+            .then(
+                data
+                -> {
+                    if (api.getUserId() == userId)
+                        settings.setPushToken(token);
+                },
+                exception -> Log.e(context.getPackageName(), "Can't send push token", exception))
             .fetch();
     }
 

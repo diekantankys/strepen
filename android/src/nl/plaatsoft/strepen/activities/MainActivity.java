@@ -6,7 +6,6 @@
 
 package nl.plaatsoft.strepen.activities;
 
-
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -26,10 +25,10 @@ import androidx.activity.OnBackPressedCallback;
 
 import nl.plaatsoft.android.material.BottomNavigationView;
 import nl.plaatsoft.android.material.EdgeToEdgeUtils;
-import nl.plaatsoft.strepen.util.Json;
 import nl.plaatsoft.strepen.Push;
 import nl.plaatsoft.strepen.R;
 import nl.plaatsoft.strepen.models.Post;
+import nl.plaatsoft.strepen.util.Json;
 
 import org.jspecify.annotations.Nullable;
 
@@ -38,8 +37,8 @@ public class MainActivity extends BaseActivity {
     private static final int TAB_STRIPE = 1;
     private static final int TAB_HISTORY = 2;
     private static final int TAB_PROFILE = 3;
-    private static final int[] TAB_TITLES = {
-        R.string.main_posts_title, R.string.main_stripe_title, R.string.main_history_title, R.string.main_profile_title};
+    private static final int[] TAB_TITLES = {R.string.main_posts_title, R.string.main_stripe_title,
+        R.string.main_history_title, R.string.main_profile_title};
     private static final int[] TAB_BUTTONS = {
         R.id.main_posts_button, R.id.main_stripe_button, R.id.main_history_button, R.id.main_profile_button};
 
@@ -143,7 +142,7 @@ public class MainActivity extends BaseActivity {
             return;
         // The settings page can change the user, like the avatar or name
         profileTab.refresh(false);
-        // Registering on every resume sends the push token again, so a failed send or a token removed by the server is fixed
+        // Sending the push token on every resume fixes a failed send or a token that the server removed
         Push.register(this);
     }
 
@@ -164,7 +163,8 @@ public class MainActivity extends BaseActivity {
     }
 
     private void updateBackCallback() {
-        backCallback.setEnabled(searchInput.getVisibility() == View.VISIBLE || viewFlipper.getDisplayedChild() != TAB_STRIPE);
+        backCallback.setEnabled(
+            searchInput.getVisibility() == View.VISIBLE || viewFlipper.getDisplayedChild() != TAB_STRIPE);
     }
 
     private void openSearch() {
@@ -196,8 +196,8 @@ public class MainActivity extends BaseActivity {
         Push.read(this, notificationId);
         var postId = intent.getStringExtra("post_id");
         if (postId != null) {
-            api.fetch(api.request("posts/" + postId), data -> new Post(Json.object(data)),
-                post -> PostActivity.start(this, post), exception -> {});
+            api.fetch(api.request("posts/" + postId),
+                data -> new Post(Json.object(data)), post -> PostActivity.start(this, post), exception -> {});
         } else {
             showTab(TAB_PROFILE);
         }

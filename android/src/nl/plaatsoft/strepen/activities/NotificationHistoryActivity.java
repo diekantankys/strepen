@@ -34,18 +34,22 @@ public class NotificationHistoryActivity extends BaseActivity {
         SwipeRefresh.style(swipeRefresh);
         var emptyPage = PagedAdapter.emptyPage(
             findViewById(R.id.notification_history_empty_page), findViewById(R.id.notification_history_error_page));
-        api.loadServerSettings(serverSettings -> {
-            var adapter = new NotificationsAdapter(this, api.getUserId(), serverSettings.currencySymbol, notification -> {
-                Push.read(this, notification.id);
-                var post = notification.post;
-                if (post != null)
-                    PostActivity.start(this, post);
+        api.loadServerSettings(
+            serverSettings
+            -> {
+                var adapter =
+                    new NotificationsAdapter(this, api.getUserId(), serverSettings.currencySymbol, notification -> {
+                        Push.read(this, notification.id);
+                        var post = notification.post;
+                        if (post != null)
+                            PostActivity.start(this, post);
+                    });
+                adapter.attach(list, swipeRefresh, emptyPage);
+                findViewById(R.id.error_retry_button).setOnClickListener(view -> adapter.refresh());
+            },
+            exception -> {
+                emptyPage.onStateChange(true, true);
+                findViewById(R.id.error_retry_button).setOnClickListener(view -> recreate());
             });
-            adapter.attach(list, swipeRefresh, emptyPage);
-            findViewById(R.id.error_retry_button).setOnClickListener(view -> adapter.refresh());
-        }, exception -> {
-            emptyPage.onStateChange(true, true);
-            findViewById(R.id.error_retry_button).setOnClickListener(view -> recreate());
-        });
     }
 }

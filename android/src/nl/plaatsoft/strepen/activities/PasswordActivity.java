@@ -38,12 +38,12 @@ public class PasswordActivity extends BaseActivity {
             var fields = new HashMap<String, String>();
             var errorLabels = new HashMap<String, TextView>();
             for (var i = 0; i < FIELDS.length; i++) {
-                fields.put(FIELDS[i], ((EditText)findViewById(INPUTS[i])).getText().toString());
+                fields.put(FIELDS[i], ((EditText) findViewById(INPUTS[i])).getText().toString());
                 errorLabels.put(FIELDS[i], findViewById(ERRORS[i]));
             }
             UserEdit.submit(saveButton, api.request("POST", UserEdit.path(api), fields), errorLabels, user -> {
                 for (var input : INPUTS)
-                    ((EditText)findViewById(input)).setText("");
+                    ((EditText) findViewById(input)).setText("");
                 Snackbar.make(saveButton, R.string.password_saved_message, Snackbar.LENGTH_SHORT).show();
             });
         });

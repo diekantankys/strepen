@@ -26,7 +26,7 @@ public class ListGroupDecoration extends RecyclerView.ItemDecoration {
         var density = context.getResources().getDisplayMetrics().density;
         paint.setColor(context.getColor(R.color.surface_color));
         radius = 28 * density;
-        padding = (int)(8 * density);
+        padding = (int) (8 * density);
     }
 
     @Override

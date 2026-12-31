@@ -45,5 +45,4 @@ public class Formatters {
     public static String date(LocalDate date) {
         return DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(date);
     }
-
 }

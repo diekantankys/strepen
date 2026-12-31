@@ -101,11 +101,15 @@ public abstract class PagedAdapter<T, VH extends RecyclerView.ViewHolder> extend
             return;
         var loadingPage = page;
         var api = Api.get(context);
-        task = api.fetch(api.request(pathForPage.apply(loadingPage)), data -> {
-            var json = Json.object(data);
-            var links = json.optJSONObject("links");
-            return new Page<>(Json.list(json, parser), links == null || links.isNull("next"));
-        }, result -> {
+        task = api.fetch(api.request(pathForPage.apply(loadingPage)),
+            data
+            -> {
+                var json = Json.object(data);
+                var links = json.optJSONObject("links");
+                return new Page<>(Json.list(json, parser), links == null || links.isNull("next"));
+            },
+            result
+            -> {
                 if (loadingPage == 1) {
                     items.clear();
                     notifyDataSetChanged();
@@ -116,7 +120,8 @@ public abstract class PagedAdapter<T, VH extends RecyclerView.ViewHolder> extend
                 isDone = result.isLast();
                 page++;
                 onLoaded(false);
-            }, exception -> onLoaded(true));
+            },
+            exception -> onLoaded(true));
     }
 
     private void onLoaded(boolean isError) {

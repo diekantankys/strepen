@@ -19,8 +19,14 @@ check_server() {
     php artisan test
 }
 
+check_android() {
+    echo "Checking Android formatting..."
+    find src -name '*.java' -exec clang-format --dry-run --Werror {} +
+}
+
 check() {
     (cd server; check_server)
+    (cd android; check_android)
 }
 
 # The version of an app from its bob.toml or Cargo.toml

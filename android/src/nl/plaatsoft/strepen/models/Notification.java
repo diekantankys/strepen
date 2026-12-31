@@ -8,7 +8,6 @@ package nl.plaatsoft.strepen.models;
 
 import java.time.Instant;
 
-
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.jspecify.annotations.Nullable;

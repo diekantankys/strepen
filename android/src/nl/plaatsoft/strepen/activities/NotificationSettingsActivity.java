@@ -59,25 +59,28 @@ public class NotificationSettingsActivity extends BaseActivity {
         // Push notifications only work when the app is built with a Firebase project
         pushButton.setVisibility(Push.isEnabled() ? View.VISIBLE : View.GONE);
 
-        api.loadUser(false, user -> {
-            boolean[] values = {user.notifyNewPosts, user.notifyLowBalance, user.notifyNewDeposits,
-                user.notifyNewTransactions, user.notifyByPush, user.notifyByEmail};
-            for (var i = 0; i < FIELDS.length; i++) {
-                Switch notifySwitch = findViewById(SWITCHES[i]);
-                notifySwitch.setChecked(values[i]);
-                var button = findViewById(BUTTONS[i]);
-                var field = FIELDS[i];
-                button.setOnClickListener(view -> save(button, notifySwitch, field));
-            }
-            // Push notifications need to be allowed on this device before they can be turned on, turning off always works
-            pushButton.setOnClickListener(view -> {
-                if (pushSwitch.isChecked() || arePushNotificationsAllowed())
-                    save(pushButton, pushSwitch, "notify_by_push");
-                else
-                    allowPushNotifications();
-            });
-            updatePushBlockedLabel();
-        }, exception -> {});
+        api.loadUser(false,
+            user
+            -> {
+                boolean[] values = {user.notifyNewPosts, user.notifyLowBalance, user.notifyNewDeposits,
+                    user.notifyNewTransactions, user.notifyByPush, user.notifyByEmail};
+                for (var i = 0; i < FIELDS.length; i++) {
+                    Switch notifySwitch = findViewById(SWITCHES[i]);
+                    notifySwitch.setChecked(values[i]);
+                    var button = findViewById(BUTTONS[i]);
+                    var field = FIELDS[i];
+                    button.setOnClickListener(view -> save(button, notifySwitch, field));
+                }
+                // Push notifications must be allowed on this device before turning them on, turning off always works
+                pushButton.setOnClickListener(view -> {
+                    if (pushSwitch.isChecked() || arePushNotificationsAllowed())
+                        save(pushButton, pushSwitch, "notify_by_push");
+                    else
+                        allowPushNotifications();
+                });
+                updatePushBlockedLabel();
+            },
+            exception -> {});
     }
 
     @Override
@@ -91,7 +94,7 @@ public class NotificationSettingsActivity extends BaseActivity {
         if (isGranted) {
             save(pushButton, pushSwitch, "notify_by_push");
         } else if (!shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
-            // The permission dialog isn't shown anymore, so the notifications can only be allowed in the system settings
+            // The permission dialog isn't shown anymore, so only the system settings can allow the notifications
             openNotificationSettings();
         }
     }
@@ -99,8 +102,8 @@ public class NotificationSettingsActivity extends BaseActivity {
     // Saves the opposite value of a switch, the switch only changes when the server saved the new value
     private void save(View button, Switch notifySwitch, String field) {
         UserEdit.submit(button,
-            api.request("POST", UserEdit.path(api), Map.of(field, String.valueOf(!notifySwitch.isChecked()))),
-            Map.of(), (User user) -> {
+            api.request("POST", UserEdit.path(api), Map.of(field, String.valueOf(!notifySwitch.isChecked()))), Map.of(),
+            (User user) -> {
                 notifySwitch.toggle();
                 updatePushBlockedLabel();
                 Snackbar.make(button, R.string.saved_message, Snackbar.LENGTH_SHORT).show();

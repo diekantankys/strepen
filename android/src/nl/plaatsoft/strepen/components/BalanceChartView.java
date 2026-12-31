@@ -84,7 +84,7 @@ public class BalanceChartView extends View {
         var height = bottom - top;
         var range = max - min;
         for (var label : labels) {
-            var y = (float)(top + (max - label) / range * height);
+            var y = (float) (top + (max - label) / range * height);
             canvas.drawLine(left, y, getWidth(), y, gridPaint);
             canvas.drawText(Formatters.money(currencySymbol, label), 0, y + textPaint.getTextSize() / 3, textPaint);
         }
@@ -92,14 +92,14 @@ public class BalanceChartView extends View {
         // The balance line with a fill to the zero line, red below zero
         path.reset();
         for (var i = 0; i < points.size(); i++) {
-            var x = left + (float)i / (points.size() - 1) * width;
-            var y = (float)(top + (max - points.get(i).balance()) / range * height);
+            var x = left + (float) i / (points.size() - 1) * width;
+            var y = (float) (top + (max - points.get(i).balance()) / range * height);
             if (i == 0)
                 path.moveTo(x, y);
             else
                 path.lineTo(x, y);
         }
-        var zeroY = (float)(top + max / range * height);
+        var zeroY = (float) (top + max / range * height);
         fillPath.set(path);
         fillPath.lineTo(getWidth(), zeroY);
         fillPath.lineTo(left, zeroY);
@@ -119,7 +119,7 @@ public class BalanceChartView extends View {
         var firstDate = points.get(0).date();
         var lastDate = points.get(points.size() - 1).date();
         canvas.drawText(firstDate, left, getHeight() - textPaint.getTextSize() / 2, textPaint);
-        canvas.drawText(lastDate, getWidth() - textPaint.measureText(lastDate), getHeight() - textPaint.getTextSize() / 2,
-            textPaint);
+        canvas.drawText(lastDate, getWidth() - textPaint.measureText(lastDate),
+            getHeight() - textPaint.getTextSize() / 2, textPaint);
     }
 }

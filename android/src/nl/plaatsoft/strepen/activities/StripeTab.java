@@ -28,17 +28,17 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import nl.plaatsoft.android.material.Snackbar;
 import nl.plaatsoft.strepen.Api;
 import nl.plaatsoft.strepen.Formatters;
-import nl.plaatsoft.strepen.util.Json;
 import nl.plaatsoft.strepen.R;
 import nl.plaatsoft.strepen.components.Gifs;
 import nl.plaatsoft.strepen.components.Images;
 import nl.plaatsoft.strepen.components.ListGroupDecoration;
 import nl.plaatsoft.strepen.components.ProductAmountRows;
+import nl.plaatsoft.strepen.components.SwipeRefresh;
 import nl.plaatsoft.strepen.models.Product;
 import nl.plaatsoft.strepen.models.ServerSettings;
 import nl.plaatsoft.strepen.models.Transaction;
 import nl.plaatsoft.strepen.models.User;
-import nl.plaatsoft.strepen.components.SwipeRefresh;
+import nl.plaatsoft.strepen.util.Json;
 
 import org.jspecify.annotations.Nullable;
 
@@ -82,7 +82,8 @@ public class StripeTab {
 
         @Override
         public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-            return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_product, parent, false));
+            return new ViewHolder(
+                LayoutInflater.from(parent.getContext()).inflate(R.layout.item_product, parent, false));
         }
 
         @Override
@@ -93,8 +94,8 @@ public class StripeTab {
             holder.price.setText(Formatters.money(serverSettings.currencySymbol, product.price));
             var amount = amounts[position];
             holder.amount.setText(String.valueOf(amount));
-            holder.amount.setTextColor(
-                holder.itemView.getContext().getColor(amount > 0 ? R.color.accent_color : R.color.secondary_text_color));
+            holder.amount.setTextColor(holder.itemView.getContext().getColor(
+                amount > 0 ? R.color.accent_color : R.color.secondary_text_color));
             setEnabled(holder.decrementButton, amount > 0);
             setEnabled(holder.incrementButton, amount < serverSettings.maxStripeAmount);
             holder.decrementButton.setOnClickListener(view -> change(holder, -1));
@@ -105,8 +106,7 @@ public class StripeTab {
             var position = holder.getBindingAdapterPosition();
             if (position == RecyclerView.NO_POSITION)
                 return;
-            amounts[position] =
-                Math.max(0, Math.min(serverSettings.maxStripeAmount, amounts[position] + delta));
+            amounts[position] = Math.max(0, Math.min(serverSettings.maxStripeAmount, amounts[position] + delta));
             notifyItemChanged(position);
             onChange.run();
         }
@@ -204,7 +204,7 @@ public class StripeTab {
         stripeButton.setText(isEmpty || currentAdapter == null
                 ? context.getString(R.string.stripe_stripe_button)
                 : context.getString(R.string.stripe_stripe_total_button,
-                    Formatters.money(currentAdapter.serverSettings.currencySymbol, currentAdapter.total())));
+                      Formatters.money(currentAdapter.serverSettings.currencySymbol, currentAdapter.total())));
     }
 
     private void stripe() {
@@ -213,7 +213,8 @@ public class StripeTab {
             return;
         stripeButton.setEnabled(false);
         var fields = new HashMap<String, String>();
-        fields.put("name", context.getString(R.string.stripe_transaction_name, Formatters.dateTime(context, Instant.now())));
+        fields.put(
+            "name", context.getString(R.string.stripe_transaction_name, Formatters.dateTime(context, Instant.now())));
         var index = 0;
         for (var i = 0; i < currentAdapter.products.size(); i++) {
             if (currentAdapter.amounts[i] == 0)
@@ -223,15 +224,21 @@ public class StripeTab {
             index++;
         }
         api.fetch(api.request("POST", "transactions", fields),
-            data -> new Transaction(Json.object(data).getJSONObject("transaction")), transaction -> {
+            data
+            -> new Transaction(Json.object(data).getJSONObject("transaction")),
+            transaction
+            -> {
                 currentAdapter.reset();
                 api.loadUser(true, user -> {
                     onTransactionCreated.run();
                     showCreatedDialog(currentAdapter.serverSettings, user, transaction);
                 }, exception -> onTransactionCreated.run());
-            }, exception -> {
+            },
+            exception -> {
                 updateStripeButton();
-                Snackbar.make(root, R.string.stripe_create_error, Snackbar.LENGTH_LONG).setAnchorView(stripeButton).show();
+                Snackbar.make(root, R.string.stripe_create_error, Snackbar.LENGTH_LONG)
+                    .setAnchorView(stripeButton)
+                    .show();
             });
     }
 
@@ -241,17 +248,15 @@ public class StripeTab {
         var builder = new AlertDialog.Builder(context);
         var view = LayoutInflater.from(builder.getContext()).inflate(R.layout.dialog_transaction_created, null);
         Gifs.load(view.findViewById(R.id.created_thanks_image), user.thanks);
-        ((TextView)view.findViewById(R.id.created_thanks_label))
+        ((TextView) view.findViewById(R.id.created_thanks_label))
             .setText(context.getString(R.string.stripe_thanks_label, user.firstname));
         TextView balanceLabel = view.findViewById(R.id.created_balance_label);
         balanceLabel.setText(Formatters.money(serverSettings.currencySymbol, user.balance));
         Formatters.balanceColor(balanceLabel, user.balance);
-        ProductAmountRows.fill((LinearLayout)view.findViewById(R.id.created_products), transaction.products,
+        ProductAmountRows.fill((LinearLayout) view.findViewById(R.id.created_products), transaction.products,
             serverSettings.currencySymbol, R.layout.item_receipt_product);
-        ((TextView)view.findViewById(R.id.created_total_label))
+        ((TextView) view.findViewById(R.id.created_total_label))
             .setText(Formatters.money(serverSettings.currencySymbol, transaction.price));
-        builder.setView(view)
-            .setPositiveButton(R.string.stripe_close_button, null)
-            .show();
+        builder.setView(view).setPositiveButton(R.string.stripe_close_button, null).show();
     }
 }

@@ -6,6 +6,10 @@
 
 package nl.plaatsoft.strepen.components;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
+
 import android.graphics.Typeface;
 import android.os.Build;
 import android.text.Editable;
@@ -27,13 +31,9 @@ import android.text.style.TabStopSpan;
 import android.text.style.TypefaceSpan;
 import android.widget.TextView;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.regex.Pattern;
+import nl.plaatsoft.strepen.R;
 
 import org.xml.sax.XMLReader;
-
-import nl.plaatsoft.strepen.R;
 
 // Shows the markdown HTML of the server as styled text with clickable links
 public class HtmlText {
@@ -53,7 +53,7 @@ public class HtmlText {
         var text = new SpannableStringBuilder(Html.fromHtml(TABLE_WHITESPACE.matcher(html).replaceAll("$1"),
             Html.FROM_HTML_SEPARATOR_LINE_BREAK_LIST_ITEM, null, tables));
         for (var table : tables.ranges)
-            alignTable(text, table[0], table[1], textView.getPaint(), (int)(16 * density));
+            alignTable(text, table[0], table[1], textView.getPaint(), (int) (16 * density));
 
         // Images are not shown
         for (var span : text.getSpans(0, text.length(), ImageSpan.class)) {
@@ -64,14 +64,14 @@ public class HtmlText {
         // Style the bullets, quotes and code with the theme colors
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             for (var span : text.getSpans(0, text.length(), BulletSpan.class))
-                replaceSpan(text, span, new BulletSpan((int)(8 * density), accentColor, (int)(3 * density)));
+                replaceSpan(text, span, new BulletSpan((int) (8 * density), accentColor, (int) (3 * density)));
             for (var span : text.getSpans(0, text.length(), QuoteSpan.class))
-                replaceSpan(text, span, new QuoteSpan(accentColor, (int)(4 * density), (int)(12 * density)));
+                replaceSpan(text, span, new QuoteSpan(accentColor, (int) (4 * density), (int) (12 * density)));
         }
         for (var span : text.getSpans(0, text.length(), TypefaceSpan.class)) {
             if ("monospace".equals(span.getFamily()))
-                text.setSpan(new BackgroundColorSpan(context.getColor(R.color.loading_color)),
-                    text.getSpanStart(span), text.getSpanEnd(span), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                text.setSpan(new BackgroundColorSpan(context.getColor(R.color.loading_color)), text.getSpanStart(span),
+                    text.getSpanEnd(span), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
 
         // Trim and make the empty lines between blocks half as high
@@ -113,7 +113,7 @@ public class HtmlText {
         var stop = 0f;
         for (var i = 0; i < columnWidths.size() - 1; i++) {
             stop += columnWidths.get(i) + gap;
-            text.setSpan(new TabStopSpan.Standard((int)stop), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            text.setSpan(new TabStopSpan.Standard((int) stop), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
     }
 
@@ -154,7 +154,8 @@ public class HtmlText {
                             Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     }
                 }
-                default -> {}
+                default -> {
+                }
             }
         }
     }

@@ -25,14 +25,14 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import nl.plaatsoft.android.material.EdgeToEdgeUtils;
 import nl.plaatsoft.android.material.Snackbar;
 import nl.plaatsoft.strepen.Formatters;
-import nl.plaatsoft.strepen.util.Json;
 import nl.plaatsoft.strepen.R;
 import nl.plaatsoft.strepen.components.Images;
 import nl.plaatsoft.strepen.components.PostsAdapter;
 import nl.plaatsoft.strepen.components.ReactionButtons;
+import nl.plaatsoft.strepen.components.SwipeRefresh;
 import nl.plaatsoft.strepen.models.Post;
 import nl.plaatsoft.strepen.models.PostComment;
-import nl.plaatsoft.strepen.components.SwipeRefresh;
+import nl.plaatsoft.strepen.util.Json;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -67,7 +67,7 @@ public class PostActivity extends BaseActivity {
         EdgeToEdgeUtils.applyWindowInsets(getWindow());
 
         findViewById(R.id.post_back_button).setOnClickListener(view -> finish());
-        ((TextView)findViewById(R.id.post_title_bar_label)).setText(post.title);
+        ((TextView) findViewById(R.id.post_title_bar_label)).setText(post.title);
         new PostsAdapter.ViewHolder(findViewById(R.id.post_card)).bind(post);
 
         commentsContainer = findViewById(R.id.post_comments);
@@ -87,14 +87,19 @@ public class PostActivity extends BaseActivity {
     private void loadComments() {
         swipeRefresh.setRefreshing(true);
         api.fetch(api.request("posts/" + post.id + "/comments"),
-            data -> PostComment.sortNewestFirst(Json.list(Json.array(data), PostComment::new)), comments -> {
+            data
+            -> PostComment.sortNewestFirst(Json.list(Json.array(data), PostComment::new)),
+            comments
+            -> {
                 swipeRefresh.setRefreshing(false);
                 findViewById(R.id.post_comments_error_label).setVisibility(View.GONE);
-                findViewById(R.id.post_comments_empty_label).setVisibility(comments.isEmpty() ? View.VISIBLE : View.GONE);
+                findViewById(R.id.post_comments_empty_label)
+                    .setVisibility(comments.isEmpty() ? View.VISIBLE : View.GONE);
                 commentsContainer.setVisibility(comments.isEmpty() ? View.GONE : View.VISIBLE);
                 commentsContainer.removeAllViews();
                 addComments(commentsContainer, comments, 0);
-            }, exception -> {
+            },
+            exception -> {
                 swipeRefresh.setRefreshing(false);
                 findViewById(R.id.post_comments_error_label).setVisibility(View.VISIBLE);
             });
@@ -108,11 +113,13 @@ public class PostActivity extends BaseActivity {
             var commentUser = comment.user;
             if (commentUser != null)
                 Images.load(view.findViewById(R.id.comment_avatar_image), commentUser.avatar);
-            ((TextView)view.findViewById(R.id.comment_name_label)).setText(commentUser != null ? commentUser.getName() : "?");
-            ((TextView)view.findViewById(R.id.comment_date_label)).setText(Formatters.dateTime(this, comment.createdAt));
-            ((TextView)view.findViewById(R.id.comment_body_label)).setText(comment.body);
-            ReactionButtons.bind((Button)view.findViewById(R.id.comment_like_button),
-                (Button)view.findViewById(R.id.comment_dislike_button), comment.reactions,
+            ((TextView) view.findViewById(R.id.comment_name_label))
+                .setText(commentUser != null ? commentUser.getName() : "?");
+            ((TextView) view.findViewById(R.id.comment_date_label))
+                .setText(Formatters.dateTime(this, comment.createdAt));
+            ((TextView) view.findViewById(R.id.comment_body_label)).setText(comment.body);
+            ReactionButtons.bind((Button) view.findViewById(R.id.comment_like_button),
+                (Button) view.findViewById(R.id.comment_dislike_button), comment.reactions,
                 "posts/" + post.id + "/comments/" + comment.id);
 
             var replyButton = view.findViewById(R.id.comment_reply_button);
@@ -136,7 +143,7 @@ public class PostActivity extends BaseActivity {
         replyingBar.setVisibility(comment != null ? View.VISIBLE : View.GONE);
         if (comment != null) {
             var commentUser = comment.user;
-            ((TextView)findViewById(R.id.post_replying_label))
+            ((TextView) findViewById(R.id.post_replying_label))
                 .setText(getString(R.string.post_replying_to_label, commentUser != null ? commentUser.getName() : "?"));
             commentInput.requestFocus();
         }

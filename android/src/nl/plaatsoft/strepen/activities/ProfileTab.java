@@ -42,7 +42,8 @@ public class ProfileTab {
     }
 
     private void openOnClick(int buttonId, Class<?> activityClass) {
-        root.findViewById(buttonId).setOnClickListener(view -> context.startActivity(new Intent(context, activityClass)));
+        root.findViewById(buttonId).setOnClickListener(
+            view -> context.startActivity(new Intent(context, activityClass)));
     }
 
     public void refresh(boolean force) {
@@ -52,7 +53,7 @@ public class ProfileTab {
             errorPage.setVisibility(View.GONE);
             swipeRefresh.setVisibility(View.VISIBLE);
             Images.load(root.findViewById(R.id.profile_avatar_image), user.avatar);
-            ((TextView)root.findViewById(R.id.profile_name_label)).setText(user.getName());
+            ((TextView) root.findViewById(R.id.profile_name_label)).setText(user.getName());
             TextView balanceLabel = root.findViewById(R.id.profile_balance_label);
             balanceLabel.setText(Formatters.money(serverSettings.currencySymbol, user.balance));
             balanceLabel.setTextColor(context.getColor(R.color.secondary_text_color));

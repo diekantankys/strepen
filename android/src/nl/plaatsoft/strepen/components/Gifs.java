@@ -29,10 +29,13 @@ public class Gifs {
         FetchDataTask.with(imageView.getContext())
             .load(url)
             .withCache()
-            .then(data -> {
-                if (url.equals(imageView.getTag(R.id.gif_url_tag)))
-                    show(imageView, data);
-            }, exception -> Log.e(imageView.getContext().getPackageName(), "Can't load gif", exception))
+            .then(
+                data
+                -> {
+                    if (url.equals(imageView.getTag(R.id.gif_url_tag)))
+                        show(imageView, data);
+                },
+                exception -> Log.e(imageView.getContext().getPackageName(), "Can't load gif", exception))
             .fetch();
     }
 

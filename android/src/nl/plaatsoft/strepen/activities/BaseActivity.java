@@ -90,6 +90,7 @@ public abstract class BaseActivity extends ComponentActivity {
 
     // Go back to the login page, for example when the auth token is expired
     private static Intent loginIntent(Context context) {
-        return new Intent(context, LoginActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        return new Intent(context, LoginActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
     }
 }

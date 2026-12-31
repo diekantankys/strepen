@@ -50,12 +50,13 @@ public class SettingsActivity extends BaseActivity {
         findViewById(R.id.settings_notifications_button)
             .setOnClickListener(view -> startActivity(new Intent(this, NotificationSettingsActivity.class)));
         findViewById(R.id.settings_logout_button)
-            .setOnClickListener(view -> new AlertDialog.Builder(this)
-                .setTitle(R.string.settings_logout_button)
-                .setMessage(R.string.settings_logout_message)
-                .setPositiveButton(R.string.settings_logout_button, (dialog, which) -> logout())
-                .setNegativeButton(R.string.cancel_button, null)
-                .show());
+            .setOnClickListener(view
+                -> new AlertDialog.Builder(this)
+                    .setTitle(R.string.settings_logout_button)
+                    .setMessage(R.string.settings_logout_message)
+                    .setPositiveButton(R.string.settings_logout_button, (dialog, which) -> logout())
+                    .setNegativeButton(R.string.cancel_button, null)
+                    .show());
 
         // Language button
         addChoiceButton(R.id.settings_language_button, R.id.settings_language_label, R.string.settings_language_button,
@@ -81,7 +82,7 @@ public class SettingsActivity extends BaseActivity {
 
         // Version button easter egg
         try {
-            ((TextView)findViewById(R.id.settings_version_label))
+            ((TextView) findViewById(R.id.settings_version_label))
                 .setText("v" + getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
         } catch (NameNotFoundException exception) {
             Log.e(getPackageName(), "Can't get app version", exception);
@@ -127,7 +128,7 @@ public class SettingsActivity extends BaseActivity {
         int buttonId, int labelId, int titleId, int[] values, int[] nameIds, int value, IntConsumer onChoose) {
         var names = IntStream.of(nameIds).mapToObj(this::getString).toArray(String[] ::new);
         var selected = IntStream.range(0, values.length).filter(i -> values[i] == value).findFirst().orElse(0);
-        ((TextView)findViewById(labelId)).setText(names[selected]);
+        ((TextView) findViewById(labelId)).setText(names[selected]);
         findViewById(buttonId).setOnClickListener(view -> {
             var alertDialog = new AlertDialog.Builder(this)
                                   .setTitle(titleId)
@@ -139,7 +140,7 @@ public class SettingsActivity extends BaseActivity {
                                       })
                                   .show();
             var density = getResources().getDisplayMetrics().density;
-            alertDialog.getListView().setPadding(0, 0, 0, (int)(16 * density));
+            alertDialog.getListView().setPadding(0, 0, 0, (int) (16 * density));
         });
     }
 }

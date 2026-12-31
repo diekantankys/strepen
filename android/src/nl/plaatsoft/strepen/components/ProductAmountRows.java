@@ -35,10 +35,10 @@ public class ProductAmountRows {
             @Nullable ImageView image = row.findViewById(R.id.product_amount_image);
             if (image != null)
                 Images.load(image, productAmount.product().image);
-            ((TextView)row.findViewById(R.id.product_amount_name_label)).setText(productAmount.product().name);
-            ((TextView)row.findViewById(R.id.product_amount_price_label))
+            ((TextView) row.findViewById(R.id.product_amount_name_label)).setText(productAmount.product().name);
+            ((TextView) row.findViewById(R.id.product_amount_price_label))
                 .setText(Formatters.money(currencySymbol, productAmount.product().price * productAmount.amount()));
-            ((TextView)row.findViewById(R.id.product_amount_amount_label))
+            ((TextView) row.findViewById(R.id.product_amount_amount_label))
                 .setText(Formatters.amount(productAmount.amount()));
             container.addView(row);
         }

@@ -77,7 +77,8 @@ public class ImageActivity extends BaseActivity {
         setContentView(R.layout.activity_image);
         EdgeToEdgeUtils.applyWindowInsets(getWindow(), findViewById(R.id.image_scroll));
         findViewById(R.id.image_back_button).setOnClickListener(view -> finish());
-        ((TextView)findViewById(R.id.image_title_label)).setText(isAvatar ? R.string.avatar_title : R.string.thanks_title);
+        ((TextView) findViewById(R.id.image_title_label))
+            .setText(isAvatar ? R.string.avatar_title : R.string.thanks_title);
 
         TextView uploadButton = findViewById(R.id.image_upload_button);
         uploadButton.setText(isAvatar ? R.string.avatar_upload_button : R.string.thanks_upload_button);
@@ -106,7 +107,7 @@ public class ImageActivity extends BaseActivity {
 
     private void show(String url, boolean isDefault) {
         var isAvatar = type.equals(TYPE_AVATAR);
-        ((TextView)findViewById(R.id.image_message_label))
+        ((TextView) findViewById(R.id.image_message_label))
             .setText(isAvatar ? (isDefault ? R.string.avatar_default_label : R.string.avatar_has_label)
                               : (isDefault ? R.string.thanks_default_label : R.string.thanks_has_label));
         findViewById(R.id.image_delete_button).setVisibility(isDefault ? View.GONE : View.VISIBLE);
@@ -145,7 +146,8 @@ public class ImageActivity extends BaseActivity {
     private byte[] avatarJpeg(Uri uri) throws IOException {
         var bitmap = decodeUpright(uri);
         var size = Math.min(bitmap.getWidth(), bitmap.getHeight());
-        var square = Bitmap.createBitmap(bitmap, (bitmap.getWidth() - size) / 2, (bitmap.getHeight() - size) / 2, size, size);
+        var square =
+            Bitmap.createBitmap(bitmap, (bitmap.getWidth() - size) / 2, (bitmap.getHeight() - size) / 2, size, size);
         var scaled = Bitmap.createScaledBitmap(square, AVATAR_SIZE, AVATAR_SIZE, true);
         var outputStream = new ByteArrayOutputStream();
         scaled.compress(Bitmap.CompressFormat.JPEG, AVATAR_QUALITY, outputStream);
@@ -155,11 +157,12 @@ public class ImageActivity extends BaseActivity {
     // Decode a camera photo not much bigger than the avatar size and turned like it was taken
     private Bitmap decodeUpright(Uri uri) throws IOException {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            return ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(), uri), (decoder, info, source) -> {
-                var size = info.getSize();
-                decoder.setTargetSampleSize(sampleSize(size.getWidth(), size.getHeight()));
-                decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
-            });
+            return ImageDecoder.decodeBitmap(
+                ImageDecoder.createSource(getContentResolver(), uri), (decoder, info, source) -> {
+                    var size = info.getSize();
+                    decoder.setTargetSampleSize(sampleSize(size.getWidth(), size.getHeight()));
+                    decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+                });
         }
         var data = readAll(uri);
         var options = new BitmapFactory.Options();
@@ -171,7 +174,7 @@ public class ImageActivity extends BaseActivity {
         if (bitmap == null)
             throw new IOException("Can't decode " + uri);
         var degrees = switch (new ExifInterface(new ByteArrayInputStream(data))
-                                  .getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+                .getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
             case ExifInterface.ORIENTATION_ROTATE_90 -> 90;
             case ExifInterface.ORIENTATION_ROTATE_180 -> 180;
             case ExifInterface.ORIENTATION_ROTATE_270 -> 270;
@@ -210,13 +213,19 @@ public class ImageActivity extends BaseActivity {
         api.fetch(task, api::parseEditedUser, user -> {
             loading.setVisibility(View.GONE);
             show(user);
-            Snackbar.make(loading, isAvatar ? R.string.avatar_saved_message : R.string.thanks_saved_message, Snackbar.LENGTH_SHORT).show();
+            Snackbar
+                .make(loading, isAvatar ? R.string.avatar_saved_message : R.string.thanks_saved_message,
+                    Snackbar.LENGTH_SHORT)
+                .show();
         }, exception -> showError());
     }
 
     private void showError() {
         var loading = findViewById(R.id.image_loading);
         loading.setVisibility(View.GONE);
-        Snackbar.make(loading, type.equals(TYPE_AVATAR) ? R.string.avatar_error_message : R.string.thanks_error_message, Snackbar.LENGTH_LONG).show();
+        Snackbar
+            .make(loading, type.equals(TYPE_AVATAR) ? R.string.avatar_error_message : R.string.thanks_error_message,
+                Snackbar.LENGTH_LONG)
+            .show();
     }
 }

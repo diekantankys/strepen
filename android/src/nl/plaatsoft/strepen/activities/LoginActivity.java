@@ -63,9 +63,9 @@ public class LoginActivity extends BaseActivity {
 
     private void updateServer() {
         var server = api.getServer();
-        ((TextView)findViewById(R.id.login_server_label))
+        ((TextView) findViewById(R.id.login_server_label))
             .setText(server != null ? server.name() : getString(R.string.login_server_none));
-        ((TextView)findViewById(R.id.login_tagline_label))
+        ((TextView) findViewById(R.id.login_tagline_label))
             .setText(getString(R.string.login_tagline_label, server != null ? server.host() : "Strepen"));
     }
 
@@ -97,7 +97,7 @@ public class LoginActivity extends BaseActivity {
                                   })
                               .show();
         var density = getResources().getDisplayMetrics().density;
-        alertDialog.getListView().setPadding(0, 0, 0, (int)(16 * density));
+        alertDialog.getListView().setPadding(0, 0, 0, (int) (16 * density));
     }
 
     private void enterServer(@Nullable Server current) {
@@ -111,17 +111,18 @@ public class LoginActivity extends BaseActivity {
         }
         builder.setTitle(R.string.login_server_other)
             .setView(view)
-            .setPositiveButton(R.string.ok_button, (dialog, which) -> {
-                var url = urlInput.getText().toString().trim();
-                var apiKey = apiKeyInput.getText().toString().trim();
-                if (url.isEmpty() || apiKey.isEmpty()) {
-                    Snackbar.make(submitButton, R.string.login_server_invalid, Snackbar.LENGTH_LONG).show();
-                    return;
-                }
-                var normalizedUrl = Server.normalizeUrl(url);
-                api.setServer(new Server(Uri.parse(normalizedUrl).getHost() + "", normalizedUrl, apiKey));
-                updateServer();
-            })
+            .setPositiveButton(R.string.ok_button,
+                (dialog, which) -> {
+                    var url = urlInput.getText().toString().trim();
+                    var apiKey = apiKeyInput.getText().toString().trim();
+                    if (url.isEmpty() || apiKey.isEmpty()) {
+                        Snackbar.make(submitButton, R.string.login_server_invalid, Snackbar.LENGTH_LONG).show();
+                        return;
+                    }
+                    var normalizedUrl = Server.normalizeUrl(url);
+                    api.setServer(new Server(Uri.parse(normalizedUrl).getHost() + "", normalizedUrl, apiKey));
+                    updateServer();
+                })
             .setNegativeButton(R.string.cancel_button, null)
             .show();
     }
@@ -135,14 +136,18 @@ public class LoginActivity extends BaseActivity {
         errorLabel.setVisibility(View.GONE);
         api.fetch(api.request("POST", "auth/login",
                       Map.of("email", emailInput.getText().toString(), "password", passwordInput.getText().toString())),
-            data -> {
+            data
+            -> {
                 var json = Json.object(data);
                 api.login(new User(json.getJSONObject("user")), json.getString("token"));
                 return true;
-            }, success -> {
+            },
+            success
+            -> {
                 startActivity(new Intent(this, MainActivity.class));
                 finish();
-            }, exception -> {
+            },
+            exception -> {
                 submitButton.setEnabled(true);
                 errorLabel.setText(loginError(exception));
                 errorLabel.setVisibility(View.VISIBLE);

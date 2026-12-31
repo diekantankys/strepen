@@ -22,5 +22,4 @@ public class Images {
             .into(imageView)
             .fetch();
     }
-
 }
