@@ -66,6 +66,7 @@
 .wheel-outcome p:not(:empty) { margin: 14px 0 0 }
 #wheel-message { font-size: 1.1rem; font-weight: 800 }
 #wheel-message.won { color: #68efc7 }
+#wheel-message.lost { color: #ff8d98 }
 @media (max-width: 800px) {
     .wheel-layout { flex-direction: column; padding: 55px 16px 26px; gap: 8px }
     .wheel-machine { width: min(88vw, 45vh, 430px) }
@@ -83,7 +84,21 @@
 }
 @keyframes winner-turn { to { transform: rotate(1turn) } }
 .winner-card { position: relative; width: min(100%, 760px); text-align: center; animation: message-pop .5s cubic-bezier(.2, 1.6, .4, 1) }
+.winner-result {
+    margin-bottom: 22px; font: italic 1000 clamp(42px, 11vw, 104px)/1 'Arial Black', system-ui, sans-serif; letter-spacing: -.04em; text-transform: uppercase;
+    color: #4df0bd; paint-order: stroke fill; -webkit-text-stroke: .13em #1d1230; filter: drop-shadow(0 7px 0 #1d1230);
+}
+.winner-result:empty { display: none }
+.winner-result:not(:empty) ~ .winner-photo { width: min(38vw, 25dvh, 230px) }
+.winner-result:not(:empty) ~ .winner-name { margin: 22px 0; font-size: min(var(--size), 52px); animation: none }
+.winner.is-lost { background: #1c0710e6 }
+.winner.is-lost .winner-rays { display: none }
+.winner.is-lost .winner-card { animation: winner-lost .7s ease-out }
+.winner.is-lost .winner-result { color: #ff5669 }
+.winner.is-lost .winner-text { color: #ffc2c8 }
+@keyframes winner-lost { 0% { transform: translateY(-70px); opacity: 0 } 45% { transform: none; opacity: 1 } 60%, 85% { transform: translateX(-12px) } 72% { transform: translateX(12px) } }
 .winner-photo { display: block; width: min(52vw, 40dvh, 340px); aspect-ratio: 1; margin: 0 auto; object-fit: cover; border: 6px solid #1d1230; border-radius: 34px; background: #fff4d6; box-shadow: 0 0 0 6px var(--color), 0 20px 50px #0009 }
+.winner-photo[hidden] { display: none }
 .winner-photo + .winner-name { margin: 26px 0 }
 .winner-text { margin-bottom: 24px; font-size: clamp(18px, 2.4vw, 28px); font-weight: 800; color: #6aefcc; text-shadow: 0 2px 8px #120a22; overflow-wrap: anywhere }
 .winner-text:empty { display: none }

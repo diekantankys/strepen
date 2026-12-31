@@ -30,6 +30,7 @@
 #race-message { font-size: 1.15rem; font-weight: 850 }
 #race-message:not(:empty) { margin-top: 10px }
 #race-message.won { color: #68efc7 }
+#race-message.lost { color: #ff8d98 }
 #race-message.pop { animation: message-pop .45s cubic-bezier(.2, 1.6, .4, 1) }
 .race-call {
     position: absolute; z-index: 2; top: 15%; left: 0; right: 0; padding: 0 12px; text-align: center; pointer-events: none;
@@ -38,6 +39,8 @@
 }
 .race-call.is-huge { font-size: clamp(90px, 24vw, 260px); top: 22% }
 .race-call.is-win { top: 10px }
+.race-call.is-won { color: #4df0bd }
+.race-call.is-lost { color: #ff6673 }
 /* With enough room the menu floats next to the racers, keep this query the same as in kratrace.js */
 @media (min-width: 900px), (min-width: 640px) and (orientation: landscape) {
     .race-panel {

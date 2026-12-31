@@ -2,7 +2,8 @@
     <link rel="stylesheet" href="/css/games.css?v={{ filemtime(public_path('css/games.css')) }}">
     <link rel="stylesheet" href="/css/wheel.css?v={{ filemtime(public_path('css/wheel.css')) }}">
     <div class="wheel-layout" wire:ignore.self data-spinning="@lang('wheel.spinning')" data-practice="@lang('wheel.practice_result')"
-        data-win="@lang('wheel.demo_win')" data-loss="@lang('wheel.demo_loss')">
+        data-win="@lang('wheel.demo_win')" data-loss="@lang('wheel.demo_loss')"
+        data-you-win="@lang('wheel.you_win')" data-you-lose="@lang('wheel.you_lose')" data-no-prize="@lang('wheel.no_prize')">
         <a class="tool wheel-back" href="{{ route('games.index') }}" aria-label="@lang('games.title')">
             <svg viewBox="0 0 24 24"><path d="M10 3 1 12l9 9 2-2-5.5-5.5H22v-3H6.5L12 5z"/></svg>
         </a>

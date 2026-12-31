@@ -303,6 +303,12 @@ class SpinTheWheelTest extends TestCase
         $this->assertDatabaseCount('transactions', 0);
     }
 
+    public function test_wheel_says_if_the_player_wins_or_loses(): void
+    {
+        $this->enable();
+        Livewire::test(SpinTheWheel::class)->assertSee([__('wheel.you_win'), __('wheel.you_lose')]);
+    }
+
     public function test_prizes_are_shown_with_the_photo_of_the_product(): void
     {
         $this->enable();

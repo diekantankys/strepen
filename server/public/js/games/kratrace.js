@@ -217,7 +217,7 @@
         delete stage.dataset.first;
         const result = panel.querySelector('#race-message');
         result.textContent = '';
-        result.classList.remove('won', 'pop');
+        result.classList.remove('won', 'lost', 'pop');
         panel.querySelector('#race-hint').hidden = true;
         panel.inert = true;
         camera = start();
@@ -254,7 +254,7 @@
         const winner = racers[current.winner];
         if (!reduced.matches) {
             mode('finished');
-            shout(texts.wins.replace(':racer', winner.name), 'is-win', 1700);
+            shout(current.won ? texts.you_win : texts.you_lose, current.won ? 'is-win is-won' : 'is-win is-lost', 1700);
             await wait(1500);
         }
         if (!stage.isConnected) return;
@@ -262,6 +262,8 @@
         await window.strepenWinner(stage.parentElement, {
             image: winner.image,
             color: winner.color,
+            result: current.won ? texts.you_win : texts.you_lose,
+            lost: !current.won,
             title: texts.wins.replace(':racer', winner.name),
             text: paid ? current.message : current.won ? texts.practice_result : texts.your_racer + ': ' + racers[current.pick].name,
         });
@@ -270,6 +272,7 @@
         result.textContent = current.message;
         result.classList.add('pop');
         result.classList.toggle('won', current.won);
+        result.classList.toggle('lost', !current.won);
         panel.querySelector('#race-hint').hidden = !current.won || current.practice;
         panel.inert = false;
         race = null;
@@ -282,8 +285,9 @@
         stage.dataset.first = first.index;
         shake = 26;
         excitement = 1.5;
-        cheer(2.6, .8);
-        [523, 659, 784, 1047].forEach((note, index) => tone(note, note, .32, .16, 'square', index * .12));
+        cheer(2.6, race.won ? .8 : .3);
+        if (race.won) [523, 659, 784, 1047].forEach((note, index) => tone(note, note, .32, .16, 'square', index * .12));
+        else [392, 370, 349, 294].forEach((note, index) => tone(note, note * .94, index === 3 ? .9 : .3, .14, 'sawtooth', index * .28));
         for (let i = 0; i < 40; i++) spark(first, choose(['#fff', '#ffdc47', first.color]), 420);
         if (race.won) {
             const box = canvas.getBoundingClientRect();

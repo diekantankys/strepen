@@ -68,6 +68,8 @@ return [
     'payment' => 'Spin the Wheel · 1 spin',
     'award' => 'Voucher won for :count × :product',
     'win' => 'You won :count × :product!',
+    'you_win' => 'You win!',
+    'you_lose' => 'You lose!',
     'continue' => 'Continue',
     'awards' => 'Vouchers won',
     'redeem' => 'Your voucher is used automatically when you order this product.',

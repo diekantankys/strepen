@@ -174,6 +174,12 @@ class KratraceTest extends TestCase
         $this->get(route('games.index'))->assertSee(__('race.description_free'));
     }
 
+    public function test_race_says_if_the_player_wins_or_loses(): void
+    {
+        $this->enable();
+        Livewire::test(Kratrace::class)->assertSee([__('wheel.you_win'), __('wheel.you_lose')]);
+    }
+
     public function test_racers_are_the_photos_of_the_products(): void
     {
         $this->enable();
