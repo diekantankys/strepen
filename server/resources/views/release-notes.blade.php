@@ -4,6 +4,20 @@
         <h1 class="title">@lang('release-notes.header')</h1>
 
         <div class="box content">
+            <h2 class="title is-4">Version 1.8.0</h2>
+            <p><i>Released at 2026-12-31 with <a href="https://github.com/diekantankys/strepen/commit/9714c5a2c57dec7f618b3c92ef9fe3e65c47bfa4" target="_blank" rel="noreferrer">this commit</a></i></p>
+            <ul>
+                <li>Add vouchers that pay for products, managers can give them on the new vouchers admin page</li>
+                <li>Add the Spin the Wheel and Kratrace games where vouchers can be won</li>
+                <li>Add the Kateralarm game</li>
+                <li>Add the Wheel of Names to pick somebody at random</li>
+                <li>Redesign Flappy Flügel and Kratje Hop</li>
+                <li>Remove the Wanted game</li>
+                <li>Improve the security and the logging of the server</li>
+            </ul>
+        </div>
+
+        <div class="box content">
             <h2 class="title is-4">Version 1.7.1</h2>
             <p><i>Released at 2026-12-30 with <a href="https://github.com/diekantankys/strepen/commit/6b2a10b47e9712c344c082757f45dbb0bdb93dd2" target="_blank" rel="noreferrer">this commit</a></i></p>
             <ul>
