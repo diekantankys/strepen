@@ -3,7 +3,7 @@
         <link rel="stylesheet" href="/css/{{ $style }}.css?v={{ filemtime(public_path('css/'.$style.'.css')) }}">
     @endforeach
     <div class="stage race-stage" wire:ignore.self data-race="idle"
-        data-texts="{{ json_encode(collect(['you', 'go', 'you_lead', 'leads', 'close', 'last', 'wins', 'practice_win', 'practice_loss', 'your_racer'])->mapWithKeys(fn ($key) => [$key => __('race.'.$key)])->put('practice_result', __('wheel.practice_result'))) }}">
+        data-texts="{{ json_encode(collect(['you', 'go', 'you_lead', 'leads', 'close', 'last', 'wins', 'practice_win', 'practice_loss', 'your_racer'])->mapWithKeys(fn ($key) => [$key => __('race.'.$key)])->merge(['practice_result' => __('wheel.practice_result'), 'you_win' => __('wheel.you_win'), 'you_lose' => __('wheel.you_lose')])) }}">
         <div wire:ignore>
             <canvas aria-hidden="true"></canvas>
             <div class="game-hud">

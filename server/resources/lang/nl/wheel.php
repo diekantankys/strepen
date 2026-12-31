@@ -68,6 +68,8 @@ return [
     'payment' => 'Spin the Wheel · 1 draai',
     'award' => 'Voucher gewonnen voor :count × :product',
     'win' => ':count × :product gewonnen!',
+    'you_win' => 'Jij wint!',
+    'you_lose' => 'Jij verliest!',
     'continue' => 'Verder',
     'awards' => 'Gewonnen vouchers',
     'redeem' => 'Je voucher wordt automatisch gebruikt als je dit product streept.',

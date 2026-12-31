@@ -87,13 +87,18 @@ window.strepenWinnerSize = function (name, largest) {
     return `clamp(30px, ${Math.min(15, 100 / length).toFixed(1)}vw, ${Math.max(46, Math.min(largest, 1050 / length)).toFixed()}px)`;
 };
 
-// Show what has won in large over the whole game, until it is closed or nobody does something
-window.strepenWinner = function (game, { image, color, title, text }) {
+// Show what has won in large over the whole game, until it is closed or nobody does something.
+// With a result it also says if the player has won or lost
+window.strepenWinner = function (game, { image, color, title, text, result = '', lost = false }) {
     const dialog = game.querySelector('.winner');
     const button = dialog.querySelector('button');
     const name = dialog.querySelector('.winner-name');
-    dialog.querySelector('.winner-photo').src = image;
+    const photo = dialog.querySelector('.winner-photo');
+    photo.hidden = !image;
+    if (image) photo.src = image;
     dialog.style.setProperty('--color', color);
+    dialog.classList.toggle('is-lost', lost);
+    dialog.querySelector('.winner-result').textContent = result;
     name.style.setProperty('--size', window.strepenWinnerSize(title, 88));
     name.textContent = title;
     dialog.querySelector('.winner-text').textContent = text;
@@ -113,7 +118,7 @@ window.strepenWinner = function (game, { image, color, title, text }) {
             // The button is the only thing to focus
             if (event.key === 'Tab') event.preventDefault();
         };
-        const timer = setTimeout(close, 8000);
+        const timer = setTimeout(close, lost ? 5000 : 8000);
         document.addEventListener('keydown', key);
         dialog.onclick = event => {
             if (event.target === button || !event.target.closest('.winner-card')) close();
