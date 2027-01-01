@@ -62,8 +62,8 @@ class VerifyApiKey
                     }
                 }
 
-                // Go to next middleware
-                return $next($request);
+                // Use the language of the authed user, like the website
+                return app(Language::class)->handle($request, $next);
             }, 'sanctum');
         }
 

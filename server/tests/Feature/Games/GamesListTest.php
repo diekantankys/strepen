@@ -35,12 +35,13 @@ class GamesListTest extends TestCase
 
     public function test_api_lists_the_games_with_their_tiles(): void
     {
-        $response = $this->withHeaders($this->apiHeaders(User::factory()->create()))->getJson(route('api.games.index'))
+        $user = User::factory()->create(['language' => User::LANGUAGE_DUTCH]);
+        $response = $this->withHeaders($this->apiHeaders($user))->getJson(route('api.games.index'))
             ->assertOk()
             ->assertJsonPath('data.0', [
                 'slug' => 'flappy-bird',
-                'name' => __('games.flappy_bird'),
-                'description' => __('games.flappy_bird_description'),
+                'name' => __('games.flappy_bird', [], 'nl'),
+                'description' => __('games.flappy_bird_description', [], 'nl'),
                 'gambling' => false,
                 'image' => asset('/images/games/flappy-bird-tile.webp'),
             ]);
@@ -48,6 +49,14 @@ class GamesListTest extends TestCase
         foreach ($response->json('data.*.slug') as $slug) {
             $this->assertFileExists(public_path('images/games/'.$slug.'-tile.webp'));
         }
+    }
+
+    public function test_api_lists_the_games_in_the_language_of_the_user(): void
+    {
+        $user = User::factory()->create(['language' => User::LANGUAGE_ENGLISH]);
+        $this->withHeaders($this->apiHeaders($user))->getJson(route('api.games.index'))
+            ->assertOk()
+            ->assertJsonPath('data.0.description', __('games.flappy_bird_description', [], 'en'));
     }
 
     public function test_api_lists_enabled_games_with_a_stake_as_gambling(): void
