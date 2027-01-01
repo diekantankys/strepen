@@ -4,6 +4,21 @@
         <h1 class="title">@lang('release-notes.header')</h1>
 
         <div class="box content">
+            <h2 class="title is-4">Version 1.8.2</h2>
+            <p><i>Released at 2027-01-01 with <a href="https://github.com/diekantankys/strepen/commit/b8bc99955e8ba030b3c9f46d200dcc1d830e9c57" target="_blank" rel="noreferrer">this commit</a></i></p>
+            <ul>
+                <li>Add the Finger Picker: everybody puts a finger on the screen and it picks who is chosen or makes teams</li>
+                <li>Play Flappy Flügel and Kratje Hop with two players side by side on a computer, with a ghost of the other player and the scores saved for both</li>
+                <li>Show the biggest gambling addicts and the luckiest guys on the leaderboards</li>
+                <li>Let the apps show new leaderboards without an update</li>
+                <li>Make the website faster with lighter game images and images that only load when you scroll to them</li>
+                <li>Make the website easier to use on phones with a user menu, compact cards, scrollable tables and readable charts in the dark theme</li>
+                <li>Show the games in the apps in your own language</li>
+                <li>Let the games in the Android app fill the whole screen, with the buttons out of the way of the camera</li>
+            </ul>
+        </div>
+
+        <div class="box content">
             <h2 class="title is-4">Version 1.8.1</h2>
             <p><i>Released at 2026-12-31 with <a href="https://github.com/diekantankys/strepen/commit/6835bb27d32c99aac50f6f2e47164e98f43abc44" target="_blank" rel="noreferrer">this commit</a></i></p>
             <ul>
