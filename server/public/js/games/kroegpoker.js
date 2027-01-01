@@ -40,7 +40,6 @@
 
     // Sound uses the same switch as the other games, it is off until somebody turns it on
     let audio;
-    let music = null;
     try {
         sound.ariaPressed = localStorage.getItem('arcade-sound') === 'on' ? 'true' : 'false';
     } catch { /* Storage can be disabled. */ }
@@ -49,9 +48,8 @@
         if (sound.ariaPressed !== 'true' || !window.AudioContext) return;
         audio ??= new AudioContext();
         if (audio.state === 'suspended') audio.resume();
-        startMusic();
     }
-    function tone(from, to, duration, volume = .1, type = 'triangle', delay = 0, output = audio?.destination) {
+    function tone(from, to, duration, volume = .1, type = 'triangle', delay = 0) {
         if (!playing()) return;
         const start = audio.currentTime + delay;
         const oscillator = audio.createOscillator();
@@ -62,11 +60,11 @@
         gain.gain.setValueAtTime(.0001, start);
         gain.gain.exponentialRampToValueAtTime(volume, start + .012);
         gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
-        oscillator.connect(gain).connect(output);
+        oscillator.connect(gain).connect(audio.destination);
         oscillator.start(start);
         oscillator.stop(start + duration + .02);
     }
-    function noise(duration, volume, frequency, delay = 0, output = audio?.destination) {
+    function noise(duration, volume, frequency, delay = 0) {
         if (!playing()) return;
         const start = audio.currentTime + delay;
         const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * duration), audio.sampleRate);
@@ -79,7 +77,7 @@
         filter.type = 'bandpass';
         filter.frequency.value = frequency;
         gain.gain.value = volume;
-        source.connect(filter).connect(gain).connect(output);
+        source.connect(filter).connect(gain).connect(audio.destination);
         source.start(start);
     }
     const swish = () => noise(.09, .35, 2400);
@@ -89,69 +87,12 @@
     const wah = () => [392, 370, 349, 294].forEach((note, i) => tone(note, note * .97, i == 3 ? .6 : .22, .09, 'sawtooth', i * .24));
     const chime = () => [659, 784].forEach((note, i) => tone(note, note, .3, .08, 'triangle', i * .15));
 
-    // An own swing tune in C: walking bass, chord stabs, a little melody, hi-hats and a soft kick
-    const NAMES = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
-    const hertz = name => {
-        const [, note, octave] = name.match(/^([A-G]#?)(\d)$/);
-        return 440 * 2 ** ((12 * (Number(octave) + 1) + NAMES[note] - 69) / 12);
-    };
-    const CHORDS = [
-        ['C3', 'E3', 'G3', 'A3'], ['A2', 'C3', 'E3', 'G3'], ['D3', 'F3', 'A3', 'C4'], ['G2', 'B2', 'D3', 'F3'],
-        ['C3', 'E3', 'G3', 'A3'], ['A2', 'C#3', 'E3', 'G3'], ['D3', 'F3', 'A3', 'C4'], ['G2', 'B2', 'D3', 'F3'],
-    ];
-    const MELODY = [
-        'E5 - G5 A5 - G5 E5 -', 'C5 - - . A4 C5 E5 -', 'F5 - E5 D5 - C5 A4 -', 'B4 - D5 G5 - - . .',
-        'E5 G5 C6 - B5 A5 G5 -', 'A5 - G5 E5 - C#5 E5 -', 'F5 - A5 - G5 F5 D5 -', 'G5 - F5 D5 B4 - G4 .',
-    ].map(bar => bar.split(' '));
-    const BEAT = 60 / 138;
-    const swing = (start, slot) => start + floor(slot / 2) * BEAT + (slot % 2 ? BEAT * 2 / 3 : 0);
-    function playBar(bar, start) {
-        const at = time => Math.max(0, time - audio.currentTime);
-        const chord = CHORDS[bar];
-        const next = hertz(CHORDS[(bar + 1) % CHORDS.length][0]);
-        const bass = [hertz(chord[0]), hertz(chord[1]), hertz(chord[2]), next * 2 ** (-1 / 12)];
-        bass.forEach((note, beat) => tone(note / 2, note / 2, BEAT * .9, .16, 'triangle', at(start + beat * BEAT), music));
-        for (const beat of [1, 3]) chord.forEach(note => tone(hertz(note) * 2, hertz(note) * 2, .16, .022, 'square', at(swing(start, beat * 2 + 1)), music));
-        for (let slot = 0; slot < 8; slot++) noise(.03, slot % 2 ? .08 : .14, 8000, at(swing(start, slot)), music);
-        for (const beat of [0, 2]) tone(130, 45, .18, .22, 'sine', at(start + beat * BEAT), music);
-        MELODY[bar].forEach((note, slot) => {
-            if (note === '-' || note === '.') return;
-            let length = 1;
-            while (MELODY[bar][slot + length] === '-') length++;
-            const from = swing(start, slot);
-            tone(hertz(note), hertz(note), Math.max(.12, swing(start, slot + length) - from) * .95, .04, 'square', at(from), music);
-        });
-    }
-    let schedule = null;
-    function startMusic() {
-        if (music || !playing()) return;
-        music = audio.createGain();
-        music.gain.value = .55;
-        music.connect(audio.destination);
-        let bar = 0;
-        let time = audio.currentTime + .15;
-        const plan = () => {
-            if (!stage.isConnected) return stop();
-            while (time < audio.currentTime + .8) {
-                playBar(bar++ % CHORDS.length, time);
-                time += BEAT * 4;
-            }
-        };
-        plan();
-        schedule = setInterval(plan, 200);
-    }
-    function stopMusic() {
-        clearInterval(schedule);
-        if (music) music.gain.setTargetAtTime(0, audio.currentTime, .05);
-        music = null;
-    }
     sound.onclick = () => {
         sound.ariaPressed = String(sound.ariaPressed !== 'true');
         try {
             localStorage.setItem('arcade-sound', sound.ariaPressed === 'true' ? 'on' : 'off');
         } catch { /* The switch still works for this page. */ }
-        if (sound.ariaPressed === 'true') unlockAudio();
-        else stopMusic();
+        unlockAudio();
         tone(440, 880, .12);
         sound.blur();
     };
@@ -414,7 +355,6 @@
     window.addEventListener('poker-dealt', dealt);
     window.addEventListener('poker-shown', shownEvent);
     function stop() {
-        stopMusic();
         panelSize.disconnect();
         table?.dispose();
         audio?.close();
