@@ -1,6 +1,6 @@
 Strepen, Dutch for keeping a tally, is the app for the bar tally system of your scouting group. Stripe your drinks and snacks with a few taps, keep an eye on your balance and stay up to date with the news of your group.
 
-Version 2.0 is a completely rebuilt app, with a new, faster and more modern design.
+And when it's quiet at the bar, play free minigames together and try to beat the high scores of your friends.
 
 Features:
 - Stripe products with the amount of each product, and see your own thanks gif afterwards
@@ -8,6 +8,7 @@ Features:
 - See your stripe history with every product you had
 - Your balance and a chart of your balance history with stats
 - The leaderboards with live stats of the bar evening, when your group has them turned on
+- Free minigames with monthly high scores: fly between the bottles, hop across the canal with your crate, sort the beer from the wine and more
 - Notifications for new posts, deposits, your stripes and a low balance, also as push notifications if you like
 - Change your details, password, avatar and thanks gif, with a gif search
 - Choose the Strepen server of your group when you log in

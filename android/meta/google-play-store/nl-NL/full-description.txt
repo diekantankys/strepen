@@ -1,6 +1,6 @@
 Strepen is de app voor het streepsysteem van je scoutinggroep. Streep je drankjes en snacks met een paar tikken, houd je saldo in de gaten en blijf op de hoogte van het nieuws van je groep.
 
-Versie 2.0 is een volledig vernieuwde app, met een nieuw, sneller en moderner ontwerp.
+En is het even rustig aan de bar? Speel samen gratis minigames en probeer de highscores van je vrienden te verslaan.
 
 Functies:
 - Streep producten met het aantal per product, en zie daarna je eigen bedank-gif
@@ -8,6 +8,7 @@ Functies:
 - Bekijk je streepgeschiedenis met elk product dat je hebt gehad
 - Je saldo en een grafiek van je saldoverloop met statistieken
 - De ranglijsten met live statistieken van de baravond, als je groep ze aan heeft staan
+- Gratis minigames met highscores per maand: vlieg tussen de flessen door, spring met je kratje de gracht over, sorteer het bier en de wijn en meer
 - Meldingen voor nieuwe berichten, stortingen, je strepen en een laag saldo, ook als pushmelding als je dat wilt
 - Pas je gegevens, wachtwoord, avatar en bedank-gif aan, met een zoekfunctie voor gifs
 - Kies bij het inloggen de Strepen server van je groep
