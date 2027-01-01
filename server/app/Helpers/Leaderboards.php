@@ -114,11 +114,23 @@ class Leaderboards
                 ->each(fn ($user) => $user->change = $changeDate != null ? (int) ($changes[$user->id] ?? 0) : null);
         }
 
+        // Money boards of the range, with the change of the last period
+        $moneyBoard = function (Collection $totals, callable $perUser) use ($users, $amountUsers, $changeDate) {
+            $changes = $changeDate != null ? $perUser($changeDate) : collect();
+
+            return self::rank($users, $amountUsers, fn ($user) => round($totals[$user->id] ?? 0, 2), 'spending')
+                ->each(fn ($user) => $user->change = $changeDate != null ? round($changes[$user->id] ?? 0, 2) : null);
+        };
+
         // Best spenders
         $spendings = self::spendingsPerUser($startDate);
-        $spendingChanges = $changeDate != null ? self::spendingsPerUser($changeDate) : collect();
-        $bestSpenders = self::rank($users, $amountUsers, fn ($user) => round($spendings[$user->id] ?? 0, 2), 'spending')
-            ->each(fn ($user) => $user->change = $changeDate != null ? round($spendingChanges[$user->id] ?? 0, 2) : null);
+        $bestSpenders = $moneyBoard($spendings, self::spendingsPerUser(...));
+
+        // The biggest gamblers stake the most money in the games, the luckiest players win the most prize value with them
+        $gamblingBoard = fn (int $type, string $column) => $moneyBoard(self::gamblingPerUser($type, $column, $startDate),
+            fn ($since) => self::gamblingPerUser($type, $column, $since))->filter(fn ($user) => $user->spending > 0)->values();
+        $biggestGamblers = $gamblingBoard(Transaction::TYPE_PAYMENT, 'price');
+        $luckiest = $gamblingBoard(Transaction::TYPE_VOUCHER, 'prize_cost_cents / 100.0');
 
         // Best and worst balances
         $balanceChanges = $changeDate != null ? self::balanceChangesPerUser($changeDate) : collect();
@@ -142,6 +154,8 @@ class Leaderboards
             'best_soda' => $boards['soda'],
             'best_snacks' => $boards['snacks'],
             'best_spenders' => $bestSpenders,
+            'biggest_gamblers' => $biggestGamblers,
+            'luckiest' => $luckiest,
             'best_balance' => $bestBalance,
             'worst_balance' => $worstBalance,
             'totals' => $totals,
@@ -186,6 +200,21 @@ class Leaderboards
                 ->orWhere(fn ($query) => $query->where('type', Transaction::TYPE_PAYMENT)->where('price', '>', 0)))
             ->groupBy('user_id')
             ->selectRaw('user_id, SUM(price) AS total')
+            ->pluck('total', 'user_id')
+            ->map(fn ($total) => (float) $total)
+            ->filter(fn ($total) => $total > 0);
+    }
+
+    // The stakes or the prize value of the game rounds, the column is never user input
+    private static function gamblingPerUser(int $type, string $column, $since): Collection
+    {
+        return DB::table('transactions')
+            ->whereNull('deleted_at')
+            ->whereNotNull('game_id')
+            ->where('type', $type)
+            ->where('created_at', '>=', $since)
+            ->groupBy('user_id')
+            ->selectRaw('user_id, SUM('.$column.') AS total')
             ->pluck('total', 'user_id')
             ->map(fn ($total) => (float) $total)
             ->filter(fn ($total) => $total > 0);

@@ -41,6 +41,8 @@ class ApiLeaderboardsAndBalanceTest extends TestCase
             ->assertJsonPath('best_beer.0.user.id', $bigDrinker->id)
             ->assertJsonPath('best_beer.0.amount', 4)
             ->assertJsonPath('best_spenders.0.spending', 6)
+            // The gambling boards stay on the website, the apps in the stores show no gambling
+            ->assertJsonMissingPath('biggest_gamblers')->assertJsonMissingPath('luckiest')
             ->assertJsonPath('live.beer.amount', 4)
             ->assertJsonPath('live_best_spenders.0.beer', 4)
             ->assertJsonPath('totals.beer', 4)
