@@ -126,31 +126,33 @@
                     @endif
 
                     @if ($creatingDepositTab == 'multiple')
-                        <table class="table is-fullwidth">
-                            <thead>
-                                <tr>
-                                    <th>@lang('admin/transactions.crud.name')</th>
-                                    <th>@lang('admin/transactions.crud.amount')</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($users as $index => $user)
+                        <div class="table-container">
+                            <table class="table is-fullwidth">
+                                <thead>
                                     <tr>
-                                        <td style="vertical-align: middle;">
-                                            <div class="image is-small is-round is-inline" style="background-image: url(/storage/avatars/{{ $user->avatar ?? App\Models\Setting::get('default_user_avatar') }});"></div>
-                                            <label for="user-amount-{{ $index }}">{{ $user->name }}</label>
-                                        </td>
-                                        <td>
-                                            <div class="control has-icons-left">
-                                                <input class="input @error('transaction.price') is-danger @enderror" type="number" step="0.01" id="user-amount-{{ $index }}"
-                                                    wire:model="userAmounts.{{ $index }}">
-                                                <span class="icon is-small is-left">{{ App\Models\Setting::get('currency_symbol') }}</span>
-                                            </div>
-                                        </td>
+                                        <th>@lang('admin/transactions.crud.name')</th>
+                                        <th>@lang('admin/transactions.crud.amount')</th>
                                     </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    @foreach ($users as $index => $user)
+                                        <tr>
+                                            <td style="vertical-align: middle;">
+                                                <div class="image is-small is-round is-inline" style="background-image: url(/storage/avatars/{{ $user->avatar ?? App\Models\Setting::get('default_user_avatar') }});"></div>
+                                                <label for="user-amount-{{ $index }}">{{ $user->name }}</label>
+                                            </td>
+                                            <td>
+                                                <div class="control has-icons-left">
+                                                    <input class="input @error('transaction.price') is-danger @enderror" type="number" step="0.01" id="user-amount-{{ $index }}"
+                                                        wire:model="userAmounts.{{ $index }}">
+                                                    <span class="icon is-small is-left">{{ App\Models\Setting::get('currency_symbol') }}</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
                     @endif
 
                     <div class="field">
@@ -215,31 +217,33 @@
                     @endif
 
                     @if ($creatingPaymentTab == 'multiple')
-                        <table class="table is-fullwidth">
-                            <thead>
-                                <tr>
-                                    <th>@lang('admin/transactions.crud.name')</th>
-                                    <th>@lang('admin/transactions.crud.amount')</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($users as $index => $user)
+                        <div class="table-container">
+                            <table class="table is-fullwidth">
+                                <thead>
                                     <tr>
-                                        <td style="vertical-align: middle;">
-                                            <div class="image is-small is-round is-inline" style="background-image: url(/storage/avatars/{{ $user->avatar ?? App\Models\Setting::get('default_user_avatar') }});"></div>
-                                            <label for="user-amount-{{ $index }}">{{ $user->name }}</label>
-                                        </td>
-                                        <td>
-                                            <div class="control has-icons-left">
-                                                <input class="input @error('transaction.price') is-danger @enderror" type="number" step="0.01" id="user-amount-{{ $index }}"
-                                                    wire:model="userAmounts.{{ $index }}">
-                                                <span class="icon is-small is-left">{{ App\Models\Setting::get('currency_symbol') }}</span>
-                                            </div>
-                                        </td>
+                                        <th>@lang('admin/transactions.crud.name')</th>
+                                        <th>@lang('admin/transactions.crud.amount')</th>
                                     </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    @foreach ($users as $index => $user)
+                                        <tr>
+                                            <td style="vertical-align: middle;">
+                                                <div class="image is-small is-round is-inline" style="background-image: url(/storage/avatars/{{ $user->avatar ?? App\Models\Setting::get('default_user_avatar') }});"></div>
+                                                <label for="user-amount-{{ $index }}">{{ $user->name }}</label>
+                                            </td>
+                                            <td>
+                                                <div class="control has-icons-left">
+                                                    <input class="input @error('transaction.price') is-danger @enderror" type="number" step="0.01" id="user-amount-{{ $index }}"
+                                                        wire:model="userAmounts.{{ $index }}">
+                                                    <span class="icon is-small is-left">{{ App\Models\Setting::get('currency_symbol') }}</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
                     @endif
 
                     <div class="field">

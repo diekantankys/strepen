@@ -131,35 +131,39 @@
                 <p class="heading">{{ $text('pot') }}</p>
                 <p class="title is-2 mb-2"><x-money-format :money="$totals['pot'] / 100" /></p>
                 <p class="mb-4">{{ $text('rounds', $totals) }}</p>
-                <table class="table is-fullwidth">
-                    @foreach (['revenue', 'costs'] as $metric)
-                        <tr>
-                            <td>{{ $text($metric) }}</td>
-                            <td class="has-text-right"><x-money-format :money="$totals[$metric] / 100" /></td>
-                        </tr>
-                    @endforeach
-                </table>
+                <div class="table-container">
+                    <table class="table is-fullwidth">
+                        @foreach (['revenue', 'costs'] as $metric)
+                            <tr>
+                                <td>{{ $text($metric) }}</td>
+                                <td class="has-text-right"><x-money-format :money="$totals[$metric] / 100" /></td>
+                            </tr>
+                        @endforeach
+                    </table>
+                </div>
                 <p>{{ $text('accounting') }}</p>
                 @if (! $freeOnly && $costs->isNotEmpty() && is_numeric($price) && is_numeric($maxDeficit))
                     @php($cost = $costs->max('cost'))
                     @php($after = $totals['pot'] + round($price * 100) - $cost)
                     <hr>
-                    <table class="table is-fullwidth">
-                        <tr>
-                            <th>{{ $text('prizes') }}</th>
-                            <th class="has-text-right">{{ $text('odds') }}</th>
-                            <th class="has-text-right">{{ $text('value') }}</th>
-                            <th class="has-text-right">{{ $text('average') }}</th>
-                        </tr>
-                        @foreach ($costs as $prize)
+                    <div class="table-container">
+                        <table class="table is-fullwidth">
                             <tr>
-                                <td>{{ $prize['name'] }}</td>
-                                <td class="has-text-right">{{ $prize['percent'] }}%</td>
-                                <td class="has-text-right"><x-money-format :money="$prize['cost'] / 100" /></td>
-                                <td class="has-text-right"><x-money-format :money="$prize['average'] / 100" /></td>
+                                <th>{{ $text('prizes') }}</th>
+                                <th class="has-text-right">{{ $text('odds') }}</th>
+                                <th class="has-text-right">{{ $text('value') }}</th>
+                                <th class="has-text-right">{{ $text('average') }}</th>
                             </tr>
-                        @endforeach
-                    </table>
+                            @foreach ($costs as $prize)
+                                <tr>
+                                    <td>{{ $prize['name'] }}</td>
+                                    <td class="has-text-right">{{ $prize['percent'] }}%</td>
+                                    <td class="has-text-right"><x-money-format :money="$prize['cost'] / 100" /></td>
+                                    <td class="has-text-right"><x-money-format :money="$prize['average'] / 100" /></td>
+                                </tr>
+                            @endforeach
+                        </table>
+                    </div>
                     <p>{{ $text('after_win') }} · <x-money-format :money="$after / 100" /></p>
                     @if ($after < -round($maxDeficit * 100))
                         <p class="notification is-warning is-light mt-3">
@@ -176,32 +180,34 @@
         <h2 class="title is-4">{{ $text('transactions') }}</h2>
         @if ($rounds->isNotEmpty())
             <div class="table-container">
-                <table class="table is-fullwidth">
-                    <thead>
-                        <tr>
-                            <th>{{ $text('date') }}</th>
-                            <th>{{ $text('player') }}</th>
-                            <th>{{ $text('result') }}</th>
-                            <th class="has-text-right">{{ $text('paid') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($rounds as $round)
-                            <tr wire:key="round-{{ $round->id }}">
-                                <td><a href="{{ route('admin.transactions.crud', ['query' => $round->created_at->format('Y-m-d H:i:s'), 'user_id' => $round->user_id]) }}" wire:navigate>{{ $round->created_at->format('Y-m-d H:i') }}</a></td>
-                                <td>{{ $round->user->name }}</td>
-                                <td>
-                                    @if ($awards->has($round->purchase_id))
-                                        <span class="has-text-success">{{ $awards[$round->purchase_id]->name }}</span>
-                                    @else
-                                        <span class="has-text-grey">{{ $text('no_prize') }}</span>
-                                    @endif
-                                </td>
-                                <td class="has-text-right"><x-money-format :money="$round->price" /></td>
+                <div class="table-container">
+                    <table class="table is-fullwidth">
+                        <thead>
+                            <tr>
+                                <th>{{ $text('date') }}</th>
+                                <th>{{ $text('player') }}</th>
+                                <th>{{ $text('result') }}</th>
+                                <th class="has-text-right">{{ $text('paid') }}</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach ($rounds as $round)
+                                <tr wire:key="round-{{ $round->id }}">
+                                    <td><a href="{{ route('admin.transactions.crud', ['query' => $round->created_at->format('Y-m-d H:i:s'), 'user_id' => $round->user_id]) }}" wire:navigate>{{ $round->created_at->format('Y-m-d H:i') }}</a></td>
+                                    <td>{{ $round->user->name }}</td>
+                                    <td>
+                                        @if ($awards->has($round->purchase_id))
+                                            <span class="has-text-success">{{ $awards[$round->purchase_id]->name }}</span>
+                                        @else
+                                            <span class="has-text-grey">{{ $text('no_prize') }}</span>
+                                        @endif
+                                    </td>
+                                    <td class="has-text-right"><x-money-format :money="$round->price" /></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
             {{ $rounds->links() }}
         @else

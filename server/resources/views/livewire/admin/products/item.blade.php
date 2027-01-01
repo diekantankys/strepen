@@ -1,4 +1,4 @@
-<div class="column is-one-quarter">
+<div class="column is-half-mobile is-one-third-tablet is-one-quarter-desktop">
     <div class="card">
         <div class="card-image">
             <div class="image is-square" style="background-image: url(/storage/products/{{ $product->image ?? App\Models\Setting::get('default_product_image') }});"></div>

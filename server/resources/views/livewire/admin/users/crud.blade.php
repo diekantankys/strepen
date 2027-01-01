@@ -37,7 +37,7 @@
     @if ($users->count() > 0)
         {{ $users->links() }}
 
-        <div class="columns is-multiline">
+        <div class="columns is-mobile is-multiline">
             @foreach ($users as $user)
                 <livewire:admin.users.item :user="$user" wire:key="user-{{ $user->id }}" />
             @endforeach

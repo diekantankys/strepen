@@ -13,11 +13,26 @@ window.initializeStrepenNavbar = () => {
     });
 };
 
+// Give the charts the text and border colors of the Bulma theme, so they are readable in dark mode
+window.initializeStrepenCharts = () => {
+    if (window.Chart == null) {
+        return;
+    }
+
+    const style = getComputedStyle(document.documentElement);
+    window.Chart.defaults.color = style.getPropertyValue('--bulma-text-weak');
+    window.Chart.defaults.borderColor = style.getPropertyValue('--bulma-border-weak');
+};
+
 window.initializeStrepenNavbar();
+window.initializeStrepenCharts();
 
 if (window.strepenNavbarNavigateListenerAdded !== true) {
     window.strepenNavbarNavigateListenerAdded = true;
-    document.addEventListener('livewire:navigated', window.initializeStrepenNavbar);
+    document.addEventListener('livewire:navigated', () => {
+        window.initializeStrepenNavbar();
+        window.initializeStrepenCharts();
+    });
 }
 
 window.strepenChooserComponent = input => {

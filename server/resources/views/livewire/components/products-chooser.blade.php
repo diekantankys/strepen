@@ -15,13 +15,13 @@
             </div>
         @endif
 
-        <div class="columns is-multiline">
+        <div class="columns is-mobile is-multiline">
             @foreach ($filteredProducts as $product)
                 @php
                     $selectedProduct = $selectedProducts->firstWhere('product_id', $product->id);
                 @endphp
 
-                <div class="column is-half-tablet is-one-third-desktop is-one-quarter-widescreen" wire:key="columns-{{ $product->id }}">
+                <div class="column is-half-mobile is-one-third-tablet is-one-quarter-desktop" wire:key="columns-{{ $product->id }}">
                     <div class="card">
                         <div class="card-image">
                             <div class="image is-square" style="background-image: url(/storage/products/{{ $product->image ?? App\Models\Setting::get('default_product_image') }});"></div>
@@ -39,23 +39,17 @@
                         </div>
 
                         <div class="card-content content">
-                            <h4 class="mb-3" style="font-weight: 600;">
-                                {{ $product->name }}
-                                <span style="float: right;"><x-money-format :money="$product->price" :isBold="false" /></span>
+                            <h4 class="product-header mb-3">
+                                <span class="ellipsis">{{ $product->name }}</span>
+                                <x-money-format :money="$product->price" :isBold="false" />
                             </h4>
 
                             <p class="mb-4 ellipsis"><i>{{ $product->description ?? __('admin/products.item.no_description') }}</i></p>
 
-                            <div class="columns is-mobile">
-                                <div class="column">
-                                    <button type="button" class="button is-link is-fullwidth" wire:click="decrementProductAmount({{ $product->id }})">-</button>
-                                </div>
-                                <div class="column" style="display: flex; align-items: center; justify-content: center;">
-                                    <h3 class="m-0">{{ $selectedProduct != null ? $selectedProduct['amount'] : 0 }}</h3>
-                                </div>
-                                <div class="column">
-                                    <button type="button" class="button is-link is-fullwidth" wire:click="incrementProductAmount({{ $product->id }})">+</button>
-                                </div>
+                            <div class="product-amount">
+                                <button type="button" class="button is-link" wire:click="decrementProductAmount({{ $product->id }})">-</button>
+                                <h3 class="m-0">{{ $selectedProduct != null ? $selectedProduct['amount'] : 0 }}</h3>
+                                <button type="button" class="button is-link" wire:click="incrementProductAmount({{ $product->id }})">+</button>
                             </div>
                         </div>
                     </div>

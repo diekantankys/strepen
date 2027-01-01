@@ -1,4 +1,4 @@
-<div class="column is-one-quarter">
+<div class="column is-half-mobile is-one-third-tablet is-one-quarter-desktop">
     <div class="card">
         <div class="card-image">
             <div class="image is-square" style="background-image: url(/storage/avatars/{{ $user->avatar ?? App\Models\Setting::get('default_user_avatar') }});"></div>

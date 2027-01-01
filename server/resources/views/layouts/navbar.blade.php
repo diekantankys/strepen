@@ -76,24 +76,25 @@
 
                         <livewire:components.notifications />
 
-                        <a @class(['navbar-item', 'is-active' => Route::is('balance')]) data-navbar-balance href="{{ route('balance') }}" style="display: flex; align-items: center;" wire:navigate>
-                            <div class="image is-medium is-round" style="background-image: url(/storage/avatars/{{ Auth::user()->avatar ?? App\Models\Setting::get('default_user_avatar') }});"></div>
-                            <span class="mr-3">{{ Auth::user()->name }}</span>
-                            <x-money-format :money="Auth::user()->balance" />
-                        </a>
-
-                        <div class="navbar-item">
-                            <div class="buttons">
+                        <div class="navbar-item has-dropdown is-hoverable">
+                            <a @class(['navbar-link', 'is-arrowless', 'is-flex', 'is-align-items-center', 'is-active' => Route::is('balance') || Route::is('settings')]) data-navbar-balance href="{{ route('balance') }}" wire:navigate>
+                                <div class="image is-medium is-round" style="background-image: url(/storage/avatars/{{ Auth::user()->avatar ?? App\Models\Setting::get('default_user_avatar') }});"></div>
+                                <span class="mr-3">{{ Auth::user()->name }}</span>
+                                <x-money-format :money="Auth::user()->balance" />
+                            </a>
+                            <div class="navbar-dropdown is-right">
+                                <a @class(['navbar-item', 'is-active' => Route::is('balance')]) href="{{ route('balance') }}" wire:navigate>@lang('layout.navbar.balance')</a>
+                                <a @class(['navbar-item', 'is-active' => Route::is('settings')]) href="{{ route('settings') }}" wire:navigate>@lang('layout.navbar.settings')</a>
                                 @if (Auth::user()->manager || in_array(Request::ip(), array_map('trim', explode(',', App\Models\Setting::get('kiosk_ip_whitelist')))))
                                     <form method="POST" action="{{ route('admin.kiosk') }}">
                                         @csrf
-                                        <button type="submit" class="button">@lang('layout.navbar.admin_kiosk')</button>
+                                        <button type="submit" class="navbar-item">@lang('layout.navbar.admin_kiosk')</button>
                                     </form>
                                 @endif
-                                <a class="button is-link" href="{{ route('settings') }}" wire:navigate>@lang('layout.navbar.settings')</a>
+                                <hr class="navbar-divider">
                                 <form method="POST" action="{{ route('auth.logout') }}">
                                     @csrf
-                                    <button type="submit" class="button">@lang('layout.navbar.logout')</button>
+                                    <button type="submit" class="navbar-item has-text-danger">@lang('layout.navbar.logout')</button>
                                 </form>
                             </div>
                         </div>

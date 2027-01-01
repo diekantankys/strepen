@@ -6,11 +6,19 @@
 path {fill:currentColor}
 pre{white-space:pre-wrap}
 .ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowrap{white-space:nowrap}
+
+/* Keep the footer at the bottom of short pages */
+body{display:flex;flex-direction:column;min-height:calc(100vh - var(--bulma-navbar-height))}
+body>.section{flex:1}
 
 .navbar {background-color:hsl(221, 14%, 96%)}
 .navbar .is-active {background-color:rgba(0, 0, 0, 0.1)}
 html.theme-dark .navbar {background-color: hsl(221, 14%, 14%)}
 html.theme-dark .navbar .is-active {background-color:rgba(255, 255, 255, 0.05)}
+/* Form buttons in the navbar dropdowns look and hover like the links */
+form>button.navbar-item{width:100%;border:0;font:inherit;text-align:start;justify-content:flex-start;cursor:pointer;background-color:hsla(var(--bulma-navbar-h),var(--bulma-navbar-s),calc(var(--bulma-navbar-item-background-l) + var(--bulma-navbar-item-background-l-delta)),var(--bulma-navbar-item-background-a))}
+form>button.navbar-item:hover,form>button.navbar-item:focus{--bulma-navbar-item-background-l-delta:var(--bulma-navbar-item-hover-background-l-delta);--bulma-navbar-item-background-a:1}
 @media (prefers-color-scheme: dark) {
     html:not(.theme-light) .navbar {background-color: hsl(221, 14%, 14%)}
     html:not(.theme-light) .navbar .is-active {background-color:rgba(255, 255, 255, 0.05)}
@@ -19,6 +27,16 @@ html.theme-dark .navbar .is-active {background-color:rgba(255, 255, 255, 0.05)}
 .column>.box:not(.not-fullheight){height:100%}
 .column>.card{display:flex;flex-direction:column;height:100%;margin-bottom:0;overflow:hidden}
 .column>.card>.card-content{flex:1;margin-bottom:0}
+.card-footer{flex-wrap:wrap}
+.product-amount{display:flex;align-items:center;gap:.5rem}
+.product-amount>.button{flex:1;min-width:0}
+.product-amount>h3{min-width:2rem;text-align:center}
+.product-header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 .5rem;font-weight:600}
+@media (max-width: 768px) {
+    .columns.is-mobile>.column.is-half-mobile>.card>.card-content{padding:.75rem}
+    .columns.is-mobile>.column.is-half-mobile .card-footer-item{padding:.5rem}
+}
+.card-footer-item{flex-basis:auto;white-space:nowrap}
 
 .image{background-size:cover;background-position:center center}
 .image.is-square{padding-top:100%}

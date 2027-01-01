@@ -65,24 +65,26 @@
             <div class="box">
                 <h2 class="title is-4 has-text-centered">@lang('leaderboards.live_stats')</h2>
 
-                <table class="table is-fullwidth">
-                    <thead>
-                        <tr>
-                            <th>@lang('leaderboards.product')</th>
-                            <th>@lang('leaderboards.amount')</th>
-                            <th>@lang('leaderboards.per_hour')</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (['beer', 'soda', 'snacks'] as $product)
+                <div class="table-container">
+                    <table class="table is-fullwidth">
+                        <thead>
                             <tr>
-                                <td><strong>@lang('leaderboards.'.$product)</strong></td>
-                                <td><x-amount-format :amount="$live[$product]['amount']" /></td>
-                                <td><x-amount-format :amount="$live[$product]['per_hour']" isPerHour /></td>
+                                <th>@lang('leaderboards.product')</th>
+                                <th>@lang('leaderboards.amount')</th>
+                                <th>@lang('leaderboards.per_hour')</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach (['beer', 'soda', 'snacks'] as $product)
+                                <tr>
+                                    <td><strong>@lang('leaderboards.'.$product)</strong></td>
+                                    <td><x-amount-format :amount="$live[$product]['amount']" /></td>
+                                    <td><x-amount-format :amount="$live[$product]['per_hour']" isPerHour /></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
 
                 <div style="font-size: 1.25rem;">
                     <p>@lang("leaderboards.total_spend"): <x-money-format :money="$live['total_spend']" /></p>
@@ -97,33 +99,35 @@
                 <h2 class="title is-4 has-text-centered">@lang('leaderboards.live_best_spenders')</h2>
 
                 @if (count($leaderboards['live_best_spenders']) > 0)
-                    <table class="table is-fullwidth">
-                        <thead>
-                            <tr>
-                                <th class="medal-column">#</th>
-                                <th>@lang('leaderboards.name')</th>
-                                <th>@lang('leaderboards.beer')</th>
-                                <th>@lang('leaderboards.soda')</th>
-                                <th>@lang('leaderboards.snacks')</th>
-                                <th style="width: {{ $valueWidth }};">@lang('leaderboards.cost')</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($leaderboards['live_best_spenders'] as $index => $user)
+                    <div class="table-container">
+                        <table class="table is-fullwidth">
+                            <thead>
                                 <tr>
-                                    <td><x-index-medal :index="$index" /></td>
-                                    <td style="vertical-align: middle;">
-                                        <div class="image is-small is-round is-inline" style="background-image: url(/storage/avatars/{{ $user->avatar ?? App\Models\Setting::get('default_user_avatar') }});"></div>
-                                        {{ $user->name }}
-                                    </td>
-                                    <td><x-amount-format :amount="$user->beer" /></td>
-                                    <td><x-amount-format :amount="$user->soda" /></td>
-                                    <td><x-amount-format :amount="$user->snacks" /></td>
-                                    <td><x-money-format :money="$user->spending" /></td>
+                                    <th class="medal-column">#</th>
+                                    <th>@lang('leaderboards.name')</th>
+                                    <th>@lang('leaderboards.beer')</th>
+                                    <th>@lang('leaderboards.soda')</th>
+                                    <th>@lang('leaderboards.snacks')</th>
+                                    <th style="width: {{ $valueWidth }};">@lang('leaderboards.cost')</th>
                                 </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                @foreach ($leaderboards['live_best_spenders'] as $index => $user)
+                                    <tr>
+                                        <td><x-index-medal :index="$index" /></td>
+                                        <td style="vertical-align: middle;">
+                                            <div class="image is-small is-round is-inline" style="background-image: url(/storage/avatars/{{ $user->avatar ?? App\Models\Setting::get('default_user_avatar') }});"></div>
+                                            {{ $user->name }}
+                                        </td>
+                                        <td><x-amount-format :amount="$user->beer" /></td>
+                                        <td><x-amount-format :amount="$user->soda" /></td>
+                                        <td><x-amount-format :amount="$user->snacks" /></td>
+                                        <td><x-money-format :money="$user->spending" /></td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
                 @else
                     <p class="has-text-centered"><i>@lang('leaderboards.live_best_spenders_none')</i></p>
                 @endif
@@ -137,39 +141,41 @@
                 <div class="box">
                     <h2 class="title is-4 has-text-centered">@lang('leaderboards.'.$board['header'])</h2>
 
-                    <table class="table is-fullwidth">
-                        <thead>
-                            <tr>
-                                <th class="medal-column">#</th>
-                                <th>@lang('leaderboards.name')</th>
-                                <th style="width: {{ $valueWidth }};">@lang('leaderboards.'.$board['column'])</th>
-                                @if ($changePeriod != null)
-                                    <th style="width: 20%;">@lang('leaderboards.change_'.$changePeriod)</th>
-                                @endif
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($board['users'] as $index => $user)
+                    <div class="table-container">
+                        <table class="table is-fullwidth">
+                            <thead>
                                 <tr>
-                                    <td><x-index-medal :index="$index" /></td>
-                                    <td style="vertical-align: middle;">
-                                        <div class="image is-small is-round is-inline" style="background-image: url(/storage/avatars/{{ $user->avatar ?? App\Models\Setting::get('default_user_avatar') }});"></div>
-                                        {{ $user->name }}
-                                    </td>
-                                    <td>
-                                        @if ($board['isMoney'])
-                                            <x-money-format :money="$user->{$board['value']}" />
-                                        @else
-                                            <x-amount-format :amount="$user->{$board['value']}" />
-                                        @endif
-                                    </td>
+                                    <th class="medal-column">#</th>
+                                    <th>@lang('leaderboards.name')</th>
+                                    <th style="width: {{ $valueWidth }};">@lang('leaderboards.'.$board['column'])</th>
                                     @if ($changePeriod != null)
-                                        <td><x-change-format :change="$user->change" :isMoney="$board['isMoney']" /></td>
+                                        <th style="width: 20%;">@lang('leaderboards.change_'.$changePeriod)</th>
                                     @endif
                                 </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                @foreach ($board['users'] as $index => $user)
+                                    <tr>
+                                        <td><x-index-medal :index="$index" /></td>
+                                        <td style="vertical-align: middle;">
+                                            <div class="image is-small is-round is-inline" style="background-image: url(/storage/avatars/{{ $user->avatar ?? App\Models\Setting::get('default_user_avatar') }});"></div>
+                                            {{ $user->name }}
+                                        </td>
+                                        <td>
+                                            @if ($board['isMoney'])
+                                                <x-money-format :money="$user->{$board['value']}" />
+                                            @else
+                                                <x-amount-format :amount="$user->{$board['value']}" />
+                                            @endif
+                                        </td>
+                                        @if ($changePeriod != null)
+                                            <td><x-change-format :change="$user->change" :isMoney="$board['isMoney']" /></td>
+                                        @endif
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         @endforeach
@@ -178,25 +184,27 @@
     <div class="box">
         <h2 class="title is-4 has-text-centered">@lang('leaderboards.totals')</h2>
 
-        <table class="table is-fullwidth">
-            <thead>
-                <tr>
-                    <th>@lang('leaderboards.product')</th>
-                    <th>@lang('leaderboards.total_amount')</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (['beer', 'soda', 'snacks'] as $product)
+        <div class="table-container">
+            <table class="table is-fullwidth">
+                <thead>
                     <tr>
-                        <td><strong>@lang('leaderboards.'.$product)</strong></td>
-                        <td><x-amount-format :amount="$totals[$product]" /></td>
+                        <th>@lang('leaderboards.product')</th>
+                        <th>@lang('leaderboards.total_amount')</th>
                     </tr>
-                @endforeach
-                <tr>
-                    <td><strong>@lang('leaderboards.total_spend')</strong></td>
-                    <td><x-money-format :money="$totals['spend']" /></td>
-                </tr>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach (['beer', 'soda', 'snacks'] as $product)
+                        <tr>
+                            <td><strong>@lang('leaderboards.'.$product)</strong></td>
+                            <td><x-amount-format :amount="$totals[$product]" /></td>
+                        </tr>
+                    @endforeach
+                    <tr>
+                        <td><strong>@lang('leaderboards.total_spend')</strong></td>
+                        <td><x-money-format :money="$totals['spend']" /></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>

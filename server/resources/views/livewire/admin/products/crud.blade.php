@@ -32,7 +32,7 @@
     @if ($products->count() > 0)
         {{ $products->links() }}
 
-        <div class="columns is-multiline">
+        <div class="columns is-mobile is-multiline">
             @foreach ($products as $product)
                 <livewire:admin.products.item :product="$product" wire:key="product-{{ $product->id }}" />
             @endforeach

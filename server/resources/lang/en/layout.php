@@ -19,6 +19,7 @@ return [
     'navbar.games' => 'Games',
     'navbar.apps' => 'Download apps',
     'navbar.admin_kiosk' => 'Kiosk',
+    'navbar.balance' => 'Balance',
     'navbar.settings' => 'Settings',
     'navbar.logout' => 'Logout',
     'navbar.login' => 'Login',
