@@ -118,7 +118,9 @@ window.pokerTable = function (stage, cards, ranks, reduced) {
     // The nine pre-rendered poses share a texture. Select the eyes and mouth
     // independently so that a blink never interrupts a spoken syllable.
     const expressions = load('expressions');
-    const pose = new THREE.Vector2(-1, -1);
+    const pose = new THREE.Vector3(-1, -1, 0);
+    // The chin row of every pose in its 180 pixel tile, the open mouths drop the jaw
+    const CHINS = [163, 164, 173, 168, 174, 179, 166, 162, 165];
     const headMaterial = new THREE.ShaderMaterial({
         uniforms: { portrait: { value: portrait }, expressions: { value: expressions }, pose: { value: pose } },
         vertexShader: `
@@ -129,7 +131,7 @@ window.pokerTable = function (stage, cards, ranks, reduced) {
             }`,
         fragmentShader: `
             uniform sampler2D portrait, expressions;
-            uniform vec2 pose;
+            uniform vec3 pose;
             varying vec2 coords;
             void main() {
                 vec4 base = texture2D(portrait, coords);
@@ -139,13 +141,13 @@ window.pokerTable = function (stage, cards, ranks, reduced) {
                 float frame = eyes ? pose.x : pose.y;
                 if (frame >= 0.0) {
                     vec2 tile = vec2(mod(frame, 3.0), floor(frame / 3.0));
-                    // The open-jaw poses extend farther down the source tile.
+                    // The head ends at the portrait's chin, so fit the jaw of the pose
+                    // between the nose and that chin and keep it inside its own tile.
                     vec2 local = pixel - vec2(338.0, 190.0);
-                    if (!eyes && frame == 5.0) local.y = 220.0 + (local.y - 220.0) * 1.26;
-                    if (!eyes && frame == 4.0) local.y = 220.0 + (local.y - 220.0) * 1.10;
+                    if (!eyes && local.y > 240.0) local.y = min(240.0 + (local.y - 240.0) * (pose.z * 418.0 / 180.0 - 240.0) / 129.0, 417.0);
                     local /= 418.0;
-                    vec2 center = eyes ? vec2(550.0, 302.0) : vec2(566.0, 465.0);
-                    vec2 size = eyes ? vec2(156.0, 81.0) : vec2(110.0, 82.0);
+                    vec2 center = eyes ? vec2(550.0, 302.0) : vec2(566.0, 481.5);
+                    vec2 size = eyes ? vec2(156.0, 81.0) : vec2(125.0, 98.5);
                     vec2 edge = abs(pixel - center) / size;
                     float weight = 1.0 - smoothstep(0.73, 1.0, max(edge.x, edge.y));
                     vec2 atlas = (tile + local) / 3.0;
@@ -317,8 +319,8 @@ window.pokerTable = function (stage, cards, ranks, reduced) {
         } else if (t >= nextBlink) {
             eyes = blink;
         }
-        if (still || !expressions.image) pose.set(smile, smile);
-        else pose.set(eyes, mouth);
+        if (still || !expressions.image) pose.set(smile, smile, 0);
+        else pose.set(eyes, mouth, CHINS[mouth] ?? 0);
 
         host.position.y = 0.021 * sin(1.9 * t) + 0.035 * bounce;
         const shake = frown ? 0.14 * sin(elapsed * 16) : 0;
