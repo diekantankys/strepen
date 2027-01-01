@@ -1,0 +1,43 @@
+.fingers-page { --accent: #4de1f0; --depth: #2a8fb8 }
+.fingers-stage {
+    position: relative; height: calc(100dvh - var(--bulma-navbar-height, 3.25rem)); min-height: 420px; overflow: hidden;
+    background: radial-gradient(circle at 50% 40%, #4a2c6e, var(--ink) 78%);
+    touch-action: none; overscroll-behavior: none; -webkit-touch-callout: none;
+}
+.fingers-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+
+/* Before the first finger the hint fills the screen, after that it moves to the top */
+.fingers-hint {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    padding: calc(24px + var(--safe-top)) calc(24px + var(--safe-right)) 110px calc(24px + var(--safe-left)); text-align: center; pointer-events: none;
+}
+.fingers-hint p { max-width: 26em; font-weight: 800; font-size: clamp(1rem, 2.6vw, 1.35rem); text-shadow: 0 2px var(--ink) }
+.fingers-stage:not([data-state=idle]) .fingers-hint p { padding: 6px 16px; border-radius: 99px; background: #251b39d9 }
+.fingers-hand { width: clamp(84px, 16vmin, 140px); overflow: visible; animation: fingers-tap 1.6s ease-in-out infinite }
+.fingers-hand path { fill: var(--cream); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round }
+.fingers-ripple { fill: none; stroke: var(--accent); stroke-width: 3; transform-origin: 31px 11px; animation: fingers-ripple 1.6s ease-out infinite }
+.fingers-stage:not([data-state=idle]) .fingers-hint { justify-content: flex-start; padding-top: calc(78px + var(--safe-top)) }
+.fingers-stage:not([data-state=idle]) :is(.fingers-hand, .arcade-title) { display: none }
+
+.fingers-panel {
+    position: absolute; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+    display: grid; grid-template-columns: auto repeat(3, 44px); align-items: center; gap: 6px; padding: 8px 10px;
+    background: #251b39f5; border: 2px solid #fff3; border-radius: 20px; box-shadow: 0 18px 50px #0009, 0 0 0 6px #251b3955;
+    transition: opacity .3s, transform .3s, visibility 0s;
+}
+.fingers-panel span { padding: 0 6px; font-weight: 800; font-size: .9rem; color: #bcaed0 }
+.fingers-panel button { min-width: 44px; height: 44px; border-radius: 12px; background: #171128; color: var(--cream); font-weight: 900; font-size: 1.1rem; cursor: pointer }
+.fingers-panel button[aria-checked=true] { background: var(--accent); color: var(--ink); box-shadow: 0 3px var(--depth) }
+.fingers-panel button:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px }
+.fingers-stage:not([data-state=idle]) .fingers-panel { opacity: 0; visibility: hidden; transform: translate(-50%, 24px); transition-delay: 0s, 0s, .3s }
+
+@media (min-width: 560px) {
+    .fingers-panel { grid-template-columns: auto repeat(3, 44px) auto repeat(3, 44px) }
+    .fingers-panel span:last-of-type { padding-left: 14px }
+}
+
+@keyframes fingers-tap { 50% { transform: translateY(8px) scale(.95) } }
+@keyframes fingers-ripple { 0%, 45% { opacity: 0; transform: scale(.4) } 55% { opacity: 1 } 100% { opacity: 0; transform: scale(1.9) } }
+@media (prefers-reduced-motion: reduce) {
+    .fingers-hand, .fingers-ripple { animation: none }
+}

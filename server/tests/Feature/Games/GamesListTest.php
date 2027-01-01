@@ -29,7 +29,7 @@ class GamesListTest extends TestCase
 
         $this->get(route('transactions.history'))->assertOk()
             ->assertSeeInOrder([route('games.index'), route('games.flappy-bird'), route('games.crossy-road'),
-                route('games.minesweeper'), route('games.drink-sort'), route('games.wheel-of-names')], false)
+                route('games.minesweeper'), route('games.drink-sort'), route('games.wheel-of-names'), route('games.finger-picker')], false)
             ->assertDontSee(route('games.kratrace'), false);
     }
 
@@ -45,7 +45,7 @@ class GamesListTest extends TestCase
                 'gambling' => false,
                 'image' => asset('/images/games/flappy-bird-tile.webp'),
             ]);
-        $this->assertSame(['flappy-bird', 'crossy-road', 'minesweeper', 'drink-sort', 'wheel-of-names'], $response->json('data.*.slug'));
+        $this->assertSame(['flappy-bird', 'crossy-road', 'minesweeper', 'drink-sort', 'wheel-of-names', 'finger-picker'], $response->json('data.*.slug'));
         foreach ($response->json('data.*.slug') as $slug) {
             $this->assertFileExists(public_path('images/games/'.$slug.'-tile.webp'));
         }
@@ -66,8 +66,8 @@ class GamesListTest extends TestCase
 
         $this->withHeaders($this->apiHeaders(User::factory()->create()))->getJson(route('api.games.index'))
             ->assertOk()
-            ->assertJsonPath('data.5.slug', 'spin-the-wheel')->assertJsonPath('data.5.gambling', false)
-            ->assertJsonPath('data.6.slug', 'kratrace')->assertJsonPath('data.6.gambling', true);
+            ->assertJsonPath('data.6.slug', 'spin-the-wheel')->assertJsonPath('data.6.gambling', false)
+            ->assertJsonPath('data.7.slug', 'kratrace')->assertJsonPath('data.7.gambling', true);
         $this->assertFileExists(public_path('images/games/spin-the-wheel-tile.webp'));
         $this->assertFileExists(public_path('images/games/kratrace-tile.webp'));
     }

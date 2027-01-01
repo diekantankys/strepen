@@ -19,6 +19,7 @@ use App\Http\Livewire\Auth\ResetPassword;
 use App\Http\Livewire\Balance;
 use App\Http\Livewire\Games\CrossyRoad;
 use App\Http\Livewire\Games\DrinkSort;
+use App\Http\Livewire\Games\FingerPicker;
 use App\Http\Livewire\Games\FlappyBird;
 use App\Http\Livewire\Games\Index as GamesIndex;
 use App\Http\Livewire\Games\Kratrace;
@@ -54,6 +55,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/games/minesweeper', Minesweeper::class)->name('games.minesweeper');
     Route::get('/games/drink-sort', DrinkSort::class)->name('games.drink-sort');
     Route::get('/games/wheel-of-names', WheelOfNames::class)->name('games.wheel-of-names');
+    Route::get('/games/finger-picker', FingerPicker::class)->name('games.finger-picker');
 
     Route::get('/posts/{post}', Show::class)->name('posts.show');
 

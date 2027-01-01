@@ -39,7 +39,6 @@
 @keyframes button-shine { 35%, 100% { transform: translateX(100%) } }
 #wheel-message.pop { animation: message-pop .45s cubic-bezier(.2, 1.6, .4, 1) }
 @keyframes message-pop { from { transform: scale(.4); opacity: 0 } }
-.wheel-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50 }
 .wheel-panel { text-align: center; width: min(440px, 100%) }
 .wheel-panel h1 { font-size: clamp(32px, 4vw, 56px); color: #ffdc65; margin-bottom: 30px }
 .wheel-offer {

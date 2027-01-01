@@ -15,6 +15,7 @@ class Games
             ['slug' => 'minesweeper', 'name' => __('games.minesweeper'), 'description' => __('games.minesweeper_description')],
             ['slug' => 'drink-sort', 'name' => __('games.drink_sort'), 'description' => __('games.drink_sort_description')],
             ['slug' => 'wheel-of-names', 'name' => __('names.title'), 'description' => __('names.description')],
+            ['slug' => 'finger-picker', 'name' => __('fingers.title'), 'description' => __('fingers.description')],
         ];
 
         // The games that a manager has to set up are only shown when they are enabled
