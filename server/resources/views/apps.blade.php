@@ -21,7 +21,7 @@
                             <img alt="Get it on Google Play" src="/images/google-play-download.png" width="250" height="97" decoding="async">
                         </a>
 
-                        <a href="https://github.com/diekantankys/strepen/releases/download/android-v2.2.0/strepen-2.2.0.apk">
+                        <a href="https://github.com/diekantankys/strepen/releases/download/android-v2.2.1/strepen-2.2.1.apk">
                             <img alt="Direct apk download" src="/images/direct-apk-download.png" width="250" height="97" decoding="async">
                         </a>
                     </p>

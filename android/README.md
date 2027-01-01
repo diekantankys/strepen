@@ -26,7 +26,7 @@ Push notifications use Firebase Cloud Messaging and are optional: fill in the `F
 
 ```sh
 cp .env.example .env
-bob build    # Build target/debug/strepen-2.2.0.apk
+bob build    # Build target/debug/strepen-2.2.1.apk
 bob run      # Build and run on a connected device or emulator
 ```
 
