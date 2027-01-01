@@ -5,12 +5,16 @@ namespace Tests\Feature\Games;
 use App\Models\ApiKey;
 use App\Models\Game;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class GamesListTest extends TestCase
 {
     private function apiHeaders(User $user): array
     {
+        // Sanctum caches the authenticated user between requests in one test
+        Auth::forgetGuards();
+
         return [
             'X-Api-Key' => ApiKey::firstOrFail()->key,
             'Authorization' => 'Bearer '.$user->createToken('test')->plainTextToken,
@@ -64,12 +68,24 @@ class GamesListTest extends TestCase
         Game::where('slug', 'kratrace')->update(['enabled' => true, 'free_only' => false]);
         Game::where('slug', 'spin-the-wheel')->update(['enabled' => true, 'free_only' => true]);
 
-        $this->withHeaders($this->apiHeaders(User::factory()->create()))->getJson(route('api.games.index'))
+        $this->withHeaders($this->apiHeaders(User::factory()->create(['birthday' => now()->subYears(30)])))->getJson(route('api.games.index'))
             ->assertOk()
             ->assertJsonPath('data.6.slug', 'spin-the-wheel')->assertJsonPath('data.6.gambling', false)
             ->assertJsonPath('data.7.slug', 'kratrace')->assertJsonPath('data.7.gambling', true);
         $this->assertFileExists(public_path('images/games/spin-the-wheel-tile.webp'));
         $this->assertFileExists(public_path('images/games/kratrace-tile.webp'));
+    }
+
+    public function test_api_hides_the_games_of_chance_for_minors(): void
+    {
+        Game::where('slug', 'kratrace')->update(['enabled' => true, 'free_only' => false]);
+        Game::where('slug', 'spin-the-wheel')->update(['enabled' => true, 'free_only' => true]);
+
+        $minor = User::factory()->create(['birthday' => now()->subYears(12)]);
+        $this->assertSame(['flappy-bird', 'crossy-road', 'minesweeper', 'drink-sort', 'wheel-of-names', 'finger-picker', 'spin-the-wheel'],
+            $this->withHeaders($this->apiHeaders($minor))->getJson(route('api.games.index'))->assertOk()->json('data.*.slug'));
+        $this->withHeaders($this->apiHeaders($minor))->postJson(route('api.games.play', 'kratrace'))->assertNotFound();
+        $this->playUrl(User::factory()->create(['birthday' => null]), 'kratrace');
     }
 
     public function test_play_link_logs_in_once_and_embeds_the_game(): void

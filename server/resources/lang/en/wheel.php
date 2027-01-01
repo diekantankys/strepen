@@ -78,7 +78,7 @@ return [
     'loss' => 'No prize this time',
     'spinning' => 'Spinning…',
     'personal' => 'Sign in with your own account to play for vouchers.',
-    'age' => 'Paid spins require a date of birth showing that you meet the age limit.',
+    'age' => 'Paid spins are only for players who meet the age limit.',
     'empty' => 'The pot cannot cover the most expensive prize right now. You can still play the demo.',
     'unavailable' => 'No active prize product with a positive price is available.',
     'changed' => 'The offer has changed. Close this window and review the new details.',

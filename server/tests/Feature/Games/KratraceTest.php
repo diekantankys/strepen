@@ -73,6 +73,7 @@ class KratraceTest extends TestCase
         $this->assertSame([60, 40], $this->race->prizes()->pluck('segments')->all());
         $settings->call('removePrize', 1)->set('prizes.0.segments', 100)->call('save')->assertHasErrors('prizes');
 
+        $this->actingAs($this->player);
         $this->get(route('games.index'))->assertSee(route('games.kratrace'))->assertSee(__('race.description'));
         $this->get(route('games.kratrace'))->assertOk()->assertSee('Test beer')->assertSee('60%');
     }

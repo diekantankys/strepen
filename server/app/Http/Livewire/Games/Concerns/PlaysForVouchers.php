@@ -32,7 +32,9 @@ trait PlaysForVouchers
 
     protected function game(): Game
     {
-        return Game::with('prizes.product')->where('slug', $this->slug())->where('enabled', true)->firstOrFail();
+        // Like the games list, minors can only open the games without a stake
+        return Game::with('prizes.product')->where('slug', $this->slug())->where('enabled', true)
+            ->when(Auth::user()->minor, fn ($query) => $query->where('free_only', true))->firstOrFail();
     }
 
     protected function isKiosk(): bool
@@ -70,7 +72,7 @@ trait PlaysForVouchers
         if ($user->id === 1 || ! $user->active) {
             return __('wheel.personal');
         }
-        if (! $user->birthday || $user->birthday->isFuture() || $user->minor) {
+        if ($user->birthday?->isFuture() || $user->minor) {
             return __('wheel.age');
         }
 

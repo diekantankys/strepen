@@ -1472,7 +1472,7 @@ paths:
     get:
       tags: [Games]
       operationId: listGames
-      summary: List the games that can be played, games of chance only when a manager enabled them.
+      summary: List the games that can be played, games of chance only when a manager enabled them and not for minors.
       security: [{ ApiKey: [], TokenAuth: [] }]
       responses:
         {
@@ -1518,7 +1518,7 @@ paths:
       tags: [Games]
       operationId: playGame
       summary: Get a link that logs the user in on the website and shows the game without the navbar, for an app.
-      description: The link can be opened once and only within 60 seconds.
+      description: The link can be opened once and only within 60 seconds, games of chance return 404 for minors.
       security: [{ ApiKey: [], TokenAuth: [] }]
       parameters: [{ name: slug, in: path, required: true, schema: { type: string } }]
       responses:

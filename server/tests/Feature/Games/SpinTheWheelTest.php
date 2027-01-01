@@ -69,6 +69,7 @@ class SpinTheWheelTest extends TestCase
         $this->assertDatabaseHas('game_prizes', [
             'game_id' => $this->wheel->id, 'product_id' => $this->product->id, 'amount' => 2, 'segments' => 1,
         ]);
+        $this->actingAs($this->player);
         $this->get(route('games.index'))->assertSee(route('games.spin-the-wheel'));
         $this->get(route('games.spin-the-wheel'))->assertOk()->assertSee($this->product->name);
     }
@@ -195,14 +196,24 @@ class SpinTheWheelTest extends TestCase
         $this->assertDatabaseCount('vouchers', 0);
     }
 
-    public function test_minor_and_missing_birthday_can_only_practice(): void
+    public function test_minors_do_not_see_games_of_chance_and_users_without_a_birthday_can_pay(): void
     {
         $this->enable();
-        foreach ([User::factory()->create(['birthday' => null]), User::factory()->create(['birthday' => now()->subYears(16)])] as $user) {
-            $this->actingAs($user);
-            Livewire::test(SpinTheWheel::class)->call('openPurchase')->assertSet('quote', null)->call('confirmPurchase');
-        }
-        $this->assertDatabaseCount('transactions', 0);
+        $this->actingAs(User::factory()->create(['balance' => 5, 'birthday' => now()->subYears(16)]));
+        $this->get(route('games.index'))->assertDontSee(route('games.spin-the-wheel'));
+        $this->get(route('games.spin-the-wheel'))->assertNotFound();
+
+        // A game without a stake stays open for minors
+        $this->wheel->free_only = true;
+        $this->wheel->save();
+        $this->get(route('games.index'))->assertSee(route('games.spin-the-wheel'));
+        $this->get(route('games.spin-the-wheel'))->assertOk();
+
+        $this->wheel->free_only = false;
+        $this->wheel->save();
+        $this->actingAs(User::factory()->create(['balance' => 5, 'birthday' => null]));
+        Livewire::test(SpinTheWheel::class)->call('openPurchase')->call('confirmPurchase')->assertHasNoErrors();
+        $this->assertSame(1, Transaction::whereType(Transaction::TYPE_PAYMENT)->count());
     }
 
     public function test_every_prize_has_its_own_chance_and_voucher(): void

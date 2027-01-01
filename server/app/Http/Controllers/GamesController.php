@@ -13,7 +13,7 @@ class GamesController extends Controller
     public function play(string $slug, string $token)
     {
         $user = User::find(Cache::pull('games.play.'.$token));
-        abort_if($user == null || ! $user->active || Games::find($slug) == null, 403);
+        abort_if($user == null || ! $user->active || Games::find($slug, ! $user->minor) == null, 403);
 
         Auth::guard('web')->login($user, true);
         session()->regenerate();

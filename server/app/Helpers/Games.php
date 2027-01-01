@@ -6,8 +6,8 @@ use App\Models\Game;
 
 class Games
 {
-    // The games that can be played, in the order of the games page, the navbar menu and the API
-    public static function available(): array
+    // The games that can be played, in the order of the games page, the navbar menu and the API, minors get no games of chance
+    public static function available(bool $withGambling): array
     {
         $games = [
             ['slug' => 'flappy-bird', 'name' => __('games.flappy_bird'), 'description' => __('games.flappy_bird_description')],
@@ -22,7 +22,7 @@ class Games
         $enabledGames = Game::whereIn('slug', Game::WITH_SETUP)->where('enabled', true)->get()->keyBy('slug');
         foreach (['spin-the-wheel' => 'wheel', 'kratrace' => 'race'] as $slug => $langKey) {
             $game = $enabledGames->get($slug);
-            if ($game != null) {
+            if ($game != null && ($withGambling || $game->free_only)) {
                 $games[] = [
                     'slug' => $slug,
                     'name' => __($langKey.'.title'),
@@ -40,8 +40,8 @@ class Games
     }
 
     // Find an available game by its slug
-    public static function find(string $slug): ?array
+    public static function find(string $slug, bool $withGambling): ?array
     {
-        return collect(self::available())->firstWhere('slug', $slug);
+        return collect(self::available($withGambling))->firstWhere('slug', $slug);
     }
 }

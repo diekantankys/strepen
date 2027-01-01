@@ -78,7 +78,7 @@ return [
     'loss' => 'Geen prijs deze keer',
     'spinning' => 'Het rad draait…',
     'personal' => 'Log in met je eigen account om voor een voucher te spelen.',
-    'age' => 'Betaald draaien kan alleen als je geboortedatum bekend is en je oud genoeg bent.',
+    'age' => 'Betaald draaien kan alleen als je oud genoeg bent.',
     'empty' => 'De pot kan de duurste prijs nu niet dekken. Je kunt wel de demo spelen.',
     'unavailable' => 'Er is geen actief prijsproduct met een positieve prijs.',
     'changed' => 'Het aanbod is gewijzigd. Sluit dit venster en controleer de nieuwe gegevens.',
