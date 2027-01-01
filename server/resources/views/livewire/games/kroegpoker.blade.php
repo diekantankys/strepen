@@ -75,7 +75,7 @@
                         @if ($unavailable)
                             @lang('poker.resume')
                         @else
-                            <span>@lang('poker.deal') <x-money-format :money="$game->price_cents / 100" /></span>
+                            <span>@lang('poker.deal')</span> <span class="arcade-price"><x-money-format :money="$game->price_cents / 100" /></span>
                         @endif
                     </button>
                 @endif

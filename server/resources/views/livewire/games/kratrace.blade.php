@@ -42,7 +42,7 @@
                 @unless ($unavailable)
                     <button type="button" class="arcade-button race-pay" wire:loading.attr="disabled"
                         x-on:click="$wire.openPurchase(Number(document.querySelector('[name=racer]:checked').value))">
-                        <span>@lang('race.start') <x-money-format :money="$game->price_cents / 100" /></span>
+                        <span>@lang('race.start')</span> <span class="arcade-price"><x-money-format :money="$game->price_cents / 100" /></span>
                     </button>
                 @endunless
                 @if (count($racers) > 1)

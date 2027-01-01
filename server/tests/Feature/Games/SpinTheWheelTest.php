@@ -72,7 +72,8 @@ class SpinTheWheelTest extends TestCase
         ]);
         $this->actingAs($this->player);
         $this->get(route('games.index'))->assertSee(route('games.spin-the-wheel'));
-        $this->get(route('games.spin-the-wheel'))->assertOk()->assertSee($this->product->name);
+        $this->get(route('games.spin-the-wheel'))->assertOk()->assertSee($this->product->name)
+            ->assertSeeInOrder(['<span>'.__('wheel.spin').'</span>', '<span class="arcade-price">'], false)->assertDontSee(__('wheel.price'));
     }
 
     public function test_confirmed_win_has_a_payment_and_a_separate_redeemable_award(): void

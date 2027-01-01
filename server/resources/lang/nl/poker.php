@@ -52,7 +52,7 @@ return [
     'paytable' => 'Versla Roos met',
     'rules' => 'Vijf kaarten per waarde. Ruil één keer. Alleen gelijke waarden tellen.',
     'ranks' => 'Laag naar hoog',
-    'deal' => 'Delen',
+    'deal' => 'Deal',
     'practice' => 'Demo spelen',
     'swap' => 'Ruilen',
     'stand' => 'Alles houden',

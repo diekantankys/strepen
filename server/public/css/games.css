@@ -53,6 +53,14 @@
     border-left: 13px solid;
     border-block: 8px solid transparent;
 }
+.arcade-price {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #0000001f;
+    box-shadow: inset 0 1px 2px #0003, 0 1px #fff4;
+    font-size: .88em;
+    font-weight: 800;
+}
 .arcade-button:active {
     transform: translateY(4px);
     box-shadow: 0 1px var(--depth), 0 4px #120e21;

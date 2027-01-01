@@ -81,20 +81,19 @@
                         </ul>
                     @endif
                 @endif
-                @unless ($game->free_only)
+                @if (! $game->free_only && ! $isKiosk)
                     <div class="wheel-details">
-                        <div>@lang('wheel.price')<strong><x-money-format :money="$game->price_cents / 100" /></strong></div>
-                        @if (! $isKiosk)
-                            <div>@lang('wheel.balance')<strong id="wheel-balance"><x-money-format :money="$balance" /></strong></div>
-                        @endif
+                        <div>@lang('wheel.balance')<strong id="wheel-balance"><x-money-format :money="$balance" /></strong></div>
                     </div>
-                @endunless
+                @endif
                 @if ($unavailable)
                     <p class="wheel-note">{{ $unavailable }}</p>
                 @endif
                 <div class="wheel-actions">
                     @unless ($unavailable)
-                        <button class="arcade-button" wire:click="openPurchase" wire:loading.attr="disabled">@lang('wheel.spin')</button>
+                        <button class="arcade-button" wire:click="openPurchase" wire:loading.attr="disabled">
+                            <span>@lang('wheel.spin')</span> <span class="arcade-price"><x-money-format :money="$game->price_cents / 100" /></span>
+                        </button>
                     @endunless
                     <button class="arcade-button {{ $unavailable ? '' : 'wheel-practice' }}" id="practice" wire:loading.attr="disabled">@lang('wheel.practice')</button>
                 </div>

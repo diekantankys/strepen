@@ -125,7 +125,8 @@ class KroegpokerTest extends TestCase
         $this->assertSame(99.75, $this->player->fresh()->balance);
 
         // Coming back continues the same hand, without showing the cards of the dealer
-        $this->get(route('games.kroegpoker'))->assertSee(json_encode($state['cards']))->assertDontSee(json_encode($state['dealer']));
+        $this->get(route('games.kroegpoker'))->assertSee(json_encode($state['cards']))->assertDontSee(json_encode($state['dealer']))
+            ->assertSeeInOrder(['<span>'.__('poker.deal').'</span>', '<span class="arcade-price">'], false);
         Livewire::test(Kroegpoker::class)->call('openPurchase')->assertSet('quote', null)
             ->call('practice')->assertSet('practiceHand', null);
 
