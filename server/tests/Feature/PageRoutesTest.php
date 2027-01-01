@@ -14,7 +14,7 @@ class PageRoutesTest extends TestCase
     public function test_static_pages_render()
     {
         $this->get(route('apps'))->assertOk()->assertSeeInOrder([
-            'android-v2.1.0/strepen-2.1.0.apk',
+            'android-v2.2.0/strepen-2.2.0.apk',
             'desktop-v2.0.0/strepen.dmg',
             'desktop-v2.0.0/strepen-x64-setup.exe',
             'desktop-v2.0.0/strepen-arm64-setup.exe',

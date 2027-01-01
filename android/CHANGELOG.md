@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+_Placeholder_
+
+## [2.2.0] - 2027-01-01
+
 ### Added
 
 - See how many products you can still get for free with your vouchers when you stripe
@@ -51,7 +55,8 @@ All notable changes to this project will be documented in this file.
 - Search through the posts
 - Choose whether you also get your notifications as push notifications
 
-[Unreleased]: https://github.com/diekantankys/strepen/compare/android-v2.1.0...HEAD
+[Unreleased]: https://github.com/diekantankys/strepen/compare/android-v2.2.0...HEAD
+[2.2.0]: https://github.com/diekantankys/strepen/releases/tag/android-v2.2.0
 [2.1.0]: https://github.com/diekantankys/strepen/releases/tag/android-v2.1.0
 [2.0.1]: https://github.com/diekantankys/strepen/releases/tag/android-v2.0.1
 [2.0.0]: https://github.com/diekantankys/strepen/releases/tag/android-v2.0.0
