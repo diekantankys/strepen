@@ -19,7 +19,7 @@ class PageRoutesTest extends TestCase
             'desktop-v2.0.0/strepen-x64-setup.exe',
             'desktop-v2.0.0/strepen-arm64-setup.exe',
         ], false);
-        $this->get(route('release-notes'))->assertOk()->assertSee('Version 1.8.2');
+        $this->get(route('release-notes'))->assertOk()->assertSee('Version 1.8.3');
         $this->get(route('account-deletion'))->assertOk();
     }
 

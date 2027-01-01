@@ -4,6 +4,20 @@
         <h1 class="title">@lang('release-notes.header')</h1>
 
         <div class="box content">
+            <h2 class="title is-4">Version 1.8.3</h2>
+            <p><i>Released at 2027-01-01 with <a href="https://github.com/diekantankys/strepen/commit/935ed97f75f26bf61591bc5ca0214210b795af5d" target="_blank" rel="noreferrer">this commit</a></i></p>
+            <ul>
+                <li>Play Kroegpoker against Roos at a 3D table and win product vouchers for winning hands</li>
+                <li>Let managers choose the vouchers for each hand and estimate the price per hand from a target payout</li>
+                <li>Show gambling leaderboards in the apps and hide them and paid games from minors on the website and in the apps</li>
+                <li>Let only managers change a minor's birthday in the apps</li>
+                <li>Apply the configured minimum balance to game purchases</li>
+                <li>Hide the chances of winning from players in Kratrace and Spin the Wheel</li>
+                <li>Show the price on the play buttons of Kroegpoker, Kratrace and Spin the Wheel</li>
+            </ul>
+        </div>
+
+        <div class="box content">
             <h2 class="title is-4">Version 1.8.2</h2>
             <p><i>Released at 2027-01-01 with <a href="https://github.com/diekantankys/strepen/commit/b8bc99955e8ba030b3c9f46d200dcc1d830e9c57" target="_blank" rel="noreferrer">this commit</a></i></p>
             <ul>
