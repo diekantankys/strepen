@@ -112,12 +112,6 @@
     <string name="leaderboards_total_spend">Totaal uitgegeven</string>
     <string name="leaderboards_average_per_hour_spend">Gemiddeld uitgegeven per uur</string>
     <string name="leaderboards_by_different_users">Door verschillende gebruikers</string>
-    <string name="leaderboards_best_beer">Meeste biertjes</string>
-    <string name="leaderboards_best_soda">Meeste frisdrankjes</string>
-    <string name="leaderboards_best_snacks">Meeste snacks</string>
-    <string name="leaderboards_best_spenders">Grootste uitgevers</string>
-    <string name="leaderboards_best_balance">Beste stammers (op dit moment)</string>
-    <string name="leaderboards_worst_balance">Wall of shame (op dit moment)</string>
     <string name="leaderboards_totals">Totalen</string>
     <string name="leaderboards_beer">Bier</string>
     <string name="leaderboards_soda">Frisdrank</string>

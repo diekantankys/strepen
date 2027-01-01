@@ -49,6 +49,31 @@ class ApiLeaderboardsAndBalanceTest extends TestCase
             ->assertJsonCount(3, 'best_soda');
     }
 
+    public function test_leaderboards_list_the_boards_for_the_apps_in_the_language_of_the_user()
+    {
+        Setting::set('leaderboards_enabled', 'true');
+        $beer = Product::factory()->create();
+        Setting::set('product_beer_ids', (string) $beer->id);
+        $user = User::factory()->create(['language' => User::LANGUAGE_ENGLISH]);
+        $transaction = Transaction::factory()->for($user)->create(['price' => 6]);
+        $transaction->products()->attach($beer, ['price' => 1.5, 'amount' => 4]);
+        // A played paid game fills the gambling boards of the website
+        Transaction::factory()->for($user)->create(['type' => Transaction::TYPE_PAYMENT, 'game_id' => 1, 'price' => 1]);
+
+        $response = $this->authGet($user, 'api.leaderboards.index', ['range' => 'month'])
+            ->assertOk()
+            ->assertJsonPath('boards.0.key', 'best_beer')
+            ->assertJsonPath('boards.0.title', __('leaderboards.best_beer_header', [], 'en'))
+            ->assertJsonPath('boards.0.value_title', __('leaderboards.amount', [], 'en'))
+            ->assertJsonPath('boards.0.money', false)
+            ->assertJsonPath('boards.0.items.0.user.id', $user->id)
+            ->assertJsonPath('boards.0.items.0.value', 4)
+            ->assertJsonPath('boards.0.items.0.change', null)
+            ->assertJsonPath('boards.3.title', __('leaderboards.best_spenders_header', [], 'en'))
+            ->assertJsonPath('boards.3.money', true);
+        $this->assertSame(['best_beer', 'best_soda', 'best_snacks', 'best_spenders', 'best_balance', 'worst_balance'], $response->json('boards.*.key'));
+    }
+
     public function test_leaderboards_use_month_change_and_default_range()
     {
         Setting::set('leaderboards_enabled', 'true');

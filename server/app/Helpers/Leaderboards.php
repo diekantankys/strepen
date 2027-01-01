@@ -231,6 +231,27 @@ class Leaderboards
             ->map(fn ($total) => (float) $total);
     }
 
+    // The ranked boards in the order of the page, without the empty ones, the gambling boards are only for the website
+    public static function boards(array $leaderboards, bool $withGambling): array
+    {
+        $boards = [
+            ['key' => 'best_beer', 'header' => 'best_beer_header', 'column' => 'amount', 'value' => 'amount', 'isMoney' => false],
+            ['key' => 'best_soda', 'header' => 'best_soda_header', 'column' => 'amount', 'value' => 'amount', 'isMoney' => false],
+            ['key' => 'best_snacks', 'header' => 'best_snack_header', 'column' => 'amount', 'value' => 'amount', 'isMoney' => false],
+            ['key' => 'best_spenders', 'header' => 'best_spenders_header', 'column' => 'cost', 'value' => 'spending', 'isMoney' => true],
+            ['key' => 'biggest_gamblers', 'header' => 'biggest_gamblers_header', 'column' => 'staked', 'value' => 'spending', 'isMoney' => true, 'gambling' => true],
+            ['key' => 'luckiest', 'header' => 'luckiest_header', 'column' => 'won', 'value' => 'spending', 'isMoney' => true, 'gambling' => true],
+            ['key' => 'best_balance', 'header' => 'best_balance_header', 'column' => 'balance', 'value' => 'balance', 'isMoney' => true],
+            ['key' => 'worst_balance', 'header' => 'worst_balance_header', 'column' => 'balance', 'value' => 'balance', 'isMoney' => true],
+        ];
+
+        return collect($boards)
+            ->reject(fn ($board) => ! $withGambling && ($board['gambling'] ?? false))
+            ->map(fn ($board) => $board + ['users' => $leaderboards[$board['key']]])
+            ->filter(fn ($board) => $board['users']->isNotEmpty())
+            ->values()->all();
+    }
+
     // The leaderboards as JSON, with a small user object for each row
     public static function toApiArray(array $leaderboards): array
     {
@@ -266,6 +287,18 @@ class Leaderboards
             'best_balance' => $board($leaderboards['best_balance'], 'balance'),
             'worst_balance' => $board($leaderboards['worst_balance'], 'balance'),
             'totals' => $leaderboards['totals'],
+            // The apps show every board in this list, so a new board needs no new app version
+            'boards' => array_map(fn ($board) => [
+                'key' => $board['key'],
+                'title' => __('leaderboards.'.$board['header']),
+                'value_title' => __('leaderboards.'.$board['column']),
+                'money' => $board['isMoney'],
+                'items' => array_map(fn ($item) => [
+                    'user' => $user($item),
+                    'value' => $item->{$board['value']},
+                    'change' => $item->change,
+                ], $board['users']->all()),
+            ], self::boards($leaderboards, false)),
         ];
     }
 }

@@ -428,10 +428,38 @@ components:
           type: number
           nullable: true
           description: The increase in the last `change_period`, null when the range has no change period.
+    LeaderboardBoard:
+      type: object
+      description: A ranked board, the apps show every board of the list so the server can add boards.
+      required: [key, title, value_title, money, items]
+      properties:
+        key: { type: string, example: best_beer }
+        title:
+          type: string
+          description: The name of the board in the language of the user.
+        value_title:
+          type: string
+          description: The name of the value column in the language of the user.
+        money:
+          type: boolean
+          description: Whether the values are money, otherwise they are amounts.
+        items:
+          type: array
+          items:
+            type: object
+            required: [user, value, change]
+            properties:
+              user: { $ref: "#/components/schemas/LeaderboardUser" }
+              value: { type: number, format: double }
+              change:
+                type: number
+                nullable: true
+                description: The increase in the last `change_period`, null when the range has no change period.
     Leaderboards:
       type: object
       required:
         [
+          boards,
           start_date,
           oldest_item_date,
           product_ids_configured,
@@ -492,17 +520,21 @@ components:
               snacks: { type: integer }
               spending: { type: number, format: double }
         best_beer:
-          { type: array, items: { $ref: "#/components/schemas/LeaderboardRow" } }
+          { type: array, deprecated: true, description: "For older apps, use boards.", items: { $ref: "#/components/schemas/LeaderboardRow" } }
         best_soda:
-          { type: array, items: { $ref: "#/components/schemas/LeaderboardRow" } }
+          { type: array, deprecated: true, description: "For older apps, use boards.", items: { $ref: "#/components/schemas/LeaderboardRow" } }
         best_snacks:
-          { type: array, items: { $ref: "#/components/schemas/LeaderboardRow" } }
+          { type: array, deprecated: true, description: "For older apps, use boards.", items: { $ref: "#/components/schemas/LeaderboardRow" } }
         best_spenders:
-          { type: array, items: { $ref: "#/components/schemas/LeaderboardRow" } }
+          { type: array, deprecated: true, description: "For older apps, use boards.", items: { $ref: "#/components/schemas/LeaderboardRow" } }
         best_balance:
-          { type: array, items: { $ref: "#/components/schemas/LeaderboardRow" } }
+          { type: array, deprecated: true, description: "For older apps, use boards.", items: { $ref: "#/components/schemas/LeaderboardRow" } }
         worst_balance:
-          { type: array, items: { $ref: "#/components/schemas/LeaderboardRow" } }
+          { type: array, deprecated: true, description: "For older apps, use boards.", items: { $ref: "#/components/schemas/LeaderboardRow" } }
+        boards:
+          type: array
+          description: The ranked boards in the order to show them, boards without users are left out.
+          items: { $ref: "#/components/schemas/LeaderboardBoard" }
         totals:
           type: object
           required: [beer, soda, snacks, spend]

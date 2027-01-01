@@ -3,16 +3,7 @@
     $valueWidth = $changePeriod != null ? '20%' : '40%';
     $live = $leaderboards['live'];
     $totals = $leaderboards['totals'];
-    $boards = [
-        ['header' => 'best_beer_header', 'column' => 'amount', 'users' => $leaderboards['best_beer'], 'value' => 'amount', 'isMoney' => false],
-        ['header' => 'best_soda_header', 'column' => 'amount', 'users' => $leaderboards['best_soda'], 'value' => 'amount', 'isMoney' => false],
-        ['header' => 'best_snack_header', 'column' => 'amount', 'users' => $leaderboards['best_snacks'], 'value' => 'amount', 'isMoney' => false],
-        ['header' => 'best_spenders_header', 'column' => 'cost', 'users' => $leaderboards['best_spenders'], 'value' => 'spending', 'isMoney' => true],
-        ['header' => 'biggest_gamblers_header', 'column' => 'staked', 'users' => $leaderboards['biggest_gamblers'], 'value' => 'spending', 'isMoney' => true],
-        ['header' => 'luckiest_header', 'column' => 'won', 'users' => $leaderboards['luckiest'], 'value' => 'spending', 'isMoney' => true],
-        ['header' => 'best_balance_header', 'column' => 'balance', 'users' => $leaderboards['best_balance'], 'value' => 'balance', 'isMoney' => true],
-        ['header' => 'worst_balance_header', 'column' => 'balance', 'users' => $leaderboards['worst_balance'], 'value' => 'balance', 'isMoney' => true],
-    ];
+    $boards = \App\Helpers\Leaderboards::boards($leaderboards, true);
     $ranges = [
         'month_to_date' => 'range_chooser_month_to_date',
         'month' => 'range_chooser_month',
@@ -138,7 +129,7 @@
     </div>
 
     <div class="columns is-multiline">
-        @foreach (array_filter($boards, fn ($board) => $board['users']->isNotEmpty()) as $board)
+        @foreach ($boards as $board)
             <div class="column is-full-tablet is-half-desktop">
                 <div class="box">
                     <h2 class="title is-4 has-text-centered">@lang('leaderboards.'.$board['header'])</h2>

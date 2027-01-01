@@ -150,19 +150,13 @@ public class LeaderboardsActivity extends BaseActivity {
                 String.join(" \u00b7 ", amounts), 0);
         }
 
-        // Ranked boards with the change in the last period
-        addBoard(leaderboards.getJSONArray("best_beer"), R.string.leaderboards_best_beer, "amount", false, currency,
-            changeFormat);
-        addBoard(leaderboards.getJSONArray("best_soda"), R.string.leaderboards_best_soda, "amount", false, currency,
-            changeFormat);
-        addBoard(leaderboards.getJSONArray("best_snacks"), R.string.leaderboards_best_snacks, "amount", false, currency,
-            changeFormat);
-        addBoard(leaderboards.getJSONArray("best_spenders"), R.string.leaderboards_best_spenders, "spending", true,
-            currency, changeFormat);
-        addBoard(leaderboards.getJSONArray("best_balance"), R.string.leaderboards_best_balance, "balance", true,
-            currency, changeFormat);
-        addBoard(leaderboards.getJSONArray("worst_balance"), R.string.leaderboards_worst_balance, "balance", true,
-            currency, changeFormat);
+        // Ranked boards with the change in the last period, the server chooses the boards and their names
+        var rankedBoards = leaderboards.getJSONArray("boards");
+        for (var i = 0; i < rankedBoards.length(); i++) {
+            var board = rankedBoards.getJSONObject(i);
+            addBoard(board.getJSONArray("items"), board.getString("title"), board.getBoolean("money"), currency,
+                changeFormat);
+        }
 
         // Totals of the whole range
         var totals = leaderboards.getJSONObject("totals");
@@ -182,9 +176,13 @@ public class LeaderboardsActivity extends BaseActivity {
     }
 
     private LinearLayout addGroup(int titleId) {
+        return addGroup(getString(titleId));
+    }
+
+    private LinearLayout addGroup(String title) {
         var inflater = LayoutInflater.from(this);
         var subheader = (TextView) inflater.inflate(R.layout.view_list_subheader, boards, false);
-        subheader.setText(titleId);
+        subheader.setText(title);
         boards.addView(subheader);
         var group = (LinearLayout) inflater.inflate(R.layout.view_list_group, boards, false);
         boards.addView(group);
@@ -198,14 +196,14 @@ public class LeaderboardsActivity extends BaseActivity {
         group.addView(view);
     }
 
-    private void addBoard(JSONArray items, int titleId, String key, boolean isMoney, String currency, int changeFormat)
+    private void addBoard(JSONArray items, String title, boolean isMoney, String currency, int changeFormat)
         throws JSONException {
         if (items.length() == 0)
             return;
-        var group = addGroup(titleId);
+        var group = addGroup(title);
         for (var i = 0; i < items.length(); i++) {
             var item = items.getJSONObject(i);
-            var value = item.getDouble(key);
+            var value = item.getDouble("value");
             var change = item.optDouble("change", 0);
             var changeText = (change >= 0 ? "+" : "\u2212")
                 + (isMoney ? Formatters.money(currency, Math.abs(change))

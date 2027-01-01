@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- The leaderboards show the boards of the server, so new boards appear without updating the app
+
 ### Fixed
 
 - The games fill the whole screen, also around the camera, with the buttons out of its way
