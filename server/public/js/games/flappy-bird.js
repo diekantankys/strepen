@@ -220,10 +220,15 @@ strepenGame(({ canvas, stage, status, points, effect, flash, finish, state }) =>
         ctx.restore();
     }
 
-    function drawPlayer() {
+    // Where the bird is, a ghost of the other player in a versus round is drawn at the same distance
+    function pose() {
+        return { scroll, y, velocity, caps, flap: clock - flapTime, dead: state() === 'ended' };
+    }
+
+    function drawPlayer({ y, velocity, caps, flap, dead }, x = playerX) {
         ctx.save();
-        ctx.translate(playerX, y);
-        ctx.rotate(state() === 'ended' ? 1.3 : velocity * .00085);
+        ctx.translate(x, y);
+        ctx.rotate(dead ? 1.3 : velocity * .00085);
         if (caps === 3) {
             circle(0, 0, 38, '#8ffff537');
             ctx.lineWidth = 3;
@@ -241,7 +246,7 @@ strepenGame(({ canvas, stage, status, points, effect, flash, finish, state }) =>
         }
         ctx.save();
         ctx.translate(-14, 5);
-        ctx.rotate(.3 + .58 * Math.cos((clock - flapTime) * 18));
+        ctx.rotate(.3 + .58 * Math.cos(flap * 18));
         shape('M0 0Q-5-7-31-9Q-30-2-24 0Q-29 5-18 7Q-15 16 0 7Z', '#fff4dc');
         ctx.restore();
 
@@ -271,7 +276,7 @@ strepenGame(({ canvas, stage, status, points, effect, flash, finish, state }) =>
         ctx.restore();
     }
 
-    function draw() {
+    function draw(ghost) {
         backdrop();
         for (const gate of gates) {
             if (gate.broken) continue;
@@ -287,8 +292,15 @@ strepenGame(({ canvas, stage, status, points, effect, flash, finish, state }) =>
             }
         }
         for (const p of particles) circle(p.x, p.y, p.life * 11, p.color);
-        if (state() !== 'idle') drawPlayer();
+        if (state() !== 'idle') {
+            if (ghost) {
+                ctx.globalAlpha = .4;
+                drawPlayer(ghost, playerX + ghost.scroll - scroll);
+                ctx.globalAlpha = 1;
+            }
+            drawPlayer(pose());
+        }
     }
 
-    return { reset, start, resize, update, draw, keys: ['Space', 'ArrowUp'], key: flap, tap: flap };
+    return { reset, start, resize, update, draw, pose, keys: ['Space', 'ArrowUp'], key: flap, tap: flap };
 });

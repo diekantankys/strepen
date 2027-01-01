@@ -259,10 +259,10 @@ window.strepenGame = function (setup) {
         const dt = Math.max(0, Math.min(.08, (now - lastFrame) / 1000 || 0));
         lastFrame = now;
         if (state() !== 'paused') {
-            for (const player of players) {
-                player.game.update(dt);
-                player.game.draw();
-            }
+            for (const player of players) player.game.update(dt);
+            // In a versus round every player sees a ghost of the other player
+            const ghosts = versus() && state() !== 'idle' ? players.map(player => player.game.pose?.()).reverse() : [];
+            players.forEach((player, index) => player.game.draw(ghosts[index]));
         }
         requestAnimationFrame(loop);
     }

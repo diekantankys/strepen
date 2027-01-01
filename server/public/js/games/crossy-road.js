@@ -14,6 +14,9 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
     const body = new THREE.Object3D();
     body.rotation.order = 'YXZ';
     const tint = new THREE.Color();
+    // The ghost of the other player in a versus round has pale colours, the blocks can not be see-through one by one
+    const pale = new THREE.Color(0xffffff);
+    let ghostly = false;
     blocks.frustumCulled = false;
     blocks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     // Three r128 allocates instance colours from the current count on the first write.
@@ -46,7 +49,9 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
         transform.scale.set(w, h, d);
         transform.updateMatrix();
         blocks.setMatrixAt(blocks.count, transform.matrix);
-        blocks.setColorAt(blocks.count++, tint.setHex(color));
+        tint.setHex(color);
+        if (ghostly) tint.lerp(pale, .6);
+        blocks.setColorAt(blocks.count++, tint);
     }
 
     function reset() {
@@ -352,20 +357,23 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
         blocks.setMatrixAt(blocks.count - 1, transform.matrix.premultiply(body.matrix));
     }
 
-    function drawPlayer() {
-        const { x, row, y } = player;
+    // Where the crate is and how it moves, a ghost of the other player in a versus round is drawn the same way
+    function pose() {
+        return { ...player, progress: hop?.progress ?? null, drowned, deathTime, heading, bounce: Math.max(0, 1 - (clock - landed) / .16) };
+    }
+
+    function drawPlayer({ x, row, y, progress, drowned, deathTime, heading, bounce }) {
         const z = -row;
-        const air = hop ? Math.sin(hop.progress * Math.PI) : 0;
+        const air = progress !== null ? Math.sin(progress * Math.PI) : 0;
         const flat = drowned ? 0 : Math.min(.85, deathTime * 4);
         // Stretch in the air, and bounce after the landing
-        const bounce = Math.max(0, 1 - (clock - landed) / .16);
-        const tall = (1 + air * .16 - bounce * .2 + (hop ? 0 : .015 * Math.sin(clock * 5))) * (1 - flat);
+        const tall = (1 + air * .16 - bounce * .2 + (progress !== null ? 0 : .015 * Math.sin(clock * 5))) * (1 - flat);
         const wide = 1 - air * .07 + bounce * .1 + flat * .3;
         const shadow = 1 - air * .25;
         box(x, .05, z, .92 * shadow, .04, .84 * shadow, 0x754054);
 
         body.position.set(x, y + .05 - (drowned ? deathTime * 2.8 : 0), z);
-        body.rotation.set(hop ? Math.sin(hop.progress * Math.PI * 2) * .24 : 0, heading, 0);
+        body.rotation.set(progress !== null ? Math.sin(progress * Math.PI * 2) * .24 : 0, heading, 0);
         body.scale.set(wide * 1.12, tall * 1.12, wide * 1.12);
         body.updateMatrix();
 
@@ -397,7 +405,7 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
             part(side * .2, .06, .05 + side * air * .2, .24, .12, .36, white);
             for (const dx of [-.26, 0, .26]) {
                 // Loose bottles jump a bit later than the crate
-                const lift = hop ? .07 * Math.max(0, Math.sin(hop.progress * Math.PI * 1.6 + dx * 3)) : 0;
+                const lift = progress !== null ? .07 * Math.max(0, Math.sin(progress * Math.PI * 1.6 + dx * 3)) : 0;
                 const depth = -.06 + .17 * side;
                 part(dx, .82 + lift, depth, .19, .3, .19, 0x076643);
                 part(dx, 1.03 + lift, depth, .12, .16, .12, 0x02995d);
@@ -418,7 +426,7 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
         camera.updateProjectionMatrix();
     }
 
-    function draw() {
+    function draw(ghost) {
         blocks.count = 0;
         const focusZ = -cameraRow - halfHeight * .46;
         // Centre the crate horizontally despite the oblique view.
@@ -428,7 +436,13 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
         for (const lane of lanes.values()) {
             if (Math.abs(lane.row + focusZ) <= halfHeight * 1.32 + halfWidth * .31 + 3) drawLane(lane);
         }
-        drawPlayer();
+        // On the same tile the ghost would flicker through the crate
+        if (ghost && (Math.abs(ghost.x - player.x) > .5 || Math.abs(ghost.row - player.row) > .5)) {
+            ghostly = true;
+            drawPlayer(ghost);
+            ghostly = false;
+        }
+        drawPlayer(pose());
         blocks.instanceMatrix.needsUpdate = blocks.instanceColor.needsUpdate = true;
         renderer.render(scene, camera);
     }
@@ -447,5 +461,5 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
         renderer.dispose();
     }
 
-    return { reset, start: key, key, keys: Object.keys(moves), repeat: true, swipe, resize, update, draw, dispose };
+    return { reset, start: key, key, keys: Object.keys(moves), repeat: true, swipe, resize, update, draw, pose, dispose };
 });
