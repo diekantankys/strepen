@@ -1,4 +1,4 @@
-strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
+strepenGame(({ canvas, status, points, effect, flash, finish, state, safeTop }) => {
     const ctx = canvas.getContext('2d');
     const ink = '#251832';
     const cream = '#fff0c4';
@@ -265,7 +265,7 @@ strepenGame(({ canvas, status, points, effect, flash, finish, state }) => {
         if (!width) return;
         landscape = width > height;
         // On a low screen the round label moves next to the board.
-        const header = height < 480 && landscape ? 66 : 108;
+        const header = (height < 480 && landscape ? 66 : 108) + safeTop();
         const cols = landscape ? long : short, rows = landscape ? short : long;
         tile = Math.min((width - 12) / cols, (height - header - 10) / rows, 76);
         left = (width - tile * cols) / 2;

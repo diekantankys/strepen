@@ -10,10 +10,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: clamp(72px, 8vw, 130px) 28px 40px;
+    padding: calc(clamp(72px, 8vw, 130px) + var(--safe-top)) calc(28px + var(--safe-right)) 40px calc(28px + var(--safe-left));
     gap: clamp(16px, 5vw, 100px);
 }
-.wheel-back { position: absolute; top: 16px; left: 16px; margin: env(safe-area-inset-top, 0) 0 0 env(safe-area-inset-left, 0) }
+.wheel-back { position: absolute; top: calc(16px + var(--safe-top)); left: calc(16px + var(--safe-left)) }
 .wheel-machine { width: min(49vw, 76vh, 640px); flex-shrink: 0 }
 .wheel-svg { display: block; width: 100%; filter: drop-shadow(0 16px 24px #130a2555) }
 #wheel-disc { transform-origin: 240px 240px }
@@ -68,7 +68,7 @@
 #wheel-message.won { color: #68efc7 }
 #wheel-message.lost { color: #ff8d98 }
 @media (max-width: 800px) {
-    .wheel-layout { flex-direction: column; padding: 55px 16px 26px; gap: 8px }
+    .wheel-layout { flex-direction: column; padding: calc(55px + var(--safe-top)) 16px 26px; gap: 8px }
     .wheel-machine { width: min(88vw, 45vh, 430px) }
     .wheel-panel h1 { font-size: clamp(29px, 8vw, 44px); margin-bottom: 20px }
     .wheel-details { margin: 14px 0; padding: 12px 0; font-size: .78rem }

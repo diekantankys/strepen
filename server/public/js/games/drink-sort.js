@@ -1,9 +1,9 @@
-strepenGame(({ canvas, points, effect, flash, finish, state }) => {
+strepenGame(({ canvas, points, effect, flash, finish, state, safeTop }) => {
     const ctx = canvas.getContext('2d');
     const { PI, sin, cos, min, max, abs, random, floor, hypot } = Math;
     const ink = '#251832';
     const cream = '#fff4d6';
-    const header = 68;
+    let header = 68;
     // The amount of drinks that fill a place, after that they are taken away for a bonus
     const full = 10;
     const bonus = 5;
@@ -276,6 +276,8 @@ strepenGame(({ canvas, points, effect, flash, finish, state }) => {
         height = h;
         ratio = dpr;
         landscape = width > height;
+        // The wall behind the buttons also covers the display cutout
+        header = 68 + safeTop();
         along = landscape ? width : height - header;
         across = landscape ? height - header : width;
         place = along * .27;

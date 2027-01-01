@@ -2,7 +2,7 @@
 .names-layout {
     position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 410px); align-items: center;
     gap: clamp(20px, 4vw, 72px); height: calc(100dvh - var(--bulma-navbar-height, 3.25rem)); min-height: 520px;
-    padding: 22px max(78px, 5vw) 22px max(70px, 4vw);
+    padding: calc(22px + var(--safe-top)) calc(max(78px, 5vw) + var(--safe-right)) 22px calc(max(70px, 4vw) + var(--safe-left));
 }
 .names-machine { height: 100%; min-height: 0; display: grid; place-items: center; container-type: size }
 .names-wheel { width: min(100cqw, 100cqh); aspect-ratio: 1; border-radius: 50%; cursor: pointer; background: none; transition: transform .2s }
@@ -69,7 +69,7 @@
 #names-spin:disabled { opacity: .45; cursor: not-allowed }
 
 @media (max-width: 860px) {
-    .names-layout { grid-template-columns: minmax(0, 1fr); height: auto; gap: 18px; padding: 60px 14px 22px }
+    .names-layout { grid-template-columns: minmax(0, 1fr); height: auto; gap: 18px; padding: calc(60px + var(--safe-top)) 14px 22px }
     .names-machine { height: min(94vw, 62dvh) }
     .names-panel { height: auto; padding: 18px 16px; border-radius: 22px }
     .names-list { flex: none; max-height: 260px }

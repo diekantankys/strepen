@@ -16,6 +16,8 @@ window.strepenGame = function (setup) {
     let score = 0;
     let pointer = null;
     const state = () => stage.dataset.state;
+    // The height of the display cutout that the buttons stay under in the apps
+    const safeTop = () => parseFloat(getComputedStyle(stage).getPropertyValue('--safe-top')) || 0;
 
     // Sound is opt-in on shared kiosks. Short frequency sweeps give actions distinct cues.
     try {
@@ -73,7 +75,7 @@ window.strepenGame = function (setup) {
         }, 560);
     }
 
-    const game = setup({ canvas, stage, status, points, effect, flash, finish, state });
+    const game = setup({ canvas, stage, status, points, effect, flash, finish, state, safeTop });
     const resize = () => {
         const { clientWidth: w, clientHeight: h } = stage;
         if (!w || !h) return;

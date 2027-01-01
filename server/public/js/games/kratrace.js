@@ -629,7 +629,8 @@
         const ratio = canvas.width / width;
         context.setTransform(ratio, 0, 0, ratio, 0, 0);
         const floorY = height - max(inset, 14);
-        const top = max(70, min(height * .36, floorY - racers.length * 52));
+        const safeTop = parseFloat(getComputedStyle(stage).getPropertyValue('--safe-top')) || 0;
+        const top = max(70 + safeTop, min(height * .36, floorY - racers.length * 52));
         const lane = (floorY - top) / racers.length;
         const size = min(lane * 1.1, width * .2, 118);
 
