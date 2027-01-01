@@ -11,6 +11,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Notifications\LowBalance;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -56,7 +57,7 @@ class ApiExtendedEndpointsTest extends TestCase
     public function test_user_edit_updates_profile_password_and_uploaded_assets()
     {
         Storage::fake();
-        $user = User::factory()->password('old-secret')->create();
+        $user = User::factory()->password('old-secret')->create(['birthday' => null]);
 
         $this->authPost($user, 'api.users.edit', ['user' => $user], [
             'firstname' => 'Edited',
@@ -89,6 +90,20 @@ class ApiExtendedEndpointsTest extends TestCase
 
         $this->assertNull($user->fresh()->avatar);
         $this->assertNull($user->fresh()->thanks);
+    }
+
+    public function test_minors_can_not_change_their_birthday_but_managers_can()
+    {
+        $minor = User::factory()->create(['birthday' => now()->subYears(12)->startOfDay()]);
+        $birthday = $minor->birthday->format('Y-m-d');
+
+        $this->authPost($minor, 'api.users.edit', ['user' => $minor], ['birthday' => '1990-01-01'])->assertOk();
+        $this->assertSame($birthday, $minor->fresh()->birthday->format('Y-m-d'));
+
+        // Sanctum caches the authenticated user between requests in one test
+        Auth::forgetGuards();
+        $this->authPost(User::factory()->manager()->create(), 'api.users.edit', ['user' => $minor], ['birthday' => '1990-01-01'])->assertOk();
+        $this->assertSame('1990-01-01', $minor->fresh()->birthday->format('Y-m-d'));
     }
 
     public function test_api_inventory_and_user_inventory_endpoints_include_products()

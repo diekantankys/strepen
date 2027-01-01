@@ -240,7 +240,8 @@ class ApiUsersController extends ApiController
             }
         }
 
-        if ($request->has('birthday')) {
+        // Minors can't change their birthday to get access to alcoholic products and games of chance, like the website
+        if ($request->has('birthday') && (! $user->minor || $request->user()->manager)) {
             $user->birthday = $request->input('birthday');
         }
 
