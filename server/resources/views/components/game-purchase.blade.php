@@ -1,5 +1,5 @@
 @props(['item', 'price', 'balance' => null, 'reason' => null, 'isKiosk' => false])
-@php($blocked = $errors->has('purchase') || $reason !== null || ($balance !== null && $balance < $price))
+@php($blocked = $errors->has('purchase') || $reason !== null || ($balance !== null && ! App\Services\GameCheckout::canAfford($balance, $price)))
 <div class="modal results purchase is-active" role="dialog" aria-modal="true" aria-labelledby="purchase-title">
     <div class="modal-background" wire:click="cancelPurchase"></div>
     <div class="modal-card">

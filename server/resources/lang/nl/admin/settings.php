@@ -9,7 +9,7 @@ return [
     'change_settings.header' => 'Algemene instellingen wijzigen',
     'change_settings.currency_symbol' => 'Geldeenheid symbool',
     'change_settings.currency_name' => 'Geldeenheid naam',
-    'change_settings.min_user_balance' => 'Minimaal gebruikerssaldo<br />(voor saldo-te-laag-melding)',
+    'change_settings.min_user_balance' => 'Minimaal gebruikerssaldo<br />(voor saldo-te-laag-melding en kansspellen)',
     'change_settings.max_stripe_amount' => 'Maximale hoeveelheid voor<br />normaal product strepen',
     'change_settings.minor_age' => 'Minderjarige leeftijd (in jaren)',
     'change_settings.pagination_rows' => 'Paginatie hoeveel regels',

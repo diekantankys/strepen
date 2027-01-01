@@ -9,7 +9,7 @@ return [
     'change_settings.header' => 'Change global settings',
     'change_settings.currency_symbol' => 'Currency symbol',
     'change_settings.currency_name' => 'Currency name',
-    'change_settings.min_user_balance' => 'Minimal user balance<br />(for balance to low notification)',
+    'change_settings.min_user_balance' => 'Minimal user balance<br />(for balance too low notification and games of chance)',
     'change_settings.max_stripe_amount' => 'Maximal amount for normal<br />product stripe',
     'change_settings.minor_age' => 'Minor age (in years)',
     'change_settings.pagination_rows' => 'Pagination how many rows',

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Game;
 use App\Models\GamePrize;
+use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Voucher;
@@ -16,6 +17,12 @@ use Illuminate\Validation\ValidationException;
 
 class GameCheckout
 {
+    // Players may pay until their balance after paying would drop below the minimal user balance setting
+    public static function canAfford(float $balance, float $price): bool
+    {
+        return round($balance - $price, 2) >= (float) Setting::get('min_user_balance');
+    }
+
     // Store this snapshot in a locked property until the player confirms.
     public static function quote(Game $game, array $choice = []): array
     {
@@ -69,7 +76,7 @@ class GameCheckout
             }
 
             $price = $game->price_cents / 100;
-            if ($user->balance < $price) {
+            if (! self::canAfford($user->balance, $price)) {
                 throw ValidationException::withMessages(['purchase' => __('wheel.insufficient')]);
             }
 

@@ -34,6 +34,7 @@ class SpinTheWheelTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Setting::set('min_user_balance', 0);
         $this->wheel = Game::where('slug', 'spin-the-wheel')->firstOrFail();
         $this->product = Product::factory()->create(['price' => 1.25, 'amount' => 12]);
         $this->player = User::factory()->create(['balance' => 5, 'birthday' => '1990-01-01']);
@@ -194,6 +195,24 @@ class SpinTheWheelTest extends TestCase
         Livewire::test(SpinTheWheel::class)->call('openPurchase')->call('confirmPurchase')->assertHasErrors('purchase');
         $this->assertDatabaseCount('transactions', 0);
         $this->assertDatabaseCount('vouchers', 0);
+    }
+
+    public function test_players_can_pay_until_the_minimal_user_balance(): void
+    {
+        $this->enable();
+        // The pot can pay a second prize, so only the balance blocks the second spin
+        $this->wheel->max_deficit_cents = 10000;
+        $this->wheel->save();
+        Setting::set('min_user_balance', -10);
+        $this->player->balance = -9.75;
+        $this->player->save();
+        Livewire::test(SpinTheWheel::class)->call('openPurchase')->assertDontSee(__('wheel.insufficient'))
+            ->call('confirmPurchase')->assertHasNoErrors();
+        $this->assertSame(-10.0, $this->player->fresh()->balance);
+
+        Livewire::test(SpinTheWheel::class)->call('openPurchase')->assertSee(__('wheel.insufficient'))
+            ->call('confirmPurchase')->assertHasErrors('purchase');
+        $this->assertSame(1, Transaction::whereType(Transaction::TYPE_PAYMENT)->count());
     }
 
     public function test_minors_do_not_see_games_of_chance_and_users_without_a_birthday_can_pay(): void
