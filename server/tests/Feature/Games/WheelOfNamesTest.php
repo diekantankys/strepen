@@ -16,7 +16,7 @@ class WheelOfNamesTest extends TestCase
 
         $this->actingAs(User::factory()->create());
         $this->get(route('games.index'))->assertOk()
-            ->assertSeeInOrder([route('games.wheel-of-names'), '/images/games/wheel-of-names-tile.png', __('names.description')], false);
+            ->assertSeeInOrder([route('games.wheel-of-names'), '/images/games/wheel-of-names-tile.webp', __('names.description')], false);
         $this->get(route('games.wheel-of-names'))->assertOk()
             ->assertSeeInOrder(['id="names-input"', '/js/games/wheel-of-names.js'], false);
     }

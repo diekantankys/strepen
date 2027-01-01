@@ -13,7 +13,7 @@ class ArcadeTest extends TestCase
 
         $response = $this->get(route('games.index'))->assertOk()->assertSee(__('games.title'));
         foreach (['flappy-bird', 'crossy-road', 'minesweeper', 'drink-sort'] as $slug) {
-            $response->assertSeeInOrder([route('games.'.$slug), '/images/games/'.$slug.'-tile.png'], false);
+            $response->assertSeeInOrder([route('games.'.$slug), '/images/games/'.$slug.'-tile.webp'], false);
         }
     }
 

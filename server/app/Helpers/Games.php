@@ -34,7 +34,7 @@ class Games
         return array_map(fn ($game) => $game + [
             'gambling' => false,
             'url' => route('games.'.$game['slug']),
-            'image' => '/images/games/'.$game['slug'].'-tile.png',
+            'image' => '/images/games/'.$game['slug'].'-tile.webp',
         ], $games);
     }
 

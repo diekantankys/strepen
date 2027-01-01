@@ -42,11 +42,11 @@ class GamesListTest extends TestCase
                 'name' => __('games.flappy_bird'),
                 'description' => __('games.flappy_bird_description'),
                 'gambling' => false,
-                'image' => asset('/images/games/flappy-bird-tile.png'),
+                'image' => asset('/images/games/flappy-bird-tile.webp'),
             ]);
         $this->assertSame(['flappy-bird', 'crossy-road', 'minesweeper', 'drink-sort', 'wheel-of-names'], $response->json('data.*.slug'));
         foreach ($response->json('data.*.slug') as $slug) {
-            $this->assertFileExists(public_path('images/games/'.$slug.'-tile.png'));
+            $this->assertFileExists(public_path('images/games/'.$slug.'-tile.webp'));
         }
     }
 
@@ -59,8 +59,8 @@ class GamesListTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.5.slug', 'spin-the-wheel')->assertJsonPath('data.5.gambling', false)
             ->assertJsonPath('data.6.slug', 'kratrace')->assertJsonPath('data.6.gambling', true);
-        $this->assertFileExists(public_path('images/games/spin-the-wheel-tile.png'));
-        $this->assertFileExists(public_path('images/games/kratrace-tile.png'));
+        $this->assertFileExists(public_path('images/games/spin-the-wheel-tile.webp'));
+        $this->assertFileExists(public_path('images/games/kratrace-tile.webp'));
     }
 
     public function test_play_link_logs_in_once_and_embeds_the_game(): void

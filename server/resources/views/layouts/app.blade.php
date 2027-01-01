@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="/css/style.css?v={{ config('app.version') }}">
     @livewireStyles
     @if (isset($chartjs))
-        <script src="/js/chart.min.js"></script>
+        <script src="/js/chart.min.js?v={{ config('app.version') }}"></script>
     @endif
 </head>
 <body>

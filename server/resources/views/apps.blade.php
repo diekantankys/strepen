@@ -18,11 +18,11 @@
 
                     <p>
                         <a href="https://play.google.com/store/apps/details?id=nl.plaatsoft.strepen" target="_blank" rel="noreferrer">
-                            <img alt="Get it on Google Play" src="/images/google-play-download.png" style="width: 250px;">
+                            <img alt="Get it on Google Play" src="/images/google-play-download.png" width="250" height="97" decoding="async">
                         </a>
 
                         <a href="https://github.com/diekantankys/strepen/releases/download/android-v2.1.0/strepen-2.1.0.apk">
-                            <img alt="Direct apk download" src="/images/direct-apk-download.png" style="width: 250px;">
+                            <img alt="Direct apk download" src="/images/direct-apk-download.png" width="250" height="97" decoding="async">
                         </a>
                     </p>
                 </div>

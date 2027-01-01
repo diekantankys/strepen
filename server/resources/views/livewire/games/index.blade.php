@@ -7,7 +7,7 @@
                 <a href="{{ $game['url'] }}">
                     <div class="card">
                         <div class="card-image">
-                            <img class="game-tile" src="{{ $game['image'] }}" alt="{{ $game['name'] }}">
+                            <img class="game-tile" src="{{ $game['image'] }}" alt="{{ $game['name'] }}" width="1440" height="660" loading="lazy" decoding="async">
                             @if ($game['gambling'])
                                 <div class="card-image-tags"><span class="tag is-warning">@lang('games.gambling')</span></div>
                             @endif
