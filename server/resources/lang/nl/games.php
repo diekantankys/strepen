@@ -15,6 +15,8 @@ return [
     'versus_wins' => ':name wint!',
     'versus_draw' => 'Gelijkspel!',
     'versus_again' => 'Nog een keer',
+    'versus_save' => 'Score opslaan',
+    'versus_saved' => '✓ Opgeslagen voor :name',
     'sound' => 'Geluidseffecten',
     'shield' => 'Schild!',
     'hit' => 'Gered!',

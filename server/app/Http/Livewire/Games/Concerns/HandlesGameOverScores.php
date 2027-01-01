@@ -118,6 +118,16 @@ trait HandlesGameOverScores
 
     private function persistAnonymousScore(Game $game): void
     {
+        $score = $this->saveAnonymousScore($game, $this->score);
+        if ($score !== null) {
+            $this->persistedScoreId = $score->id;
+            $this->persistedScoreUserId = null;
+        }
+    }
+
+    // An anonymous score is only kept when it beats the best anonymous score of this month
+    protected function saveAnonymousScore(Game $game, int $score): ?GameScore
+    {
         $existing = GameScore::where('game_id', $game->id)
             ->whereNull('user_id')
             ->whereYear('created_at', now()->year)
@@ -125,16 +135,15 @@ trait HandlesGameOverScores
             ->orderByDesc('score')
             ->first();
 
-        if (! $existing || $this->score > $existing->score) {
-            $score = GameScore::create([
-                'game_id' => $game->id,
-                'user_id' => null,
-                'score' => $this->score,
-            ]);
-
-            $this->persistedScoreId = $score->id;
-            $this->persistedScoreUserId = null;
+        if ($existing && $score <= $existing->score) {
+            return null;
         }
+
+        return GameScore::create([
+            'game_id' => $game->id,
+            'user_id' => null,
+            'score' => $score,
+        ]);
     }
 
     private function persistUserScore(Game $game, int $selectedUserId): void

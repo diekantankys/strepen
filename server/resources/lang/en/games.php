@@ -15,6 +15,8 @@ return [
     'versus_wins' => ':name wins!',
     'versus_draw' => 'It is a draw!',
     'versus_again' => 'Play again',
+    'versus_save' => 'Save score',
+    'versus_saved' => '✓ Saved for :name',
     'sound' => 'Sound effects',
     'shield' => 'Shield!',
     'hit' => 'Saved!',

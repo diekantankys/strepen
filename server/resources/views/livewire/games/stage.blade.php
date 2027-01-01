@@ -5,7 +5,7 @@
     <div wire:ignore id="game-container" class="stage" data-state="idle"
         data-shield="@lang('games.shield')" data-hit="@lang('games.hit')"
         @if ($versusKeys)
-            data-players="1" data-versus="{{ json_encode(['player' => __('games.versus_player'), 'wins' => __('games.versus_wins'), 'draw' => __('games.versus_draw'), 'anonymous' => __('components.user_chooser.anonymous')]) }}"
+            data-players="1" data-versus="{{ json_encode(['player' => __('games.versus_player'), 'wins' => __('games.versus_wins'), 'draw' => __('games.versus_draw')]) }}"
         @endif
     >
         <canvas id="{{ $slug }}-canvas" aria-label="@lang('games.'.$key)"
@@ -78,13 +78,23 @@
                 <button type="button" role="radio" aria-checked="true" data-players="1">@lang('games.versus_one')</button>
                 <button type="button" role="radio" aria-checked="false" data-players="2">@lang('games.versus_two')</button>
             </div>
-            @foreach ($versusKeys as $player => $keys)
-                <div class="versus-user">
-                    <kbd>{{ $keys }}</kbd>
-                    <livewire:components.user-chooser :name="'versus_user_'.$player" :userId="$versusUserIds[$player - 1]" :anonymous="true" :inline="true" :key="'versus-user-'.$player" />
-                </div>
-            @endforeach
         </div>
+        @if ($versusScores !== null)
+            <div class="versus-dialogs">
+                @foreach ($versusKeys as $player => $keys)
+                    <div class="versus-dialog">
+                        <p><strong>@lang('games.versus_player', ['number' => $player])</strong> <kbd>{{ $keys }}</kbd></p>
+                        <strong class="versus-dialog-score">{{ $versusScores[$player - 1] }}</strong>
+                        @if ($versusSaved[$player - 1])
+                            <p class="versus-saved">@lang('games.versus_saved', ['name' => App\Models\User::find($versusUserIds[$player - 1])->name ?? __('components.user_chooser.anonymous')])</p>
+                        @else
+                            <livewire:components.user-chooser :name="'versus_user_'.$player" :userId="$versusUserIds[$player - 1]" :anonymous="true" :inline="true" :key="'versus-user-'.$player" />
+                            <button type="button" class="arcade-button" wire:click="saveVersus({{ $player - 1 }})" wire:loading.attr="disabled">@lang('games.versus_save')</button>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @endif
     @endif
 
     <livewire:games.game-over-modal

@@ -89,11 +89,8 @@ window.strepenGame = function (setup) {
     let players = [solo];
     const versus = () => players.length === 2;
 
-    // The names of the chosen users, or the numbers of the players
-    const names = () => [...bar.querySelectorAll('[data-chooser-input]')].map((input, index) => {
-        const name = input.value.trim();
-        return name && name !== texts.anonymous ? name : texts.player.replace(':number', index + 1);
-    });
+    // The players are known by their number, they choose their user after the round
+    const names = () => players.map((_, index) => texts.player.replace(':number', index + 1));
 
     function finish(player) {
         if (state() !== 'playing' || player.out) return;

@@ -170,17 +170,27 @@
 @media (hover: hover) and (pointer: fine) {
     .arcade:has(.stage:is([data-state=idle], [data-result])) .versus-bar { display: flex }
 }
-.arcade:has(.stage:not([data-players="2"])) .versus-user { display: none }
 .versus-modes { display: flex; gap: 4px; padding: 4px; background: #171128; border-radius: 13px; flex-shrink: 0 }
 .versus-modes button { padding: 8px 14px; border-radius: 10px; font-weight: 800; color: #bcaed0; cursor: pointer; white-space: nowrap }
 .versus-modes button[aria-checked=true] { background: var(--accent); color: var(--ink); box-shadow: 0 3px var(--depth) }
-.versus-user { display: flex; align-items: center; gap: 8px; width: 250px }
-.versus-user kbd { padding: 4px 7px; border-radius: 8px; background: #fff2; color: var(--cream); font: 800 .78rem/1.2 system-ui, sans-serif; white-space: nowrap }
-.versus-user .input { height: 42px; border: 2px solid #fff2; border-radius: 12px; background: #171128; color: var(--cream); box-shadow: none }
-.versus-user .input:focus { border-color: var(--accent) }
-.versus-user .input::placeholder { color: #a797bb }
-.versus-user .dropdown-menu { top: auto; bottom: 100%; padding: 0 0 6px }
-.versus-user .dropdown-content { max-height: 50vh; overflow: auto }
+/* After a round every player saves their score in a dialog on their own half, the result moves up to make room */
+.stage[data-result] .curtain { place-items: start center; padding-top: calc(9vh + var(--safe-top)) }
+.versus-dialogs { display: none; position: absolute; z-index: 2; inset: auto 0 96px; grid-template-columns: 1fr 1fr; justify-items: center; pointer-events: none }
+.arcade:has(.stage[data-result]) .versus-dialogs { display: grid }
+.versus-dialog {
+    display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(320px, calc(100% - 24px)); padding: 16px 18px; pointer-events: auto;
+    background: #251b39f5; border: 2px solid #fff3; border-radius: 22px; box-shadow: 0 18px 50px #0009; color: var(--cream); text-align: center;
+}
+.versus-dialog kbd { margin-left: 6px; padding: 3px 7px; border-radius: 8px; background: #fff2; color: var(--cream); font: 800 .75rem/1.2 system-ui, sans-serif }
+.versus-dialog-score { font-size: 2.6rem; font-weight: 950; line-height: 1; color: var(--accent); text-shadow: 0 3px var(--depth) }
+.versus-dialog .arcade-button { margin: 0; min-width: 0; width: 100% }
+.versus-dialog .arcade-button::before { display: none }
+.versus-saved { font-weight: 800; color: #68efc7 }
+.versus-dialog .input { height: 42px; border: 2px solid #fff2; border-radius: 12px; background: #171128; color: var(--cream); box-shadow: none }
+.versus-dialog .input:focus { border-color: var(--accent) }
+.versus-dialog .input::placeholder { color: #a797bb }
+.versus-dialog .dropdown-menu { top: auto; bottom: 100%; padding: 0 0 6px }
+.versus-dialog .dropdown-content { max-height: 40vh; overflow: auto; text-align: left }
 /* The confetti of the winners flies over the whole page */
 .wheel-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50 }
 @media (prefers-reduced-motion: reduce) {
