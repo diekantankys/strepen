@@ -139,8 +139,15 @@ trait HandlesGameOverScores
 
     private function persistUserScore(Game $game, int $selectedUserId): void
     {
+        $this->persistedScoreId = $this->saveUserScore($game, $selectedUserId, $this->score)->id;
+        $this->persistedScoreUserId = $selectedUserId;
+    }
+
+    // A user keeps one score a month, the best one
+    protected function saveUserScore(Game $game, int $userId, int $score): GameScore
+    {
         $scores = GameScore::where('game_id', $game->id)
-            ->where('user_id', $selectedUserId)
+            ->where('user_id', $userId)
             ->whereYear('created_at', now()->year)
             ->whereMonth('created_at', now()->month)
             ->orderByDesc('score')
@@ -155,24 +162,18 @@ trait HandlesGameOverScores
                 GameScore::whereIn('id', $duplicateIds)->delete();
             }
 
-            if ($this->score > $existing->score) {
-                $existing->update(['score' => $this->score]);
+            if ($score > $existing->score) {
+                $existing->update(['score' => $score]);
             }
 
-            $this->persistedScoreId = $existing->id;
-            $this->persistedScoreUserId = $selectedUserId;
-
-            return;
+            return $existing;
         }
 
-        $score = GameScore::create([
+        return GameScore::create([
             'game_id' => $game->id,
-            'user_id' => $selectedUserId,
-            'score' => $this->score,
+            'user_id' => $userId,
+            'score' => $score,
         ]);
-
-        $this->persistedScoreId = $score->id;
-        $this->persistedScoreUserId = $selectedUserId;
     }
 
     private function sameUser($left, $right): bool

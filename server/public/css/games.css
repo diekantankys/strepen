@@ -100,10 +100,10 @@
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
-#score { font-size: 1.7rem; font-weight: 950; color: white }
-#status:not(:empty) { color: #ffcf52; margin-left: 12px }
-#status.urgent { color: #ff8697 }
-#feedback {
+.score { font-size: 1.7rem; font-weight: 950; color: white }
+.status:not(:empty) { color: #ffcf52; margin-left: 12px }
+.status.urgent { color: #ff8697 }
+.feedback {
     pointer-events: none;
     position: absolute;
     top: 21%;
@@ -140,8 +140,8 @@
 @media (max-width: 540px) {
     .game-hud { inset: 9px 8px auto; gap: 5px }
     .points { padding: 0 9px }
-    #score { font-size: 1.35rem }
-    #status:not(:empty) { margin-left: 7px; font-size: 14px }
+    .score { font-size: 1.35rem }
+    .status:not(:empty) { margin-left: 7px; font-size: 14px }
 }
 @media (max-height: 570px) {
     .curtain img { display: none }
@@ -149,6 +149,38 @@
     .curtain .arcade-button { margin-top: 15px }
     .curtain { padding-top: calc(53px + var(--safe-top)) }
 }
+/* Two players side by side on a computer, with the choice of players and their users in a bar at the bottom */
+.versus { display: none; position: absolute; inset: 0; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--ink) }
+.stage[data-players="2"] .versus { display: grid }
+.stage[data-players="2"] > canvas, .stage[data-players="2"] .game-hud .points { display: none }
+.versus-side { position: relative; overflow: hidden; min-width: 0 }
+.versus-side .points { top: calc(14px + var(--safe-top)); gap: 10px }
+.versus-name { font-size: .95rem; color: var(--accent) }
+.versus-side canvas { transition: filter .4s }
+.versus-side[data-out] canvas { filter: grayscale(.8) brightness(.55) }
+.stage[data-state=idle] .versus-side .points { display: none }
+.curtain .result { display: none }
+.stage[data-result] .curtain { display: grid }
+.stage[data-result] .result { display: block }
+.versus-bar {
+    display: none; position: absolute; z-index: 2; left: 50%; bottom: 22px; transform: translateX(-50%); align-items: center; gap: 10px; max-width: calc(100% - 24px);
+    padding: 8px 10px; background: #251b39f5; border: 2px solid #fff3; border-radius: 20px; box-shadow: 0 18px 50px #0009, 0 0 0 6px #251b3955;
+}
+.arcade:has(> .versus-bar) { position: relative }
+@media (hover: hover) and (pointer: fine) {
+    .arcade:has(.stage:is([data-state=idle], [data-result])) .versus-bar { display: flex }
+}
+.arcade:has(.stage:not([data-players="2"])) .versus-user { display: none }
+.versus-modes { display: flex; gap: 4px; padding: 4px; background: #171128; border-radius: 13px; flex-shrink: 0 }
+.versus-modes button { padding: 8px 14px; border-radius: 10px; font-weight: 800; color: #bcaed0; cursor: pointer; white-space: nowrap }
+.versus-modes button[aria-checked=true] { background: var(--accent); color: var(--ink); box-shadow: 0 3px var(--depth) }
+.versus-user { display: flex; align-items: center; gap: 8px; width: 250px }
+.versus-user kbd { padding: 4px 7px; border-radius: 8px; background: #fff2; color: var(--cream); font: 800 .78rem/1.2 system-ui, sans-serif; white-space: nowrap }
+.versus-user .input { height: 42px; border: 2px solid #fff2; border-radius: 12px; background: #171128; color: var(--cream); box-shadow: none }
+.versus-user .input:focus { border-color: var(--accent) }
+.versus-user .input::placeholder { color: #a797bb }
+.versus-user .dropdown-menu { top: auto; bottom: 100%; padding: 0 0 6px }
+.versus-user .dropdown-content { max-height: 50vh; overflow: auto }
 /* The confetti of the winners flies over the whole page */
 .wheel-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50 }
 @media (prefers-reduced-motion: reduce) {
@@ -198,7 +230,7 @@
 }
 @media (max-width: 360px) {
     .points { left: 44% }
-    .points #status:not(:empty) { font-size: 12px }
+    .points .status:not(:empty) { font-size: 12px }
 }
 
 .purchase .modal-card { width: min(92vw, 460px) }
