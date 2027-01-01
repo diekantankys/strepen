@@ -92,7 +92,6 @@ class Kratrace extends Component
     {
         $game = $this->game();
         $prizes = $game->activePrizes();
-        $total = max(1, $prizes->sum('segments'));
 
         return view('livewire.games.kratrace', $this->purchaseData($game) + [
             'racers' => $prizes->map(fn ($prize, $index) => [
@@ -101,7 +100,6 @@ class Kratrace extends Component
                 'image' => $prize->image(),
                 'color' => GamePrize::COLORS[$index % count(GamePrize::COLORS)],
                 'weight' => $prize->segments,
-                'chance' => round($prize->segments / $total * 100, 1),
                 'open' => $this->canPay($game, $prize),
             ])->all(),
         ])->layout('layouts.app', ['title' => __('race.title'), 'hideFooter' => true]);

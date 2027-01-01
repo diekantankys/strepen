@@ -17,11 +17,10 @@
 .race-card input { position: absolute; opacity: 0; pointer-events: none }
 .race-card img { width: 54px; height: 54px; object-fit: cover; border: 2px solid #281732; border-radius: 12px; background: #fff4d6 }
 .race-card span { font-weight: 700; overflow-wrap: anywhere }
-.race-card strong { color: var(--cream); font-size: 1.2rem; font-weight: 900 }
 .race-card small { color: #ffd0a8; font-weight: 700 }
 .race-card:hover { transform: translateY(-3px) }
 .race-card:has(:checked) { background: var(--color); border-color: #fff; transform: translateY(-4px) scale(1.03); color: #1d1230; box-shadow: 0 6px 0 #0005 }
-.race-card:has(:checked) :is(strong, small) { color: #1d1230 }
+.race-card:has(:checked) small { color: #1d1230 }
 .race-card:has(:checked) img { animation: racer-hop .45s ease-in-out infinite alternate }
 .race-card:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px }
 @keyframes racer-hop { to { transform: translateY(-6px) rotate(6deg) } }
@@ -59,7 +58,6 @@
     .race-cards legend { display: none }
     .race-card { padding: 4px 2px; border-radius: 11px; font-size: .74rem }
     .race-card img { width: 32px; height: 32px }
-    .race-card strong { font-size: 1rem }
     .race-balance, #race-message:not(:empty) { margin-top: 5px }
 }
 @media (max-width: 540px) {

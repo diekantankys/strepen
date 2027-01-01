@@ -29,7 +29,6 @@
                         <input type="radio" name="racer" value="{{ $index }}" @checked($index === 0)>
                         <img src="{{ $racer['image'] }}" alt="">
                         <span>{{ $racer['amount'] }} × {{ $racer['name'] }}</span>
-                        <strong>{{ $racer['chance'] }}%</strong>
                         @if (! $game->free_only && ! $racer['open'])
                             <small>@lang('race.locked')</small>
                         @endif
@@ -70,7 +69,6 @@
                 <li>
                     <span class="prize-tile" style="background: {{ $colors[$quote['pick']] }}"><img src="{{ $pick['image'] }}" alt=""></span>
                     <span class="wheel-prize">{{ $pick['amount'] }} × {{ $pick['productName'] }}</span>
-                    <strong>{{ $racers[$quote['pick']]['chance'] ?? '?' }}%</strong>
                 </li>
             </ul>
             <p class="wheel-note mt-3 mb-0">@lang('race.notice')</p>

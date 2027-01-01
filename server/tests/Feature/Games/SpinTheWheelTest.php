@@ -246,7 +246,8 @@ class SpinTheWheelTest extends TestCase
         $this->player->balance = 100;
         $this->player->save();
         $this->get(route('games.spin-the-wheel'))->assertOk()
-            ->assertSeeInOrder([$this->product->name, '12.5%', '3 × '.$other->name, '25%', '37.5%']);
+            ->assertSeeInOrder([$this->product->name, '3 × '.$other->name])
+            ->assertDontSee('12.5%')->assertDontSee('37.5%')->assertDontSee(__('wheel.odds'));
 
         // Every segment gives the prize that is drawn on it
         $results = [];

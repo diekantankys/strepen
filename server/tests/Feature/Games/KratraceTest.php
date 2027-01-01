@@ -75,7 +75,7 @@ class KratraceTest extends TestCase
 
         $this->actingAs($this->player);
         $this->get(route('games.index'))->assertSee(route('games.kratrace'))->assertSee(__('race.description'));
-        $this->get(route('games.kratrace'))->assertOk()->assertSee('Test beer')->assertSee('60%');
+        $this->get(route('games.kratrace'))->assertOk()->assertSee('Test beer')->assertDontSee('60%');
     }
 
     public function test_chances_can_be_shared_evenly(): void

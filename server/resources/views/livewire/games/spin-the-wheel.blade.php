@@ -76,21 +76,19 @@
                                 <li>
                                     <span class="prize-tile" style="background: {{ $colors[$index] }}"><img src="{{ $prize->image() }}" alt=""></span>
                                     <span class="wheel-prize">{{ $prize->amount }} × {{ $prize->product->name }}</span>
-                                    <strong>{{ $prize->segments * 12.5 }}%</strong>
                                 </li>
                             @endforeach
                         </ul>
                     @endif
                 @endif
-                <div class="wheel-details">
-                    <div>@lang('wheel.odds')<strong>{{ $prizes->sum('segments') * 12.5 }}%</strong></div>
-                    @unless ($game->free_only)
+                @unless ($game->free_only)
+                    <div class="wheel-details">
                         <div>@lang('wheel.price')<strong><x-money-format :money="$game->price_cents / 100" /></strong></div>
                         @if (! $isKiosk)
                             <div>@lang('wheel.balance')<strong id="wheel-balance"><x-money-format :money="$balance" /></strong></div>
                         @endif
-                    @endunless
-                </div>
+                    </div>
+                @endunless
                 @if ($unavailable)
                     <p class="wheel-note">{{ $unavailable }}</p>
                 @endif
@@ -119,7 +117,6 @@
                     <li>
                         <span class="prize-tile" style="background: {{ $colors[$index] }}"><img src="{{ $prize['image'] }}" alt=""></span>
                         <span class="wheel-prize">{{ $prize['amount'] }} × {{ $prize['productName'] }}</span>
-                        <strong>{{ $prize['segments'] * 12.5 }}%</strong>
                     </li>
                 @endforeach
             </ul>
