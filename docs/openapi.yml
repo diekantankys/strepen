@@ -1502,7 +1502,7 @@ paths:
                                           name: { type: string },
                                           description: { type: string },
                                           gambling: { type: boolean, description: Players pay to play for a voucher. },
-                                          image: { type: string, format: uri, description: URL of the PNG tile. },
+                                          image: { type: string, format: uri, description: URL of the WebP tile. },
                                         },
                                     },
                                 },

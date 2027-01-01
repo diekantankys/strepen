@@ -6,6 +6,8 @@ use Illuminate\Support\Collection;
 
 class RaceSettings extends PaidGameSettings
 {
+    use BalancesPrizes;
+
     private const MIN_RACERS = 2;
 
     private const MAX_RACERS = 6;

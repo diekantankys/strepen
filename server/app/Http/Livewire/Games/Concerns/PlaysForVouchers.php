@@ -63,7 +63,7 @@ trait PlaysForVouchers
     // The pot must be able to pay the prize
     protected function canPay(Game $game, GamePrize $prize): bool
     {
-        return $game->totals()['pot'] + $game->price_cents + $game->max_deficit_cents >= $prize->cost();
+        return $game->totals()['available'] + $game->price_cents + $game->max_deficit_cents >= $prize->cost();
     }
 
     // Get the reason why this user can't play for a voucher
@@ -102,9 +102,10 @@ trait PlaysForVouchers
     }
 
     /**
-     * Pay for one round, the callback returns the outcome and the prize that is won, if any
+     * Pay for one round, the callback returns the outcome and the prize that is won, if any,
+     * and optionally the secret state of a round that is finished later
      *
-     * @param  Closure(Game): array{int, ?GamePrize}  $resolve
+     * @param  Closure(Game): array{?int, ?GamePrize, 2?: array}  $resolve
      */
     protected function pay(string $item, Closure $resolve): ?Transaction
     {

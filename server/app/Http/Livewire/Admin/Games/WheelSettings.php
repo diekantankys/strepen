@@ -6,6 +6,8 @@ use Illuminate\Support\Collection;
 
 class WheelSettings extends PaidGameSettings
 {
+    use BalancesPrizes;
+
     private const SEGMENTS = 8;
 
     protected function slug(): string

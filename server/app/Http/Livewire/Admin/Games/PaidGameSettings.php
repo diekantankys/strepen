@@ -31,9 +31,6 @@ abstract class PaidGameSettings extends PaginationComponent
 
     public $maxDeficit;
 
-    // The part of the price in percents that players should win back on average
-    public $payout = 90;
-
     abstract protected function slug(): string;
 
     // The language file with the texts that are different from the wheel
@@ -42,18 +39,41 @@ abstract class PaidGameSettings extends PaginationComponent
     // The most that one prize can have as chance
     abstract protected function maxSegments(): int;
 
-    // Get the chance of a prize in percents
-    abstract protected function percent(int $segments): float;
+    // Get the text for the chance of a prize
+    abstract protected function odds(int $segments): string;
+
+    // The chances that can be chosen for a prize
+    /** @return list<int> */
+    protected function oddsOptions(int $segments): array
+    {
+        return range(1, max(1, $segments, $this->maxSegments() - $this->segments() + $segments));
+    }
+
+    // The prizes are fixed rows that may stay empty, like the winning hands of poker
+    protected function fixedPrizes(): bool
+    {
+        return false;
+    }
+
+    protected function averageCost(int $cost, int $segments): ?float
+    {
+        return null;
+    }
+
+    protected function estimates(Collection $costs): array
+    {
+        return [];
+    }
+
+    // Get the chance of winning a prize at all, if the chances add up
+    protected function totalOdds(): ?string
+    {
+        return $this->odds($this->segments());
+    }
 
     abstract protected function canAddPrize(): bool;
 
     abstract protected function chanceError(): ?string;
-
-    // Get the value in cents that players win on average per round
-    abstract protected function averagePayout(Collection $costs): float;
-
-    // Get fair chances for prizes with these values in cents, with the same keys
-    abstract protected function balancedSegments(array $costs, float $budget): array;
 
     // The prizes to start with when nothing is set up yet
     abstract protected function startPrizes(): int;
@@ -101,64 +121,26 @@ abstract class PaidGameSettings extends PaginationComponent
         $this->resetValidation();
     }
 
-    // Balance the chances with the current prices of the products
-    public function balance(): void
-    {
-        abort_unless(Auth::user()->manager, 403);
-        $this->resetValidation();
-        $this->validate([
-            'price' => 'required|numeric|min:0.01|max:9999.99',
-            'payout' => 'required|integer|between:10,100',
-        ], attributes: ['price' => $this->text('price'), 'payout' => $this->text('payout')]);
-        $costs = $this->costs($this->products());
-        if ($costs->isEmpty() || $costs->count() < count($this->prizes)) {
-            throw ValidationException::withMessages(['prizes' => $this->text('balance_incomplete')]);
-        }
-        foreach ($this->balancedSegments($costs->pluck('cost')->all(), $this->price * $this->payout) as $index => $segments) {
-            $this->prizes[$index]['segments'] = $segments;
-        }
-    }
-
-    // Use the price where players win back the chosen part on average
-    public function useSuggestedPrice(): void
-    {
-        abort_unless(Auth::user()->manager, 403);
-        if ($price = $this->suggestedPrice($this->costs($this->products()))) {
-            $this->price = number_format($price / 100, 2, '.', '');
-            $this->resetValidation('price');
-        }
-    }
-
-    // Get the suggested price in cents, rounded up to 5 cents
-    private function suggestedPrice(Collection $costs): ?int
-    {
-        if ($costs->isEmpty() || ! is_numeric($this->payout) || $this->payout < 10 || $this->payout > 100) {
-            return null;
-        }
-
-        return (int) ceil(round($this->averagePayout($costs) / $this->payout * 100 / 5, 4)) * 5;
-    }
-
-    private function products(): Collection
+    protected function products(): Collection
     {
         return Product::where('active', true)->where('price', '>', 0)->orderBy('name')->get();
     }
 
     // Get the current value of the prizes that are completely filled in
-    private function costs(Collection $products): Collection
+    protected function costs(Collection $products): Collection
     {
         return collect($this->prizes)
             ->filter(fn ($prize) => is_numeric($prize['amount']) && $prize['amount'] >= 1 && $products->contains('id', $prize['product']))
             ->map(function ($prize) use ($products) {
                 $product = $products->firstWhere('id', $prize['product']);
-                $percent = $this->percent((int) $prize['segments']);
+                $segments = (int) $prize['segments'];
                 $cost = (int) round($product->price * 100) * (int) $prize['amount'];
 
                 return [
                     'name' => (int) $prize['amount'].' × '.$product->name,
-                    'percent' => $percent,
+                    'odds' => $this->odds($segments),
                     'cost' => $cost,
-                    'average' => $cost * $percent / 100,
+                    'average' => $this->averageCost($cost, $segments),
                 ];
             });
     }
@@ -180,12 +162,14 @@ abstract class PaidGameSettings extends PaginationComponent
         // A discontinued prize must not prevent switching off an active game.
         if (! $this->enabled) {
             $products = Product::where('active', true)->pluck('id');
-            $this->prizes = collect($this->prizes)->filter(fn ($prize) => $products->contains($prize['product'] ?? null))->values()->all();
+            $this->prizes = collect($this->prizes)
+                ->map(fn ($prize) => $products->contains($prize['product'] ?? null) ? $prize : ($this->fixedPrizes() ? ['product' => null] + $prize : null))
+                ->filter()->values()->all();
         }
         $this->validate([
             'price' => 'required|numeric|decimal:0,2|min:0.01|max:9999.99',
             'prizes' => [Rule::requiredIf($this->enabled), 'array'],
-            'prizes.*.product' => ['required', 'integer',
+            'prizes.*.product' => [$this->fixedPrizes() ? 'nullable' : 'required', 'integer',
                 Rule::exists('products', 'id')->where('active', true)->whereNull('deleted_at')],
             'prizes.*.amount' => 'required|integer|min:1|max:1000',
             'prizes.*.segments' => 'required|integer|between:1,'.$this->maxSegments(),
@@ -207,17 +191,18 @@ abstract class PaidGameSettings extends PaginationComponent
             $game->price_cents = (int) round($this->price * 100);
             $game->max_deficit_cents = (int) round($this->maxDeficit * 100);
             $game->prizes()->delete();
-            foreach ($this->prizes as $prize) {
+            $prizes = array_filter($this->prizes, fn ($prize) => ! empty($prize['product']));
+            foreach ($prizes as $prize) {
                 $game->prizes()->create([
                     'product_id' => $prize['product'],
                     'amount' => $prize['amount'],
                     'segments' => $prize['segments'],
                 ]);
             }
-            if ($game->enabled && $game->activePrizes()->count() < count($this->prizes)) {
+            if ($game->enabled && $game->activePrizes()->count() < count($prizes)) {
                 throw ValidationException::withMessages(['prizes' => __('wheel.unavailable')]);
             }
-            if ($game->enabled && ! $game->free_only && $game->totals()['pot'] < -$game->max_deficit_cents) {
+            if ($game->enabled && ! $game->free_only && $game->totals()['available'] < -$game->max_deficit_cents) {
                 throw ValidationException::withMessages(['maxDeficit' => __('wheel.limit_error')]);
             }
             $game->save();
@@ -244,12 +229,13 @@ abstract class PaidGameSettings extends PaginationComponent
         return view('livewire.admin.games.paid-game-settings', [
             'game' => $game,
             'text' => $this->text(...),
-            'percent' => $this->percent(...),
+            'odds' => $this->odds(...),
+            'oddsOptions' => $this->oddsOptions(...),
+            'totalOdds' => $this->totalOdds(),
             'totals' => $game->totals(),
             'products' => $products,
             'costs' => $costs,
-            'average' => $costs->isEmpty() ? 0 : $this->averagePayout($costs),
-            'suggestedPrice' => $this->suggestedPrice($costs),
+            ...$this->estimates($costs),
             'money' => $this->money(...),
             'colors' => GamePrize::COLORS,
             'rounds' => $rounds,
@@ -257,6 +243,7 @@ abstract class PaidGameSettings extends PaginationComponent
             'segments' => $this->segments(),
             'maxSegments' => $this->maxSegments(),
             'canAddPrize' => $this->canAddPrize(),
+            'fixedPrizes' => $this->fixedPrizes(),
         ])->layout('layouts.app', ['title' => $this->text('title').' - Admin']);
     }
 }

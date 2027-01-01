@@ -16,6 +16,7 @@ class GamesTest extends TestCase
         $this->get(route('admin.games.index'))->assertOk()
             ->assertSee(route('admin.games.wheel'), false)
             ->assertSee(route('admin.games.race'), false)
+            ->assertSee(route('admin.games.poker'), false)
             ->assertDontSee('/admin/games/minesweeper');
         $this->get('/admin/games/minesweeper')->assertNotFound();
     }

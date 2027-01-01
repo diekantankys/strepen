@@ -12,7 +12,7 @@ class Game extends Model
     use SoftDeletes;
 
     // The games that a manager has to set up, only these are shown on the admin games page
-    public const WITH_SETUP = ['spin-the-wheel', 'kratrace'];
+    public const WITH_SETUP = ['spin-the-wheel', 'kratrace', 'kroegpoker'];
 
     protected $hidden = ['deleted_at'];
 
@@ -29,7 +29,7 @@ class Game extends Model
     public function totals(): array
     {
         $totals = Transaction::where('game_id', $this->id)
-            ->selectRaw('SUM(price) as revenue, SUM(prize_cost_cents) as costs, COUNT(prize_cost_cents) as wins, COUNT(*) as entries')
+            ->selectRaw('SUM(price) as revenue, SUM(prize_cost_cents) as costs, SUM(game_reserve_cents) as reserved, COUNT(prize_cost_cents) as wins, COUNT(*) as entries')
             ->toBase()->first();
         $revenue = (int) round($totals->revenue * 100);
         $costs = (int) $totals->costs;
@@ -38,6 +38,8 @@ class Game extends Model
             'revenue' => $revenue,
             'costs' => $costs,
             'pot' => $revenue - $costs,
+            'reserved' => (int) $totals->reserved,
+            'available' => $revenue - $costs - (int) $totals->reserved,
             'wins' => $totals->wins,
             'spins' => $totals->entries - $totals->wins,
         ];

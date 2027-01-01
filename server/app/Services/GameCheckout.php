@@ -35,23 +35,29 @@ class GameCheckout
             'user' => Auth::id(),
             'game' => $game->id,
             'price' => $game->price_cents,
-            'prizes' => $game->activePrizes()->map(fn ($prize) => [
-                'product' => $prize->product_id,
-                'productName' => $prize->product->name,
-                'value' => $prize->cost(),
-                'amount' => $prize->amount,
-                'segments' => $prize->segments,
-                'image' => $prize->image(),
-            ])->all(),
+            'prizes' => $game->activePrizes()->map(self::prize(...))->all(),
+        ];
+    }
+
+    private static function prize(GamePrize $prize): array
+    {
+        return [
+            'product' => $prize->product_id,
+            'productName' => $prize->product->name,
+            'value' => $prize->cost(),
+            'amount' => $prize->amount,
+            'segments' => $prize->segments,
+            'image' => $prize->photo(),
         ];
     }
 
     /**
      * Resolve the purchase server-side while holding the account and pot locks.
-     * The callback returns the outcome and the prize that is won, if any.
+     * The callback returns the outcome and the prize that is won, if any,
+     * and optionally the secret state of a round that is finished later.
      * On the kiosk the chosen player pays, everybody else always pays for themselves.
      *
-     * @param  Closure(Game, User): array{int, ?GamePrize}  $resolve
+     * @param  Closure(Game, User): array{?int, ?GamePrize, 2?: array}  $resolve
      */
     public static function buy(array $quote, string $item, Closure $resolve, ?int $kioskPlayerId = null): Transaction
     {
@@ -80,16 +86,51 @@ class GameCheckout
                 throw ValidationException::withMessages(['purchase' => __('wheel.insufficient')]);
             }
 
-            [$result, $prize] = $resolve($game, $user);
+            [$result, $prize, $state] = $resolve($game, $user) + [2 => null];
             $payment = new Transaction;
             $payment->type = Transaction::TYPE_PAYMENT;
             $payment->game_id = $game->id;
             $payment->purchase_id = $quote['id'];
             $payment->game_result = $result;
+            $payment->game_state = $state;
+            if ($state !== null) {
+                $payment->game_reserve_cents = max(array_column($quote['prizes'], 'value'));
+            }
             $payment->name = $item;
             $payment->price = $price;
             $user->transactions()->save($payment);
             $user->decrement('balance', $price);
+
+            if ($prize !== null) {
+                self::awardVoucher($payment, self::prize($prize));
+            }
+
+            return $payment;
+        }, 3);
+    }
+
+    /**
+     * Finish a round that was paid before, like a hand of poker after the cards are swapped.
+     * The callback gets the secret state and returns the outcome and the prize that is won, if any.
+     *
+     * @param  Closure(array): array{int, ?array}  $resolve
+     */
+    public static function finish(int $paymentId, Closure $resolve): ?Transaction
+    {
+        return DB::transaction(function () use ($paymentId, $resolve) {
+            $gameId = Transaction::whereKey($paymentId)->value('game_id');
+            $game = Game::lockForUpdate()->find($gameId);
+            $payment = Transaction::lockForUpdate()->find($paymentId);
+            // A round is only finished once
+            if ($game === null || $payment?->game_state === null) {
+                return null;
+            }
+
+            [$result, $prize] = $resolve($payment->game_state);
+            $payment->game_result = $result;
+            $payment->game_state = null;
+            $payment->game_reserve_cents = null;
+            $payment->save();
 
             if ($prize !== null) {
                 self::awardVoucher($payment, $prize);
@@ -99,23 +140,23 @@ class GameCheckout
         }, 3);
     }
 
-    private static function awardVoucher(Transaction $payment, GamePrize $prize): void
+    private static function awardVoucher(Transaction $payment, array $prize): void
     {
         $voucher = Voucher::create([
             'user_id' => $payment->user_id,
-            'product_id' => $prize->product_id,
+            'product_id' => $prize['product'],
             'name' => $payment->name,
-            'amount' => $prize->amount,
+            'amount' => $prize['amount'],
         ]);
 
         $award = new Transaction;
         $award->user_id = $payment->user_id;
         $award->type = Transaction::TYPE_VOUCHER;
-        $award->game_id = $prize->game_id;
+        $award->game_id = $payment->game_id;
         $award->purchase_id = $payment->purchase_id;
         $award->awarded_voucher_id = $voucher->id;
-        $award->prize_cost_cents = $prize->cost();
-        $award->name = __('wheel.award', ['product' => $prize->product->name, 'count' => $voucher->amount]);
+        $award->prize_cost_cents = $prize['value'];
+        $award->name = __('wheel.award', ['product' => $prize['productName'], 'count' => $voucher->amount]);
         $award->price = 0;
         $award->save();
     }

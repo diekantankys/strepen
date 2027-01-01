@@ -65,13 +65,16 @@ class GamesListTest extends TestCase
 
     public function test_api_lists_enabled_games_with_a_stake_as_gambling(): void
     {
+        Game::where('slug', 'kroegpoker')->update(['enabled' => true, 'free_only' => false]);
         Game::where('slug', 'kratrace')->update(['enabled' => true, 'free_only' => false]);
         Game::where('slug', 'spin-the-wheel')->update(['enabled' => true, 'free_only' => true]);
 
         $this->withHeaders($this->apiHeaders(User::factory()->create(['birthday' => now()->subYears(30)])))->getJson(route('api.games.index'))
             ->assertOk()
             ->assertJsonPath('data.6.slug', 'spin-the-wheel')->assertJsonPath('data.6.gambling', false)
-            ->assertJsonPath('data.7.slug', 'kratrace')->assertJsonPath('data.7.gambling', true);
+            ->assertJsonPath('data.7.slug', 'kratrace')->assertJsonPath('data.7.gambling', true)
+            ->assertJsonPath('data.8.slug', 'kroegpoker')->assertJsonPath('data.8.gambling', true);
+        $this->assertFileExists(public_path('images/games/kroegpoker-tile.webp'));
         $this->assertFileExists(public_path('images/games/spin-the-wheel-tile.webp'));
         $this->assertFileExists(public_path('images/games/kratrace-tile.webp'));
     }

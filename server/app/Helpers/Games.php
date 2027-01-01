@@ -20,7 +20,7 @@ class Games
 
         // The games that a manager has to set up are only shown when they are enabled
         $enabledGames = Game::whereIn('slug', Game::WITH_SETUP)->where('enabled', true)->get()->keyBy('slug');
-        foreach (['spin-the-wheel' => 'wheel', 'kratrace' => 'race'] as $slug => $langKey) {
+        foreach (['spin-the-wheel' => 'wheel', 'kratrace' => 'race', 'kroegpoker' => 'poker'] as $slug => $langKey) {
             $game = $enabledGames->get($slug);
             if ($game != null && ($withGambling || $game->free_only)) {
                 $games[] = [

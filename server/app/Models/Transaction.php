@@ -33,11 +33,14 @@ class Transaction extends Model
 
     protected $hidden = [
         'purchase_id',
+        'game_state',
+        'game_reserve_cents',
         'deleted_at',
     ];
 
     protected $casts = [
         'price' => 'double',
+        'game_state' => 'array',
     ];
 
     // A transaction belongs to a user

@@ -9,7 +9,7 @@ window.strepenConfetti = function (owner, { icon, big, x, y }) {
     const between = (min, max) => min + Math.random() * (max - min);
     // The middle of the image, photos do not have to be square
     const image = new Image();
-    image.src = icon;
+    if (icon) image.src = icon;
     canvas.className = 'wheel-confetti';
     canvas.width = width * ratio;
     canvas.height = height * ratio;
@@ -21,7 +21,7 @@ window.strepenConfetti = function (owner, { icon, big, x, y }) {
         for (let i = 0; i < count; i++) {
             const angle = (direction + between(-spread, spread)) * Math.PI / 180;
             const speed = power * between(.45, 1);
-            const prize = i % 9 === 0;
+            const prize = icon && i % 9 === 0;
             pieces.push({
                 x: left, y: top, delay, prize,
                 vx: Math.cos(angle) * speed,

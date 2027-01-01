@@ -27,10 +27,15 @@ class GamePrize extends Model
         return $this->belongsTo(Product::class)->where('active', true);
     }
 
-    // Get the photo of the product
+    // Snapshot the actual product photo without a placeholder.
+    public function photo(): ?string
+    {
+        return $this->product?->image ? '/storage/products/'.$this->product->image : null;
+    }
+
     public function image(): string
     {
-        return '/storage/products/'.($this->product->image ?? Setting::get('default_product_image'));
+        return $this->photo() ?? '/storage/products/'.Setting::get('default_product_image');
     }
 
     // Get the value of the voucher in cents

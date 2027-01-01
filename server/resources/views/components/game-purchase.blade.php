@@ -1,4 +1,4 @@
-@props(['item', 'price', 'balance' => null, 'reason' => null, 'isKiosk' => false])
+@props(['item', 'price', 'balance' => null, 'reason' => null, 'isKiosk' => false, 'resume' => null])
 @php($blocked = $errors->has('purchase') || $reason !== null || ($balance !== null && ! App\Services\GameCheckout::canAfford($balance, $price)))
 <div class="modal results purchase is-active" role="dialog" aria-modal="true" aria-labelledby="purchase-title">
     <div class="modal-background" wire:click="cancelPurchase"></div>
@@ -37,8 +37,12 @@
         </section>
         <footer class="modal-card-foot">
             <a href="#" role="button" wire:click.prevent="cancelPurchase" data-modal-cancel-action>@lang('wheel.cancel')</a>
-            <button type="button" class="arcade-button" wire:click="confirmPurchase" wire:loading.attr="disabled" @disabled($blocked)>
-                <span>@lang('wheel.pay') <x-money-format :money="$price" /></span>
+            <button type="button" class="arcade-button" wire:click="{{ $resume ? 'confirmPurchase(true)' : 'confirmPurchase' }}" wire:loading.attr="disabled" @disabled($blocked)>
+                @if ($resume)
+                    {{ $resume }}
+                @else
+                    <span>@lang('wheel.pay') <x-money-format :money="$price" /></span>
+                @endif
             </button>
         </footer>
     </div>

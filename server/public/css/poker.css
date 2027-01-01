@@ -1,0 +1,131 @@
+.arcade.kroegpoker { --accent: #ffda8b; --depth: #af6936; --ink: #180e09 }
+.poker-stage { touch-action: manipulation; background: radial-gradient(ellipse at 50% 30%, #4c2517, #100908 70%) }
+.poker-room { background: linear-gradient(180deg, #270e0a, #0d0705) }
+.poker-room .tool { background: #180e0bcc; border: 1px solid #efcc935e; border-radius: 50%; box-shadow: none }
+.poker-room .tool:hover { background: #43261c }
+.poker-room, .poker-scene { position: absolute; inset: 0 }
+.poker-scene { --player: min(17vw, 13vh); --dealer: min(14vw, 9.5vh); transition: right .48s ease }
+.poker-scene canvas { display: block; pointer-events: none }
+.dealer-bubble {
+    position: absolute; top: 14%; left: 62%; max-width: 34%; width: max-content;
+    border-radius: 12px 12px 12px 2px; padding: 9px 14px; background: #190e0cdc; color: #ffe6bc; border: 1px solid #e6bf7952;
+    box-shadow: 0 3px 12px #10091866; font-size: clamp(.8rem, 1.8vh, 1rem); line-height: 1.25; font-weight: 550;
+}
+.dealer-bubble:empty { display: none }
+.poker-row {
+    position: absolute; left: 50%; translate: -50% -50%; display: flex; gap: calc(var(--size) * .12);
+}
+.poker-row.is-player { top: 70.2%; --size: var(--player) }
+.poker-row.is-dealer { top: 46.3%; --size: var(--dealer) }
+.poker-card {
+    position: relative; background: none; padding: 0; border: 0; border-radius: 7%; width: var(--size); aspect-ratio: 5 / 7;
+}
+button.poker-card:enabled { cursor: pointer }
+.poker-card:focus-visible { outline: 3px solid white; outline-offset: 4px }
+.poker-card.is-gone { visibility: hidden }
+.card-tag {
+    position: absolute; bottom: -3%; left: 50%; translate: -50% 0; padding: 3px 6px; border-radius: 6px;
+    background: #a6103a; color: white; font-size: clamp(.58rem, 1.4vh, .85rem); font-weight: 900; text-transform: uppercase;
+    opacity: 0; scale: .6; transition: opacity .16s, scale .2s;
+}
+.is-swap .card-tag { opacity: 1; scale: 1 }
+.poker-label {
+    position: absolute; left: 50%; translate: -50% -50%; padding: 2px 12px; border-radius: 99px; white-space: nowrap;
+    background: #061d18dd; font-weight: 800; font-size: clamp(.75rem, 1.75vh, 1.05rem);
+}
+.poker-label b { color: var(--accent); text-transform: uppercase; letter-spacing: .08em; font-size: .8em; margin-right: 5px }
+.poker-label:has(span:empty) { display: none }
+.poker-label.is-dealer { top: 55.4% }
+.poker-label.is-player { top: 59.3% }
+.poker-stage[data-poker=holding] .poker-label.is-player { top: 56.5% }
+.poker-label.is-winner { background: var(--accent); color: var(--ink) }
+.poker-label.is-winner b { color: #773024 }
+.poker-controls {
+    position: absolute; inset: auto 0 max(2%, env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 5px;
+}
+.poker-stage:not([data-poker=holding]) .poker-controls { visibility: hidden }
+.poker-hint { padding: 2px 12px; border-radius: 12px; background: #120e0bec; font-weight: 750; color: #fff; text-shadow: 0 2px 4px #000a; font-size: clamp(.8rem, 1.8vh, 1rem) }
+#poker-draw { min-width: 200px; margin: 0 0 6px }
+.poker-call {
+    position: absolute; z-index: 4; top: 32%; left: 0; right: 0; text-align: center; pointer-events: none; opacity: 0;
+    font: italic 1000 clamp(40px, 9vw, 96px)/1.05 Georgia, serif; text-transform: uppercase;
+    color: var(--accent); paint-order: stroke fill; -webkit-text-stroke: .12em var(--ink); text-shadow: 0 .06em var(--depth), 0 .13em var(--ink);
+}
+.poker-call.is-lose { color: #ffe2ed; text-shadow: 0 .07em #8e2846, 0 .13em var(--ink) }
+
+/* Keep the game playable in embedded browsers without WebGL. */
+.poker-scene:not(.has-table) { background: radial-gradient(ellipse, #10755c, #06342f) }
+.poker-scene:not(.has-table) .poker-card { display: grid; place-items: center; background: ivory; color: var(--ink); font: bold calc(var(--size) * .55) Georgia, serif }
+.poker-scene:not(.has-table) .poker-card::before { content: attr(data-rank) }
+.poker-scene:not(.has-table) .is-down::before { content: 'K'; color: #b11444 }
+.poker-panel {
+    position: absolute; z-index: 5; inset: auto 0 0; margin: 0 auto; width: min(100%, 560px); max-height: 65%; overflow: auto;
+    padding: 14px clamp(14px, 3vw, 28px) max(14px, env(safe-area-inset-bottom)); text-align: center;
+    background: linear-gradient(145deg,#331b14f7,#140d0bf7 70%); border: 1px solid #dfb47588; border-radius: 20px 20px 0 0; box-shadow: 0 -12px 42px #10070580;
+    transition: transform .42s ease-out, visibility 0s;
+}
+.poker-stage:not([data-poker=idle]) .poker-panel { transform: translateY(110%); visibility: hidden; transition: transform .4s ease-in, visibility 0s .4s }
+.poker-panel .arcade-title {
+    font: 500 clamp(28px, 3.1vw, 38px)/1.2 Georgia, serif; letter-spacing: .06em; color: #ffe4ab;
+    margin-bottom: 10px; -webkit-text-stroke: 0; text-shadow: 0 2px 6px #0005;
+}
+.poker-panel .wheel-caption {
+    display: flex; align-items: center; gap: 12px; color: #d7af76; font-size: .72rem; letter-spacing: .16em;
+}
+.poker-panel .wheel-caption::before, .poker-panel .wheel-caption::after { content: ''; height: 1px; background: #dfb47555; flex: 1 }
+.kroegpoker .poker-stage .arcade-button {
+    background: linear-gradient(#ffe8b0,#dca457); color: #2b150a; border-radius: 10px; font-size: 1rem;
+    border: 1px solid #ffe3a2aa; box-shadow: inset 0 1px #fff5, 0 3px #89521e, 0 5px 14px #0004;
+}
+.kroegpoker .poker-stage .arcade-button::before { display: none }
+.kroegpoker .poker-stage .wheel-practice { color: #ffe1af; background: #0002; border-color: #ba8c55; box-shadow: 0 3px #0004 }
+.poker-stage .wheel-actions { gap: 10px }
+.poker-stage .arcade-button:enabled:hover { filter: brightness(1.09) }
+.poker-stage .arcade-button:active { translate: 0 2px }
+.poker-stage .wheel-note { color: #d7c6b8; font-size: .9rem }
+.poker-paytable { display: grid; gap: 3px; margin: 6px 0 12px; text-align: left; font-weight: 650 }
+.poker-paytable li { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-bottom: 1px solid #deba8029 }
+.poker-paytable li span { flex: 1; font-weight: 500; color: #ead9c7 }
+.poker-paytable img { object-fit: cover; width: 34px; height: 34px; border-radius: 6px }
+.poker-paytable strong { color: var(--cream); text-align: right; overflow-wrap: anywhere; max-width: 48% }
+.poker-paytable li.is-hit { background: var(--accent); color: var(--ink) }
+.poker-paytable li.is-hit :is(strong,span) { color: var(--ink) }
+.poker-rules { color: #ceb8a4; font-size: .86rem; margin-bottom: 10px; text-wrap: balance }
+.poker-ranks { display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 14px; color: #c8ae96; font-size: .82rem; font-weight: 700 }
+.poker-ranks b { width: 23px; padding-block: 3px; border-radius: 3px; background: #fff2da; color: var(--ink); font: bold 15px Georgia, serif }
+.poker-ranks b:nth-of-type(even) { color: #af1435 }
+.poker-balance { margin-top: 10px; font-size: .9rem }
+#poker-award { width: 72px; height: 72px; object-fit: contain; border-radius: 10px; margin-top: 12px }
+#poker-message { font-size: 1.1rem; font-weight: 800 }
+#poker-message:not(:empty) { margin-top: 10px }
+#poker-message.won { color: #68efc7 }
+#poker-message.pop { animation: message-pop .45s ease-out }
+@media (max-width: 699px), (max-width: 979px) and (orientation: portrait) {
+    .poker-stage[data-poker=idle] .poker-scene { bottom: var(--panel-height, 43%) }
+    .poker-stage .wheel-actions { gap: 8px }
+    .dealer-bubble { top: 24%; left: auto; right: 2%; font-size: .75rem; padding: 6px 8px; max-width: 29% }
+}
+@media (min-width: 980px), (min-width: 700px) and (orientation: landscape) {
+    .poker-panel {
+        inset: 50% 3vw auto auto; width: min(420px, 41vw); max-height: calc(100% - 32px); padding: 22px;
+        transform: translateY(-50%); border-radius: 18px; box-shadow: 0 24px 70px #090300aa, inset 0 0 0 5px #180d08, inset 0 0 0 6px #ebbb703d;
+    }
+    .poker-stage:not([data-poker=idle]) .poker-panel { transform: translate(120%, -50%) }
+    .poker-stage[data-poker=idle] .poker-scene { right: min(460px, 45vw) }
+}
+@media (max-height: 610px) {
+    .poker-panel { padding: 12px 14px }
+    .poker-panel .arcade-title { font-size: 24px; margin-bottom: 4px }
+    .poker-paytable { font-size: .8rem }
+    .poker-paytable img { width: 22px; height: 22px }
+    .poker-label { font-size: .68rem; padding: 0 6px }
+    .poker-label.is-dealer { top: 55%; left: 30% }
+    .poker-label.is-player { top: 55%; left: 70% }
+    #poker-draw { padding-block: 6px; font-size: 1rem }
+    .poker-controls { bottom: 1%; gap: 2px }
+    .poker-hint { font-size: .7rem; padding-block: 0 }
+}
+@media (max-height: 360px) {
+    .poker-hint { display: none }
+}
+@media (prefers-reduced-motion: reduce) { .kroegpoker *, .kroegpoker *::after { animation: none !important; transition: none !important } }
