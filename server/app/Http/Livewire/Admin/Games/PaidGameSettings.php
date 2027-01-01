@@ -29,6 +29,9 @@ abstract class PaidGameSettings extends PaginationComponent
     // Every prize has a product, an amount and its own chance
     public array $prizes = [];
 
+    // The part of the price in percents that players should win back on average
+    public $payout = 90;
+
     public $maxDeficit;
 
     abstract protected function slug(): string;
@@ -55,14 +58,32 @@ abstract class PaidGameSettings extends PaginationComponent
         return false;
     }
 
-    protected function averageCost(int $cost, int $segments): ?float
+    abstract protected function percentages(Collection $prizes): Collection;
+
+    protected function averagePayout(Collection $costs): float
     {
-        return null;
+        return $costs->sum('average');
     }
 
-    protected function estimates(Collection $costs): array
+    // Use the price where players win back the chosen part on average
+    public function useSuggestedPrice(): void
     {
-        return [];
+        abort_unless(Auth::user()->manager, 403);
+        $this->validate(['payout' => 'required|integer|between:10,100'], attributes: ['payout' => $this->text('payout')]);
+        if ($price = $this->suggestedPrice($this->averagePayout($this->costs($this->products())))) {
+            $this->price = number_format($price / 100, 2, '.', '');
+            $this->resetValidation('price');
+        }
+    }
+
+    // Get the suggested price in cents, rounded up to 5 cents
+    private function suggestedPrice(float $average): ?int
+    {
+        if ($average <= 0 || ! is_numeric($this->payout) || (int) $this->payout != $this->payout || $this->payout < 10 || $this->payout > 100) {
+            return null;
+        }
+
+        return (int) ceil(round($average / $this->payout * 100 / 5, 4)) * 5;
     }
 
     // Get the chance of winning a prize at all, if the chances add up
@@ -129,20 +150,23 @@ abstract class PaidGameSettings extends PaginationComponent
     // Get the current value of the prizes that are completely filled in
     protected function costs(Collection $products): Collection
     {
-        return collect($this->prizes)
-            ->filter(fn ($prize) => is_numeric($prize['amount']) && $prize['amount'] >= 1 && $products->contains('id', $prize['product']))
-            ->map(function ($prize) use ($products) {
-                $product = $products->firstWhere('id', $prize['product']);
-                $segments = (int) $prize['segments'];
-                $cost = (int) round($product->price * 100) * (int) $prize['amount'];
+        $prizes = collect($this->prizes)
+            ->filter(fn ($prize) => is_numeric($prize['amount']) && $prize['amount'] >= 1 && $products->contains('id', $prize['product']));
+        $percentages = $this->percentages($prizes);
 
-                return [
-                    'name' => (int) $prize['amount'].' × '.$product->name,
-                    'odds' => $this->odds($segments),
-                    'cost' => $cost,
-                    'average' => $this->averageCost($cost, $segments),
-                ];
-            });
+        return $prizes->map(function ($prize, $index) use ($products, $percentages) {
+            $product = $products->firstWhere('id', $prize['product']);
+            $segments = (int) $prize['segments'];
+            $cost = (int) round($product->price * 100) * (int) $prize['amount'];
+
+            return [
+                'name' => (int) $prize['amount'].' × '.$product->name,
+                'odds' => $this->odds($segments),
+                'cost' => $cost,
+                'percent' => $percentages[$index],
+                'average' => $cost * $percentages[$index] / 100,
+            ];
+        });
     }
 
     private function money(float $money): string
@@ -217,6 +241,7 @@ abstract class PaidGameSettings extends PaginationComponent
         $game = $this->game();
         $products = $this->products();
         $costs = $this->costs($products);
+        $average = $this->averagePayout($costs);
 
         // Every round is a payment, and a won prize has the same purchase id
         $rounds = Transaction::with('user')->where('game_id', $game->id)
@@ -235,7 +260,8 @@ abstract class PaidGameSettings extends PaginationComponent
             'totals' => $game->totals(),
             'products' => $products,
             'costs' => $costs,
-            ...$this->estimates($costs),
+            'average' => $average,
+            'suggestedPrice' => $this->suggestedPrice($average),
             'money' => $this->money(...),
             'colors' => GamePrize::COLORS,
             'rounds' => $rounds,

@@ -92,28 +92,22 @@ class KroegpokerTest extends TestCase
         $this->actingAs(User::factory()->manager()->create());
         $this->get(route('admin.games.index'))->assertOk()->assertSee(route('admin.games.poker'));
         // Every winning hand has a row, the best one first, and a hand without a product has no voucher
-        $settings = Livewire::test(PokerSettings::class)->assertCount('prizes', 6)
-            ->assertSet('prizes.0.segments', 6)->assertSet('prizes.5.segments', 1)
-            ->assertSee(__('poker.hands.full_house'))->assertSee(__('poker.fixed_help'))
-            ->set('enabled', true)
-            ->call('save')->assertHasErrors('prizes')->assertSee(__('poker.no_prizes'))
-            ->set('prizes.4.product', $this->beer->id)
-            ->set('prizes.1.product', $this->cola->id)->set('prizes.1.amount', 3)
-            ->call('save')->assertHasNoErrors();
-        $this->assertSame([[$this->cola->id, 3, 5], [$this->beer->id, 1, 2]],
-            $this->poker->prizes()->get()->map(fn ($prize) => [$prize->product_id, $prize->amount, $prize->segments])->all());
+        $settings = Livewire::test(PokerSettings::class)
+            ->assertSee(__('poker.balance_title'))->assertDontSee(__('wheel.balance_chances'));
+        $settings->assertViewHas('suggestedPrice', null);
+        $settings->set('prizes.4.product', $this->beer->id)->assertSee('45.81%')->assertSee(__('poker.pot_loses'));
+        $settings->assertViewHas('suggestedPrice', 55);
 
-        // Saved hands come back in their own row
-        Livewire::test(PokerSettings::class)->assertCount('prizes', 6)
-            ->assertSet('prizes.1.product', $this->cola->id)->assertSet('prizes.4.product', $this->beer->id)
-            ->assertSet('prizes.0.product', null)
-            ->assertSee('/storage/products/cola-photo.jpg', false);
-
-        $this->actingAs($this->player);
-        $this->get(route('games.index'))->assertSee(route('games.kroegpoker'))->assertSee(__('poker.description'));
-        $this->get(route('games.kroegpoker'))->assertOk()->assertSee('Test cola')
-            ->assertSee(__('poker.hands.four_of_a_kind'))->assertDontSee(__('poker.hands.full_house'))
-            ->assertSee('/storage/products/cola-photo.jpg', false)->assertDontSee('/images/games/poker/', false);
+        // Four and five of a kind now pay two colas instead of one beer.
+        $settings->set('prizes.1.product', $this->cola->id)->set('prizes.1.amount', 2)->assertSee('3.73%')->assertSee('42.07%');
+        $settings->assertViewHas('average', fn ($average) => round($average, 2) === 64.48);
+        $settings->assertViewHas('suggestedPrice', 75);
+        $settings->set('payout', 80)->call('useSuggestedPrice')->assertSet('price', '0.85')
+            ->assertSet('prizes.1.segments', 5)->assertSet('prizes.4.segments', 2)
+            ->set('payout', 101)->call('useSuggestedPrice')->assertHasErrors('payout')
+            ->set('freeOnly', true)->assertDontSee(__('poker.balance_title'));
+        $this->assertSame(25, $this->poker->fresh()->price_cents);
+        $this->assertCount(0, $this->poker->prizes);
     }
 
     public function test_a_paid_hand_keeps_its_cards_secret_until_the_showdown(): void

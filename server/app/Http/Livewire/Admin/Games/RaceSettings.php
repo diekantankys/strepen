@@ -66,7 +66,7 @@ class RaceSettings extends PaidGameSettings
     // The player picks the racer, so the best racer counts
     protected function averagePayout(Collection $costs): float
     {
-        return $costs->max('average');
+        return $costs->max('average') ?? 0;
     }
 
     // The more expensive the prize, the smaller the chance, so that every racer is worth picking

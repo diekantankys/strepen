@@ -91,39 +91,39 @@
                     @endif
                 </div>
                 @unless ($freeOnly)
-                    @unless ($fixedPrizes)
-                        <div class="notification mb-5">
-                            <p class="has-text-weight-bold">{{ $text('balance_title') }}</p>
-                            <p class="help mb-3">{{ $text('balance_help') }}</p>
-                            <label class="label is-small" for="payout">{{ $text('payout') }}</label>
-                            <div class="field has-addons mb-0">
-                                <div class="control has-icons-right">
-                                    <input class="input @error('payout') is-danger @enderror" type="number" id="payout" style="width: 6rem;" min="10" max="100"
-                                        wire:model.live.debounce.300ms="payout">
-                                    <span class="icon is-right">%</span>
-                                </div>
+                    <div class="notification mb-5">
+                        <p class="has-text-weight-bold">{{ $text('balance_title') }}</p>
+                        <p class="help mb-3">{{ $text('balance_help') }}</p>
+                        <label class="label is-small" for="payout">{{ $text('payout') }}</label>
+                        <div class="field has-addons mb-0">
+                            <div class="control has-icons-right">
+                                <input class="input @error('payout') is-danger @enderror" type="number" id="payout" style="width: 6rem;" min="10" max="100"
+                                    wire:model.live.debounce.300ms="payout">
+                                <span class="icon is-right">%</span>
+                            </div>
+                            @unless ($fixedPrizes)
                                 <div class="control">
                                     <button type="button" class="button is-link" wire:click="balance" wire:loading.attr="disabled">{{ $text('balance_chances') }}</button>
                                 </div>
-                            </div>
-                            @error('payout') <p class="help is-danger">{{ $message }}</p> @enderror
-                            @if ($costs->isNotEmpty() && is_numeric($price) && $price > 0)
-                                @php($share = round($average / $price))
-                                <p class="mt-3">{{ $text('average_payout') }} · <b>{{ $money($average / 100) }}</b> (<b @class(['has-text-danger' => $share > 100])>{{ $share }}%</b>)</p>
-                                @if ($share > 100)
-                                    <p class="has-text-danger">{{ $text('pot_loses') }}</p>
-                                @endif
-                            @endif
-                            @if ($suggestedPrice)
-                                <div class="is-flex is-align-items-center is-flex-wrap-wrap mt-2" style="gap: .5rem;">
-                                    <span>{{ $text('suggested_price', ['percent' => (int) $payout]) }} · <b>{{ $money($suggestedPrice / 100) }}</b></span>
-                                    @if (! is_numeric($price) || (int) round($price * 100) != $suggestedPrice)
-                                        <button type="button" class="button is-small" wire:click="useSuggestedPrice">{{ $text('use_price') }}</button>
-                                    @endif
-                                </div>
-                            @endif
+                            @endunless
                         </div>
-                    @endunless
+                        @error('payout') <p class="help is-danger">{{ $message }}</p> @enderror
+                        @if ($costs->isNotEmpty() && is_numeric($price) && $price > 0)
+                            @php($share = round($average / $price))
+                            <p class="mt-3">{{ $text('average_payout') }} · <b>{{ $money($average / 100) }}</b> (<b @class(['has-text-danger' => $share > 100])>{{ $share }}%</b>)</p>
+                            @if ($share > 100)
+                                <p class="has-text-danger">{{ $text('pot_loses') }}</p>
+                            @endif
+                        @endif
+                        @if ($suggestedPrice)
+                            <div class="is-flex is-align-items-center is-flex-wrap-wrap mt-2" style="gap: .5rem;">
+                                <span>{{ $text('suggested_price', ['percent' => (int) $payout]) }} · <b>{{ $money($suggestedPrice / 100) }}</b></span>
+                                @if (! is_numeric($price) || (int) round($price * 100) != $suggestedPrice)
+                                    <button type="button" class="button is-small" wire:click="useSuggestedPrice">{{ $text('use_price') }}</button>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
                     @foreach (['price' => 'price', 'maxDeficit' => 'deficit'] as $field => $label)
                         <div class="field">
                             <label class="label" for="{{ $field }}">{{ $text($label) }} ({{ App\Models\Setting::get('currency_symbol') }})</label>
@@ -166,18 +166,19 @@
                                 <th>{{ $text('prizes') }}</th>
                                 <th class="has-text-right">{{ $text('odds') }}</th>
                                 <th class="has-text-right">{{ $text('value') }}</th>
-                                @unless ($fixedPrizes)
-                                    <th class="has-text-right">{{ $text('average') }}</th>
-                                @endunless
+                                <th class="has-text-right">{{ $text('average') }}</th>
                             </tr>
                             @foreach ($costs as $prize)
                                 <tr>
                                     <td>{{ $prize['name'] }}</td>
-                                    <td class="has-text-right">{{ $prize['odds'] }}</td>
+                                    <td class="has-text-right">
+                                        {{ $prize['odds'] }}
+                                        @if ($fixedPrizes)
+                                            <small class="is-block">{{ round($prize['percent'], 2) }}%</small>
+                                        @endif
+                                    </td>
                                     <td class="has-text-right"><x-money-format :money="$prize['cost'] / 100" /></td>
-                                    @unless ($fixedPrizes)
-                                        <td class="has-text-right"><x-money-format :money="$prize['average'] / 100" /></td>
-                                    @endunless
+                                    <td class="has-text-right"><x-money-format :money="$prize['average'] / 100" /></td>
                                 </tr>
                             @endforeach
                         </table>

@@ -2,8 +2,6 @@
 
 namespace App\Http\Livewire\Admin\Games;
 
-use Illuminate\Support\Collection;
-
 class WheelSettings extends PaidGameSettings
 {
     use BalancesPrizes;
@@ -43,11 +41,6 @@ class WheelSettings extends PaidGameSettings
     protected function startPrizes(): int
     {
         return 1;
-    }
-
-    protected function averagePayout(Collection $costs): float
-    {
-        return $costs->sum('average');
     }
 
     // Find the segments that pay out as much as possible within the budget

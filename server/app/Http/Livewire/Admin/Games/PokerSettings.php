@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Admin\Games;
 
 use App\Services\PictureHand;
+use Illuminate\Support\Collection;
 
 // Every winning hand has its own row, the segments are the hand
 class PokerSettings extends PaidGameSettings
@@ -32,6 +33,26 @@ class PokerSettings extends PaidGameSettings
     protected function fixedPrizes(): bool
     {
         return true;
+    }
+
+    // Winning hands in 2 million PictureHand deals (Mt19937 seed 183).
+    // Both sides use dealerHolds. Losses, ties and junk pay nothing.
+    private const WINS = [1 => 82652, 305556, 319761, 216122, 72962, 1722];
+
+    protected function percentages(Collection $prizes): Collection
+    {
+        // Each win pays the highest configured hand at or below its rank.
+        $remaining = self::BEST_HAND;
+        $percentages = collect();
+        foreach ($prizes->sortByDesc('segments') as $index => $prize) {
+            $wins = 0;
+            while ($remaining >= max(1, (int) $prize['segments'])) {
+                $wins += self::WINS[$remaining--];
+            }
+            $percentages[$index] = $wins / 2000000 * 100;
+        }
+
+        return $percentages;
     }
 
     // The chance depends on how well somebody plays
