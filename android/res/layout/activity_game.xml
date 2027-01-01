@@ -2,8 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:background="@color/game_background_color"
     style="@style/Fill">
-    <FrameLayout android:id="@+id/game_content"
-        style="@style/Fill">
+    <FrameLayout style="@style/Fill">
         <WebView android:id="@+id/game_webview"
             android:background="@color/game_background_color"
             style="@style/Fill" />

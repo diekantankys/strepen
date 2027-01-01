@@ -66,6 +66,8 @@
     position: absolute;
     z-index: 1;
     inset: 14px 14px auto;
+    /* The apps show the games behind the display cutout, the buttons stay in the safe area */
+    margin: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) 0 env(safe-area-inset-left, 0);
     pointer-events: none;
     display: flex;
     gap: 8px;

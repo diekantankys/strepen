@@ -13,7 +13,7 @@
     padding: clamp(72px, 8vw, 130px) 28px 40px;
     gap: clamp(16px, 5vw, 100px);
 }
-.wheel-back { position: absolute; top: 16px; left: 16px }
+.wheel-back { position: absolute; top: 16px; left: 16px; margin: env(safe-area-inset-top, 0) 0 0 env(safe-area-inset-left, 0) }
 .wheel-machine { width: min(49vw, 76vh, 640px); flex-shrink: 0 }
 .wheel-svg { display: block; width: 100%; filter: drop-shadow(0 16px 24px #130a2555) }
 #wheel-disc { transform-origin: 240px 240px }

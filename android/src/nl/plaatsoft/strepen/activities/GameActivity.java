@@ -13,6 +13,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -26,7 +27,6 @@ import android.webkit.WebViewClient;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
-import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -70,12 +70,10 @@ public class GameActivity extends BaseActivity {
         insetsController = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         insetsController.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         setFullscreen(true);
-        // Keep the game out of the display cutout, the app bar of the error page handles its own insets
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.game_content), (view, windowInsets) -> {
-            var insets = windowInsets.getInsets(WindowInsetsCompat.Type.displayCutout());
-            view.setPadding(insets.left, insets.top, insets.right, insets.bottom);
-            return windowInsets;
-        });
+        // The game draws behind the display cutout and keeps its buttons out of it with the CSS safe area insets
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
+            getWindow().getAttributes().layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
 
         var webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);

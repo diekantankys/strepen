@@ -4,7 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-_Placeholder_
+### Fixed
+
+- The games fill the whole screen, also around the camera, with the buttons out of its way
 
 ## [2.2.0] - 2027-01-01
 
