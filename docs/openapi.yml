@@ -533,7 +533,7 @@ components:
           { type: array, deprecated: true, description: "For older apps, use boards.", items: { $ref: "#/components/schemas/LeaderboardRow" } }
         boards:
           type: array
-          description: The ranked boards in the order to show them, boards without users are left out.
+          description: The ranked boards in the order to show them, boards without users are left out and the gambling boards are left out for minors.
           items: { $ref: "#/components/schemas/LeaderboardBoard" }
         totals:
           type: object

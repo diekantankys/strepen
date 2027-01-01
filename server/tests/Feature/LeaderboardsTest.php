@@ -35,7 +35,7 @@ class LeaderboardsTest extends TestCase
     public function test_leaderboards_show_the_biggest_gamblers_and_the_luckiest_guys()
     {
         Setting::set('leaderboards_enabled', 'true');
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['birthday' => null]));
         Livewire::test(Leaderboards::class)->assertDontSee('Grootste gokverslaafden')->assertDontSee('Meest lucky guys');
 
         $game = Game::where('slug', 'spin-the-wheel')->firstOrFail();
@@ -55,6 +55,10 @@ class LeaderboardsTest extends TestCase
         $this->assertSame([[$gambler->id, 4.0], [$lucky->id, 1.0]], $leaderboards['biggest_gamblers']->map(fn ($user) => [$user->id, $user->spending])->all());
         $this->assertSame([[$lucky->id, 4.5], [$gambler->id, 1.2]], $leaderboards['luckiest']->map(fn ($user) => [$user->id, $user->spending])->all());
         Livewire::test(Leaderboards::class)->assertSeeInOrder(['Grootste spenders', 'Grootste gokverslaafden', 'Ingezet', $gambler->name, 'Meest lucky guys', 'Gewonnen', $lucky->name]);
+
+        // Minors don't see the gambling boards
+        $this->actingAs(User::factory()->create(['birthday' => now()->subYears(12)]));
+        Livewire::test(Leaderboards::class)->assertSee('Grootste spenders')->assertDontSee('Grootste gokverslaafden')->assertDontSee('Meest lucky guys');
     }
 
     // Test leaderboards page when disabled

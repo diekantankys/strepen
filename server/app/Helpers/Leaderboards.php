@@ -231,7 +231,7 @@ class Leaderboards
             ->map(fn ($total) => (float) $total);
     }
 
-    // The ranked boards in the order of the page, without the empty ones, the gambling boards are only for the website
+    // The ranked boards in the order of the page, without the empty ones and without the gambling boards for minors
     public static function boards(array $leaderboards, bool $withGambling): array
     {
         $boards = [
@@ -253,7 +253,7 @@ class Leaderboards
     }
 
     // The leaderboards as JSON, with a small user object for each row
-    public static function toApiArray(array $leaderboards): array
+    public static function toApiArray(array $leaderboards, bool $withGambling): array
     {
         $user = fn ($user) => [
             'id' => $user->id,
@@ -298,7 +298,7 @@ class Leaderboards
                     'value' => $item->{$board['value']},
                     'change' => $item->change,
                 ], $board['users']->all()),
-            ], self::boards($leaderboards, false)),
+            ], self::boards($leaderboards, $withGambling)),
         ];
     }
 }

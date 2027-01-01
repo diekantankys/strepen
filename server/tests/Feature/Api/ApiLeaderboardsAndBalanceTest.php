@@ -41,7 +41,7 @@ class ApiLeaderboardsAndBalanceTest extends TestCase
             ->assertJsonPath('best_beer.0.user.id', $bigDrinker->id)
             ->assertJsonPath('best_beer.0.amount', 4)
             ->assertJsonPath('best_spenders.0.spending', 6)
-            // The gambling boards stay on the website, the apps in the stores show no gambling
+            // The gambling boards only come in the list of boards
             ->assertJsonMissingPath('biggest_gamblers')->assertJsonMissingPath('luckiest')
             ->assertJsonPath('live.beer.amount', 4)
             ->assertJsonPath('live_best_spenders.0.beer', 4)
@@ -54,10 +54,10 @@ class ApiLeaderboardsAndBalanceTest extends TestCase
         Setting::set('leaderboards_enabled', 'true');
         $beer = Product::factory()->create();
         Setting::set('product_beer_ids', (string) $beer->id);
-        $user = User::factory()->create(['language' => User::LANGUAGE_ENGLISH]);
+        $user = User::factory()->create(['language' => User::LANGUAGE_ENGLISH, 'birthday' => now()->subYears(12)]);
         $transaction = Transaction::factory()->for($user)->create(['price' => 6]);
         $transaction->products()->attach($beer, ['price' => 1.5, 'amount' => 4]);
-        // A played paid game fills the gambling boards of the website
+        // A played paid game fills the gambling boards, a minor does not see them
         Transaction::factory()->for($user)->create(['type' => Transaction::TYPE_PAYMENT, 'game_id' => 1, 'price' => 1]);
 
         $response = $this->authGet($user, 'api.leaderboards.index', ['range' => 'month'])
@@ -72,6 +72,18 @@ class ApiLeaderboardsAndBalanceTest extends TestCase
             ->assertJsonPath('boards.3.title', __('leaderboards.best_spenders_header', [], 'en'))
             ->assertJsonPath('boards.3.money', true);
         $this->assertSame(['best_beer', 'best_soda', 'best_snacks', 'best_spenders', 'best_balance', 'worst_balance'], $response->json('boards.*.key'));
+    }
+
+    public function test_leaderboards_list_the_gambling_boards_only_for_adults_and_users_without_a_birthday()
+    {
+        Setting::set('leaderboards_enabled', 'true');
+        $adult = User::factory()->create(['birthday' => now()->subYears(30)]);
+        Transaction::factory()->for($adult)->create(['type' => Transaction::TYPE_PAYMENT, 'game_id' => 1, 'price' => 1]);
+
+        foreach ([$adult, User::factory()->create(['birthday' => null])] as $user) {
+            $this->assertContains('biggest_gamblers',
+                $this->authGet($user, 'api.leaderboards.index', ['range' => 'month'])->assertOk()->json('boards.*.key'));
+        }
     }
 
     public function test_leaderboards_use_month_change_and_default_range()

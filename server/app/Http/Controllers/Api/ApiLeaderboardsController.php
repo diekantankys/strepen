@@ -17,6 +17,8 @@ class ApiLeaderboardsController extends ApiController
             ]], 403);
         }
 
-        return Leaderboards::toApiArray(Leaderboards::get($request->input('range'), $this->getLimit($request, 10)));
+        // Minors don't see the gambling boards
+        return Leaderboards::toApiArray(Leaderboards::get($request->input('range'), $this->getLimit($request, 10)),
+            ! $request->user()->minor);
     }
 }

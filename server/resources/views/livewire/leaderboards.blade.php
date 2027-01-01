@@ -3,7 +3,7 @@
     $valueWidth = $changePeriod != null ? '20%' : '40%';
     $live = $leaderboards['live'];
     $totals = $leaderboards['totals'];
-    $boards = \App\Helpers\Leaderboards::boards($leaderboards, true);
+    $boards = \App\Helpers\Leaderboards::boards($leaderboards, ! Auth::user()->minor);
     $ranges = [
         'month_to_date' => 'range_chooser_month_to_date',
         'month' => 'range_chooser_month',
